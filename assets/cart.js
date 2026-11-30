@@ -166,24 +166,17 @@ if (!window.mtCartInit) {
   // toward the threshold like any eligible item, so it never stops the gift being added.
   // The 0 price comes from the store's Buy X Get Y discount — this only keeps the right
   // gift in the cart.
-  const GIFT_DECLINED_KEY = 'mt-gift-declined';
+  // A gift the customer removes stays out only while the drawer is open (or until the
+  // /cart page reloads) — nothing is stored: closing the drawer forgets it, and the next
+  // open puts the gift back if the cart still qualifies.
+  const declinedGifts = new Set();
+  let giftResync = false;
   let giftSyncing = false;
 
-  const readDeclinedGifts = () => {
-    try {
-      return JSON.parse(sessionStorage.getItem(GIFT_DECLINED_KEY)) || [];
-    } catch {
-      return [];
-    }
-  };
-
-  const declineGift = (productId) => {
-    try {
-      const list = readDeclinedGifts();
-      if (list.includes(productId)) return;
-      list.push(productId);
-      sessionStorage.setItem(GIFT_DECLINED_KEY, JSON.stringify(list));
-    } catch {}
+  const forgetDeclinedGifts = () => {
+    if (!declinedGifts.size) return;
+    declinedGifts.clear();
+    giftResync = true;
   };
 
   const giftRoot = () => {
@@ -214,8 +207,8 @@ if (!window.mtCartInit) {
 
   // Brings the cart in line with the gift offer: highest tier reached wins (tiers don't
   // stack), auto gifts of any other tier / below threshold / a second auto line of the
-  // target are removed, and the target gift is added unless the customer removed it this
-  // session. Returns null when nothing changed, else { added } (tier or null).
+  // target are removed, and the target gift is added unless the customer just removed it
+  // (declinedGifts). Returns null when nothing changed, else { added } (tier or null).
   const syncGift = async () => {
     if (giftSyncing) return null;
     const dataEl = document.querySelector('[data-cart-gift]');
@@ -251,7 +244,7 @@ if (!window.mtCartInit) {
       updates[line.key] = 0;
     });
     if (kept && kept.quantity > 1) updates[kept.key] = 1;
-    const toAdd = target && !kept && !readDeclinedGifts().includes(target.product_id) ? target : null;
+    const toAdd = target && !kept && !declinedGifts.has(target.product_id) ? target : null;
     if (!Object.keys(updates).length && !toAdd) return null;
 
     giftSyncing = true;
@@ -317,7 +310,8 @@ if (!window.mtCartInit) {
     } catch {}
   };
 
-  const open = (opener, { trackView = true, loadRecs = true } = {}) => {
+  // resyncGift: false when the caller refreshes + settles the gift itself (mt:cart-added).
+  const open = (opener, { trackView = true, loadRecs = true, resyncGift = true } = {}) => {
     const cartEl = drawer();
     if (!cartEl) return;
     if (!cartEl.hidden && cartEl.classList.contains('mt-cart--open')) return;
@@ -331,12 +325,27 @@ if (!window.mtCartInit) {
     });
     if (loadRecs) initRecs(cartEl);
     cartEl.querySelector('.mt-cart__panel')?.focus({ preventScroll: true });
+    const resync = giftResync && resyncGift && !busy;
+    giftResync = false;
+    if (resync) {
+      // A gift removed during the last open comes back now; view_cart waits for it.
+      busy = true;
+      const busyEls = [...document.querySelectorAll('[data-cart-content]')];
+      busyEls.forEach((el) => el.classList.add('mt-cart--busy'));
+      settleGift().finally(() => {
+        busyEls.forEach((el) => el.isConnected && el.classList.remove('mt-cart--busy'));
+        busy = false;
+        if (trackView && !drawer()?.hidden) pushViewCart(drawer());
+      });
+      return;
+    }
     if (trackView) pushViewCart(cartEl);
   };
 
   const close = () => {
     const cartEl = drawer();
     if (!cartEl || cartEl.hidden) return;
+    forgetDeclinedGifts();
     cartEl.classList.remove('mt-cart--open');
     document.documentElement.classList.remove('mt-cart-lock');
     const finish = () => {
@@ -573,8 +582,8 @@ if (!window.mtCartInit) {
     if (remove) {
       const removeLine = remove.closest('.mt-cart__line');
       const qty = Number(removeLine?.querySelector('[data-cart-qty]')?.textContent) || 0;
-      // Customer removed an auto-added gift: don't add it back this session.
-      if (removeLine?.hasAttribute('data-auto-gift')) declineGift(Number(removeLine.dataset.productId));
+      // Customer removed an auto-added gift: keep it out until the drawer closes (see declinedGifts).
+      if (removeLine?.hasAttribute('data-auto-gift')) declinedGifts.add(Number(removeLine.dataset.productId));
       pushCartLineEvent('remove_from_cart', 'remove', removeLine, qty);
       change(Number(remove.dataset.line), 0);
       return;
@@ -655,7 +664,7 @@ if (!window.mtCartInit) {
   });
 
   document.addEventListener('mt:cart-added', () => {
-    open(null, { trackView: false, loadRecs: false });
+    open(null, { trackView: false, loadRecs: false, resyncGift: false });
     const busyEls = [...document.querySelectorAll('[data-cart-content]')];
     busyEls.forEach((el) => el.classList.add('mt-cart--busy'));
     refreshWithGift().finally(() => {
@@ -677,6 +686,8 @@ if (!window.mtCartInit) {
     cartEl.hidden = true;
     document.documentElement.classList.remove('mt-cart-lock');
     trigger = null;
+    declinedGifts.clear();
+    giftResync = false;
     refreshWithGift();
   });
 
