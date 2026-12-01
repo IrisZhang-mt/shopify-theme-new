@@ -1,0 +1,211 @@
+{%- comment -%}
+  Notice popup — a one-off announcement shown only to visitors who arrive from a given source:
+  the previous page's host is in "Source hosts", OR the URL carries the "Source parameter"
+  (either one is enough). First use: moodytiger.hk → moodytiger.com migration notice.
+  - Closes only via the bottom button or ×; then stays hidden for "Days between shows" days
+    (per browser, keyed by Notice ID).
+  - Markup sits in a <template> and notice-popup.css is injected by JS only when the notice
+    actually opens, so other visitors pay for neither.
+  - ?notice-preview=1 forces it open (ignores source + frequency) for review on draft themes.
+{%- endcomment -%}
+{%- if section.settings.enabled -%}
+  <script src="{{ 'notice-popup.js' | asset_url }}" type="module"></script>
+
+  <div
+    class="mt-notice"
+    hidden
+    data-notice
+    data-notice-id="{{ section.settings.notice_id | strip | default: 'notice' | handleize }}"
+    data-hosts="{{ section.settings.source_hosts | strip | escape }}"
+    data-param="{{ section.settings.source_param | strip | escape }}"
+    data-days="{{ section.settings.frequency }}"
+    data-css="{{ 'notice-popup.css' | asset_url }}"
+  >
+    <template data-notice-tpl>
+      <div class="mt-notice__backdrop"></div>
+      <div
+        class="mt-notice__panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="MtNoticeTitle-{{ section.id }}"
+        lang="zh-Hant"
+      >
+        <div class="mt-notice__head">
+          <div class="mt-notice__bar">
+            <span class="mt-notice__logo">
+              {%- if settings.logo != blank -%}
+                {{ settings.logo | image_url: width: 480 | image_tag: decoding: 'async', widths: '240, 360, 480', sizes: '240px', alt: shop.name }}
+              {%- else -%}
+                {{ shop.name }}
+              {%- endif -%}
+            </span>
+            <button class="mt-notice__close" type="button" data-notice-close aria-label="{{ 'general.close' | t | escape }}">
+              {%- render 'icon-close' -%}
+            </button>
+          </div>
+          <h2 class="mt-notice__title" id="MtNoticeTitle-{{ section.id }}">{{ section.settings.heading }}</h2>
+          {%- if section.settings.subheading != blank -%}
+            <p class="mt-notice__sub" lang="en">{{ section.settings.subheading }}</p>
+          {%- endif -%}
+        </div>
+
+        <div class="mt-notice__body" tabindex="0">
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign part_class = 'mt-notice__part'
+              if block.settings.heading != blank or block.settings.subheading != blank
+                assign part_class = part_class | append: ' mt-notice__part--titled'
+              endif
+            -%}
+            <div class="{{ part_class }}" {{ block.shopify_attributes }}>
+              {%- if block.settings.heading != blank -%}
+                <h3 class="mt-notice__part-heading">{{ block.settings.heading }}</h3>
+              {%- endif -%}
+              {%- if block.settings.subheading != blank -%}
+                <p class="mt-notice__part-sub" lang="en">{{ block.settings.subheading }}</p>
+              {%- endif -%}
+              {%- if block.settings.body != blank -%}
+                <div class="mt-notice__rte">{{ block.settings.body }}</div>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        </div>
+
+        <div class="mt-notice__foot">
+          <button class="mt-notice__btn" type="button" data-notice-close>{{ section.settings.button_label }}</button>
+        </div>
+      </div>
+    </template>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Notice popup",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enabled",
+      "label": "Enable",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Who sees it"
+    },
+    {
+      "type": "text",
+      "id": "source_hosts",
+      "label": "Source hosts",
+      "info": "Comma-separated. Shown when the previous page was on one of these domains.",
+      "default": "moodytiger.hk, www.moodytiger.hk"
+    },
+    {
+      "type": "text",
+      "id": "source_param",
+      "label": "Source parameter",
+      "info": "Also shown when the URL carries this parameter (e.g. from=hk). Removed from the address bar after it is read.",
+      "default": "from=hk"
+    },
+    {
+      "type": "range",
+      "id": "frequency",
+      "label": "Days between shows",
+      "info": "After a visitor closes it, it stays hidden for this many days in that browser.",
+      "unit": "d",
+      "min": 1,
+      "max": 90,
+      "step": 1,
+      "default": 30
+    },
+    {
+      "type": "text",
+      "id": "notice_id",
+      "label": "Notice ID",
+      "info": "Used for analytics and for remembering who closed it. Change it to show a new notice to everyone again.",
+      "default": "hk_migration"
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "香港網上購物服務調整"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Hong Kong Online Store Update"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "繼續瀏覽｜Continue browsing"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "part",
+      "name": "Section",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "info": "Optional. A divider line is added above sections that have a heading."
+        },
+        {
+          "type": "text",
+          "id": "subheading",
+          "label": "Subheading (English)"
+        },
+        {
+          "type": "richtext",
+          "id": "body",
+          "label": "Text"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Notice popup",
+      "blocks": [
+        {
+          "type": "part",
+          "settings": {
+            "body": "<p>感謝您一直以來對 moodytiger 的支持。moodytiger.hk 現已停止接受網上訂單，香港顧客可在 <strong>moodytiger.com</strong> 官方網店繼續購物。香港實體門店及門店會員服務照常運作。</p><p>Thank you for your continued support of moodytiger. We’ve moved our Hong Kong online store to <strong>moodytiger.com</strong>, and moodytiger.hk no longer accepts online orders. Our Hong Kong stores and in-store membership services will continue as usual.</p><p>配送至香港的訂單以美元（USD）結算。您可在網站頁頂將國家／地區切換為香港，並選擇瀏覽語言，查看最新商品、優惠及配送資訊。</p><p>Orders shipped to Hong Kong are charged in US dollars (USD). At the top of the page, you can set your country/region to Hong Kong and choose your preferred language, then check the latest product availability, offers and delivery details.</p>"
+          }
+        },
+        {
+          "type": "part",
+          "settings": {
+            "heading": "會員帳戶、等級及積分",
+            "subheading": "Membership Accounts, Tiers & Points",
+            "body": "<p>曾在 moodytiger 香港實體門店消費的會員，帳戶及積分將保留在香港門店會員系統。其他 moodytiger.hk 會員的帳戶及積分將轉移至 <strong>moodytiger.com</strong>。</p><p>If you’ve made a purchase at a moodytiger store in Hong Kong, your account and points will remain in our Hong Kong in-store membership programme. All other moodytiger.hk member accounts and points will be transferred to <strong>moodytiger.com</strong>.</p><p>轉移後，您的會員等級將按 <strong>2026 年內的實際累計消費金額</strong>重新評定。原有 .hk 積分將按適用比例換算，再計入您的 .com 帳戶。如您已有 .com 積分，換算後的積分將與現有餘額合併。</p><p>After the transfer, your membership tier will be reassessed based on your <strong>total spending in 2026</strong>. Your .hk points will be converted at the applicable rate and credited to your .com account. If you already have points on .com, the converted points will be added to your existing balance.</p><p>如對帳戶、等級或積分有任何疑問，請電郵聯絡我們，並提供登記會員時使用的電郵地址。<a href=\"mailto:hello.hk@moodytiger.com\">hello.hk@moodytiger.com</a></p><p>If you have questions about your account, tier or points, please email us and include the email address registered to your account. <a href=\"mailto:hello.hk@moodytiger.com\">hello.hk@moodytiger.com</a></p>"
+          }
+        },
+        {
+          "type": "part",
+          "settings": {
+            "heading": "原有 .hk 訂單及售後查詢",
+            "subheading": "Support for Existing .hk Orders",
+            "body": "<p>我們會繼續跟進已於 moodytiger.hk 下單的訂單。如需查詢訂單、配送進度或申請退換貨，請電郵聯絡我們，並附上訂單編號。<strong>原有 .hk 訂單的退換貨按購買時適用的政策處理。</strong>申請獲確認後，我們會提供退件指引。<a href=\"mailto:hello.hk@moodytiger.com\">hello.hk@moodytiger.com</a></p><p>We’ll continue to support orders placed on moodytiger.hk. For order enquiries, delivery updates, or return and exchange requests, please email us with your order number. <strong>Returns and exchanges for existing .hk orders follow the policy in effect at the time of purchase.</strong> Once your request is approved, we’ll send you return instructions. <a href=\"mailto:hello.hk@moodytiger.com\">hello.hk@moodytiger.com</a></p><p>於本網站下單的訂單，可透過網站客服查詢，或使用線上退換貨入口提交申請。</p><p>For orders placed here on moodytiger.com, you can reach our customer service team or use our online returns portal to request a return or exchange.</p>"
+          }
+        },
+        {
+          "type": "part",
+          "settings": {
+            "body": "<p>感謝您的理解與支持。</p><p>Thank you for your understanding and support.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
