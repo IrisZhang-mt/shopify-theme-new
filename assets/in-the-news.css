@@ -1,0 +1,237 @@
+/* In the news: one quote per media logo, switched by autoplay or a logo click (in-the-news.js).
+   Mobile follows the 375 artboard scaled with the viewport (--mt-news-u); desktop follows the 1440 artboard. */
+.mt-news {
+  --mt-news-u: calc(100vw / 375);
+  --mt-news-fade: 300ms;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(39 * var(--mt-news-u)) 0 calc(31 * var(--mt-news-u));
+  background: var(--mt-paper);
+  color: var(--mt-ink);
+  text-align: center;
+  overflow: hidden;
+}
+
+.mt-news__eyebrow {
+  margin: 0 0 calc(10 * var(--mt-news-u));
+  padding-inline: calc(20 * var(--mt-news-u));
+  font-family: var(--mt-font-body);
+  font-size: calc(12 * var(--mt-news-u));
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+
+/* ---- Quotes: all stacked in one grid cell, so switching never changes the block height ---- */
+.mt-news__quotes {
+  display: grid;
+  width: 100%;
+  height: calc(103 * var(--mt-news-u));
+  padding-inline: calc(20 * var(--mt-news-u));
+  box-sizing: border-box;
+}
+.mt-news__quote {
+  display: flex;
+  grid-area: 1 / 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(10 * var(--mt-news-u));
+  min-width: 0;
+  margin: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--mt-news-fade) var(--mt-ease),
+    visibility 0s linear var(--mt-news-fade);
+}
+.mt-news__quote.is-active {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--mt-news-fade) var(--mt-ease) var(--mt-news-fade),
+    visibility 0s linear var(--mt-news-fade);
+}
+.mt-news__text {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  font-family: var(--mt-font-display);
+  font-size: calc(22 * var(--mt-news-u));
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.mt-news__source {
+  font-family: var(--mt-font-body);
+  font-size: calc(12 * var(--mt-news-u));
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  color: var(--mt-moss);
+}
+
+/* ---- Logos (mobile): 3 × 2 pages, swiped sideways with scroll snap ---- */
+.mt-news__window {
+  width: 100%;
+  margin-top: calc(16 * var(--mt-news-u));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.mt-news__window::-webkit-scrollbar {
+  display: none;
+}
+.mt-news__track {
+  display: flex;
+}
+.mt-news__page {
+  display: flex;
+  flex: 0 0 100%;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  justify-content: center;
+  gap: calc(12 * var(--mt-news-u)) calc(23 * var(--mt-news-u));
+  height: calc(64 * var(--mt-news-u));
+  padding-inline: calc(20 * var(--mt-news-u));
+  box-sizing: border-box;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.mt-news__logo {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: calc(96 * var(--mt-news-u));
+  height: calc(26 * var(--mt-news-u));
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mt-ink);
+  cursor: pointer;
+}
+.mt-news__logo:focus-visible {
+  outline: 1px solid var(--mt-ink);
+  outline-offset: 4px;
+}
+.mt-news__img,
+.mt-news__placeholder {
+  /* Grey treatment of the design's inactive logos (saturation -1, exposure -0.1, contrast +0.06). */
+  filter: grayscale(1) brightness(0.9) contrast(1.06);
+  transition: filter var(--mt-news-fade) var(--mt-ease);
+}
+.mt-news__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.mt-news__placeholder {
+  font-family: var(--mt-font-body);
+  font-size: calc(10 * var(--mt-news-u));
+  line-height: 1.2;
+  color: var(--mt-moss);
+}
+.mt-news__logo.is-active .mt-news__img,
+.mt-news__logo.is-active .mt-news__placeholder {
+  filter: none;
+}
+.mt-news__logo.is-active .mt-news__placeholder {
+  color: var(--mt-ink);
+}
+
+/* ---- Dots (mobile only): one per item, the active one stretched; display only ---- */
+.mt-news__dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(6 * var(--mt-news-u));
+  margin-top: calc(14 * var(--mt-news-u));
+  padding-inline: calc(20 * var(--mt-news-u));
+}
+.mt-news__dot {
+  width: calc(6 * var(--mt-news-u));
+  height: calc(6 * var(--mt-news-u));
+  border-radius: 999px;
+  background: #d6d9d3;
+  transition: width var(--mt-news-fade) var(--mt-ease);
+}
+.mt-news__dot.is-active {
+  width: calc(18 * var(--mt-news-u));
+}
+
+@media screen and (min-width: 750px) {
+  /* Logo row: 1440 artboard values, fixed from 1440 up and scaled with the viewport below it, so the
+     row looks the same at every desktop width (5 logos always fit on one line). */
+  .mt-news {
+    --mt-news-s: min(1px, 100vw / 1440);
+    padding: 4.375rem calc(20 * var(--mt-news-s));
+  }
+
+  .mt-news__eyebrow {
+    margin-bottom: 1.5rem;
+    padding-inline: 0;
+    font-size: 1rem;
+    letter-spacing: -0.03em;
+  }
+
+  .mt-news__quotes {
+    width: min(100%, 61.25rem);
+    height: 8.375rem;
+    padding-inline: 0;
+  }
+  .mt-news__quote {
+    gap: 1rem;
+  }
+  .mt-news__text {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    font-size: 2.75rem;
+  }
+  .mt-news__source {
+    font-size: 1rem;
+    line-height: 1.28;
+    letter-spacing: -0.03em;
+  }
+
+  /* 170 × 43 logos, 67.5 apart; a row only wraps (centred) when the screen can't hold every logo —
+     desktop never scrolls sideways. */
+  .mt-news__window {
+    width: 100%;
+    margin-top: 2.5rem;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  .mt-news__track {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: calc(24 * var(--mt-news-s)) calc(67.5 * var(--mt-news-s));
+  }
+  .mt-news__page {
+    display: contents;
+  }
+  .mt-news__logo {
+    flex: 0 0 calc(170 * var(--mt-news-s));
+    width: auto;
+    height: calc(43 * var(--mt-news-s));
+  }
+  .mt-news__img {
+    object-position: 50% 100%;
+  }
+  .mt-news__placeholder {
+    font-size: 0.75rem;
+  }
+  .mt-news__dots {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-news {
+    --mt-news-fade: 0ms;
+  }
+}

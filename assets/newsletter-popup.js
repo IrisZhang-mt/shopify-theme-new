@@ -10,7 +10,7 @@ if (!window.mtPopInit) {
   const pop = () => document.querySelector("[data-pop]");
 
   const otherOverlayOpen = () =>
-    /mt-(qs|cart|rf|nav)-lock/.test(document.documentElement.className);
+    /mt-(qs|cart|rf|nav|notice)-lock/.test(document.documentElement.className);
 
   const snoozed = () => {
     try {
