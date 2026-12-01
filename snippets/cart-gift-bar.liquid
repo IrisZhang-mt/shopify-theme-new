@@ -1,6 +1,6 @@
 {%- comment -%}
   Free gift ("buy X get Y") progress bar. Rendered by cart-lines, which works out offer_qty
-  (eligible quantity, gift products excluded) once.
+  (eligible quantity, the auto-added gift excluded) once.
   Params: gift_offer — the enabled cart_gift_offer metaobject; gift_tiers — its tiers list
   (cart_gift_tier: qty, gift, gift_label), ascending by qty; offer_qty.
   Tiers whose gift is missing or sold out are skipped — cart.js won't add those either.
@@ -53,12 +53,11 @@
     {%- endif -%}
     {%- if valid_total > 0 -%}
     <p class="mt-cart-gift__text">
-      {%- if next_name == blank -%}
+      {%- comment -%} Once a tier is reached, just confirm its gift — no nudge toward the next tier. {%- endcomment -%}
+      {%- if current_name != blank -%}
         {{ 'cart.gift_progress_complete' | t: gift: current_name }}
-      {%- elsif current_name == blank -%}
-        {{ 'cart.gift_progress_remaining' | t: count: remaining_qty, gift: next_name }}
       {%- else -%}
-        {{ 'cart.gift_progress_next' | t: count: remaining_qty, current: current_name, next: next_name }}
+        {{ 'cart.gift_progress_remaining' | t: count: remaining_qty, gift: next_name }}
       {%- endif -%}
     </p>
     <div class="mt-cart-gift__track">

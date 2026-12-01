@@ -55,8 +55,7 @@
       "one": "You're {{ count }} item away from a free {{ gift }}.",
       "other": "You're {{ count }} items away from a free {{ gift }}."
     },
-    "gift_progress_next": "Your free {{ current }} is in the bag. Add {{ count }} more to swap it for a free {{ next }}.",
-    "gift_progress_complete": "Your free {{ gift }} is in the bag.",
+    "gift_progress_complete": "Your free {{ gift }} is in the cart.",
     "gift_tier_items": {
       "one": "{{ count }} item",
       "other": "{{ count }} items"

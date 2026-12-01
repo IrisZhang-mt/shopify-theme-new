@@ -29,8 +29,9 @@
 - **加购失败**（库存不足 422 / 网络错误）：全站统一在页面顶部弹 toast，不在购物车行里显示；加购按钮立即恢复，抽屉不弹出。
 - **买赠进度条**（新做，和多件多折分开）：每档一个节点（赠品小图 + 件数），文案：
   - 不满 4 件：`You're 2 items away from a free {A}.`
-  - 4–6 件：`Your free {A} is in the bag. Add 3 more to swap it for a free {B}.`
-  - 满 7 件：`Your free {B} is in the bag.`
+  - 4–6 件：`Your free {A} is in the cart.`（不提示换档，2026-12-01 Elise 确认）
+  - 满 7 件：`Your free {B} is in the cart.`
+  - 赠品名：A = Tote Bag，B = Fleece Beanie（运营在元对象 `gift_label` 填写）
 - **分组**：全店参与时不分组；只有部分系列参与时，和多件多折一样分两组。
 - 买赠活动开启时，多件多折进度条自动不显示。
 
@@ -54,7 +55,7 @@
 
 - 顾客走 Buy it now / Shop Pay 快捷结账，不会自动加赠品（不会多收钱）。
 - 购物车更新后，赠品大约 0.5 秒后才出现或消失。
-- 顾客删掉赠品后，进度条文案仍显示 "… is in the bag"。
+- 顾客删掉赠品后，进度条文案仍显示 "… is in the cart"。
 - 同款两行时，"Free gift"标签可能出现在顾客买的那行（它确实是 0 元那件），系统送的那行反而是原价；金额正确，只是显示位置不同。
 - PDP / Quick Shop 加购不校验库存，可能加入超出库存的数量，进入结账页后由 Shopify 修正。
 
@@ -189,15 +190,14 @@ You're 2 items away from a free Tote Bag.       ← 进度条句子 + 赠品名
 | 进度条句子本身 | **在线商店 → 主题 → 当前主题"…" → 编辑默认主题内容**，搜索 `gift_progress`（见下表） | 保存即生效 |
 | 赠品行的 "Free gift" 标签 | 同上，搜索 `free_gift` | 保存即生效 |
 
-进度条句子一共 3 句：
+进度条句子一共 2 句：
 
 | 搜索词 | 什么时候显示 | 当前文案 |
 |---|---|---|
 | `gift_progress_remaining`（后台显示为 Cart → Gift progress remaining） | 还没到第一档 | You're {{ count }} items away from a free {{ gift }}.（分 **One** / **Other** 两条：差 1 件时用 One，写 1 item；差 2 件及以上用 Other，写 2 items。两条都要改） |
-| `gift_progress_next` | 已到某档，后面还有更高档 | Your free {{ current }} is in the bag. Add {{ count }} more to swap it for a free {{ next }}. |
-| `gift_progress_complete` | 已到最高档 | Your free {{ gift }} is in the bag. |
+| `gift_progress_complete` | 已到任意一档（4–6 件显示 A，满 7 件显示 B） | Your free {{ gift }} is in the cart. |
 
-⚠ `{{ count }}`（还差几件）、`{{ gift }}` / `{{ current }}` / `{{ next }}`（赠品名）是系统自动填的变量，修改时**必须原样保留**，包括两边的花括号。
+⚠ `{{ count }}`（还差几件）、`{{ gift }}`（赠品名）是系统自动填的变量，修改时**必须原样保留**，包括两边的花括号。
 
 ⚠ 在"编辑默认主题内容"里改过句子后，请告诉开发。开发之后推送主题代码时，可能会覆盖你改的文案（待开发确认）。
 
