@@ -39,8 +39,8 @@
   display: flex;
   flex-direction: column;
   width: calc(100vw - 2rem);
-  max-height: calc(100vh - 2rem);
-  max-height: calc(100dvh - 2rem);
+  max-height: calc(100vh - 10rem);
+  max-height: calc(100dvh - 10rem);
   border-radius: 8px;
   background: var(--mt-white);
   color: var(--mt-ink);
@@ -58,8 +58,6 @@
 @media (min-width: 750px) {
   .mt-notice__panel {
     width: min(37.5rem, calc(100vw - 4rem));
-    max-height: calc(100vh - 4rem);
-    max-height: calc(100dvh - 4rem);
   }
 }
 .mt-notice--open .mt-notice__panel {

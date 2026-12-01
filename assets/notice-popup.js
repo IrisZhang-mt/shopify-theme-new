@@ -105,7 +105,9 @@ if (!window.mtNoticeInit) {
       requestAnimationFrame(() => el.classList.add("mt-notice--open"));
     });
     if (!wasHidden) return;
-    el.querySelector("[data-notice-close]")?.focus({ preventScroll: true });
+    // Focus the panel itself (no outline), not ×: a scripted focus on page load counts as
+    // keyboard focus in Chrome and would draw the :focus-visible ring around ×.
+    el.querySelector(".mt-notice__panel")?.focus({ preventScroll: true });
     if (!silent) track("notice_popup_view", { notice_name: el.dataset.noticeId });
   };
 
@@ -166,9 +168,13 @@ if (!window.mtNoticeInit) {
     const el = root();
     if (!el || el.hidden || event.key !== "Tab") return;
     // A click on the backdrop drops focus to <body>: pull it back in instead of tabbing out.
-    if (!el.contains(document.activeElement)) {
+    // Focus on the panel itself (just opened) or dropped to <body> (backdrop click): Tab goes to
+    // the first control, Shift+Tab to the last, instead of leaving the dialog.
+    const panel = el.querySelector(".mt-notice__panel");
+    if (!el.contains(document.activeElement) || document.activeElement === panel) {
       event.preventDefault();
-      el.querySelector("[data-notice-close]")?.focus({ preventScroll: true });
+      const focusables = [...el.querySelectorAll(FOCUSABLE)].filter((node) => node.offsetParent !== null);
+      focusables[event.shiftKey ? focusables.length - 1 : 0]?.focus({ preventScroll: true });
       return;
     }
     window.mtFocusTrap?.(event, el, FOCUSABLE);
