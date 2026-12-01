@@ -766,8 +766,24 @@
 
     if (root.hasAttribute('data-design-mode')) return;
     if (!TEST_ALWAYS_OPEN && !dueToShow()) return;
-    setTimeout(autoOpen, TEST_ALWAYS_OPEN ? 0 : DELAY_MS);
+    autoArmed = true;
+    // The notice popup is already up: wait for mt:notice-close to start the countdown.
+    if (document.documentElement.classList.contains('mt-notice-hold')) return;
+    scheduleAuto(TEST_ALWAYS_OPEN ? 0 : DELAY_MS);
   };
+
+  // Notice popup (notice-popup.js) goes first: while it is open the 8s countdown is paused, and it
+  // restarts from 0 when the notice closes ("关闭声明弹窗开始计时").
+  let autoTimer = 0;
+  let autoArmed = false;
+  const scheduleAuto = (ms) => {
+    clearTimeout(autoTimer);
+    autoTimer = setTimeout(autoOpen, ms);
+  };
+  document.addEventListener('mt:notice-open', () => clearTimeout(autoTimer));
+  document.addEventListener('mt:notice-close', () => {
+    if (autoArmed) scheduleAuto(DELAY_MS);
+  });
 
   document.addEventListener('keydown', (event) => {
     if (!root || root.hidden) return;

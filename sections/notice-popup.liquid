@@ -19,6 +19,7 @@
     data-hosts="{{ section.settings.source_hosts | strip | escape }}"
     data-param="{{ section.settings.source_param | strip | escape }}"
     data-days="{{ section.settings.frequency }}"
+    data-hold="{{ section.settings.hold_others }}"
     data-css="{{ 'notice-popup.css' | asset_url }}"
   >
     <template data-notice-tpl>
@@ -118,6 +119,17 @@
       "max": 90,
       "step": 1,
       "default": 30
+    },
+    {
+      "type": "range",
+      "id": "hold_others",
+      "label": "Delay other popups after closing",
+      "info": "Other automatic popups (welcome spin, Omnisend) wait until this many seconds after the notice is closed.",
+      "unit": "s",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "default": 8
     },
     {
       "type": "text",

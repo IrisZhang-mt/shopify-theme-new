@@ -4,6 +4,11 @@ if (!window.mtNoticeInit) {
   const reducedMq = window.mtReducedMq || window.matchMedia("(prefers-reduced-motion: reduce)");
   const PREVIEW_PARAM = "notice-preview";
   const LOCK = "mt-notice-lock"; // welcome-spin / motion.js scroll guard wait on any mt-*-lock
+  // Other auto popups wait for the notice: <html>.mt-notice-hold is on from the moment it opens
+  // until "Delay other popups" seconds after it closes (CSS can hide 3rd-party popups with it),
+  // and mt:notice-open / mt:notice-close let our own popups (welcome-spin) restart their timers.
+  const HOLD = "mt-notice-hold";
+  let holdTimer = 0;
   const FOCUSABLE = "button:not(:disabled), a[href], [tabindex='0']";
   let closeTimer = 0;
   let cssReady = null;
@@ -93,9 +98,26 @@ if (!window.mtNoticeInit) {
     if (tpl) el.appendChild(tpl.content.cloneNode(true));
   };
 
+  const startHold = () => {
+    clearTimeout(holdTimer);
+    document.documentElement.classList.add(HOLD);
+    document.dispatchEvent(new CustomEvent("mt:notice-open"));
+  };
+
+  const endHold = (el) => {
+    document.dispatchEvent(new CustomEvent("mt:notice-close"));
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(
+      () => document.documentElement.classList.remove(HOLD),
+      (Number(el.dataset.hold) || 0) * 1000,
+    );
+  };
+
   const open = async (el, { silent = false } = {}) => {
     if (!el) return;
     clearTimeout(closeTimer);
+    // Synchronous (before the CSS await) so popups initialised later in the page still see it.
+    if (el.hidden && !window.Shopify?.designMode) startHold();
     await loadCss(el);
     render(el);
     const wasHidden = el.hidden;
@@ -122,6 +144,7 @@ if (!window.mtNoticeInit) {
     if (reducedMq.matches) finish();
     else closeTimer = setTimeout(finish, 400);
     if (remember && el.dataset.preview !== "true") snooze(el);
+    if (!window.Shopify?.designMode) endHold(el);
   };
 
   const boot = () => {
