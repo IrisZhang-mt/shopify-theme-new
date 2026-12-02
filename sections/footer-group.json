@@ -13,6 +13,7 @@
   "sections": {
     "welcome_spin_8UDxUW": {
       "type": "welcome-spin",
+      "disabled": true,
       "name": "Welcome spin",
       "settings": {
         "proxy_prefix": "/apps/bf/station/welcome-spin",
@@ -65,16 +66,18 @@
         "frequency": 30
       }
     },
-    "notice_popup": {
+    "notice_popup_rLYMYy": {
       "type": "notice-popup",
       "blocks": {
-        "part_1": {
+        "part_hbWBLz": {
           "type": "part",
           "settings": {
+            "heading": "",
+            "subheading": "",
             "body": "<p>感謝您一直以來對 moodytiger 的支持。moodytiger.hk 現已停止接受網上訂單，香港顧客可在 <strong>moodytiger.com</strong> 官方網店繼續購物。香港實體門店及門店會員服務照常運作。</p><p>Thank you for your continued support of moodytiger. We’ve moved our Hong Kong online store to <strong>moodytiger.com</strong>, and moodytiger.hk no longer accepts online orders. Our Hong Kong stores and in-store membership services will continue as usual.</p><p>配送至香港的訂單以美元（USD）結算。您可在網站頁頂將國家／地區切換為香港，並選擇瀏覽語言，查看最新商品、優惠及配送資訊。</p><p>Orders shipped to Hong Kong are charged in US dollars (USD). At the top of the page, you can set your country/region to Hong Kong and choose your preferred language, then check the latest product availability, offers and delivery details.</p>"
           }
         },
-        "part_2": {
+        "part_pYVJhX": {
           "type": "part",
           "settings": {
             "heading": "會員帳戶、等級及積分",
@@ -82,7 +85,7 @@
             "body": "<p>曾在 moodytiger 香港實體門店消費的會員，帳戶及積分將保留在香港門店會員系統。其他 moodytiger.hk 會員的帳戶及積分將轉移至 <strong>moodytiger.com</strong>。</p><p>If you’ve made a purchase at a moodytiger store in Hong Kong, your account and points will remain in our Hong Kong in-store membership programme. All other moodytiger.hk member accounts and points will be transferred to <strong>moodytiger.com</strong>.</p><p>轉移後，您的會員等級將按 <strong>2026 年內的實際累計消費金額</strong>重新評定。原有 .hk 積分將按適用比例換算，再計入您的 .com 帳戶。如您已有 .com 積分，換算後的積分將與現有餘額合併。</p><p>After the transfer, your membership tier will be reassessed based on your <strong>total spending in 2026</strong>. Your .hk points will be converted at the applicable rate and credited to your .com account. If you already have points on .com, the converted points will be added to your existing balance.</p><p>如對帳戶、等級或積分有任何疑問，請電郵聯絡我們，並提供登記會員時使用的電郵地址。<a href=\"mailto:hello.hk@moodytiger.com\">hello.hk@moodytiger.com</a></p><p>If you have questions about your account, tier or points, please email us and include the email address registered to your account. <a href=\"mailto:hello.hk@moodytiger.com\">hello.hk@moodytiger.com</a></p>"
           }
         },
-        "part_3": {
+        "part_pyjcn8": {
           "type": "part",
           "settings": {
             "heading": "原有 .hk 訂單及售後查詢",
@@ -90,24 +93,28 @@
             "body": "<p>我們會繼續跟進已於 moodytiger.hk 下單的訂單。如需查詢訂單、配送進度或申請退換貨，請電郵聯絡我們，並附上訂單編號。<strong>原有 .hk 訂單的退換貨按購買時適用的政策處理。</strong>申請獲確認後，我們會提供退件指引。<a href=\"mailto:hello.hk@moodytiger.com\">hello.hk@moodytiger.com</a></p><p>We’ll continue to support orders placed on moodytiger.hk. For order enquiries, delivery updates, or return and exchange requests, please email us with your order number. <strong>Returns and exchanges for existing .hk orders follow the policy in effect at the time of purchase.</strong> Once your request is approved, we’ll send you return instructions. <a href=\"mailto:hello.hk@moodytiger.com\">hello.hk@moodytiger.com</a></p><p>於本網站下單的訂單，可透過網站客服查詢，或使用線上退換貨入口提交申請。</p><p>For orders placed here on moodytiger.com, you can reach our customer service team or use our online returns portal to request a return or exchange.</p>"
           }
         },
-        "part_4": {
+        "part_4prMx8": {
           "type": "part",
           "settings": {
+            "heading": "",
+            "subheading": "",
             "body": "<p>感謝您的理解與支持。</p><p>Thank you for your understanding and support.</p>"
           }
         }
       },
       "block_order": [
-        "part_1",
-        "part_2",
-        "part_3",
-        "part_4"
+        "part_hbWBLz",
+        "part_pYVJhX",
+        "part_pyjcn8",
+        "part_4prMx8"
       ],
+      "name": "Notice popup",
       "settings": {
         "enabled": true,
         "source_hosts": "moodytiger.hk, www.moodytiger.hk",
         "source_param": "from=hk",
         "frequency": 30,
+        "hold_others": 8,
         "notice_id": "hk_migration",
         "heading": "香港網上購物服務調整",
         "subheading": "Hong Kong Online Store Update",
@@ -119,6 +126,6 @@
     "welcome_spin_8UDxUW",
     "footer",
     "popup",
-    "notice_popup"
+    "notice_popup_rLYMYy"
   ]
 }

@@ -50,8 +50,8 @@
         "slide_UzBtjF": {
           "type": "slide",
           "settings": {
-            "pc_image": "shopify://shop_images/2_1_c02fde22-3047-4624-9f93-86b5be801c94.jpg",
-            "mob_image": "shopify://shop_images/1_d3ece031-7d81-4941-acda-9a7eb32901d5.jpg",
+            "pc_image": "shopify://shop_images/HOME_PC_01_banner_title_2880x1730_9b463d42-78fb-4eb9-8a59-41ebe367df25.jpg",
+            "mob_image": "shopify://shop_images/HOME_APP_01_banner_title_750x1500_4f15f86d-147d-42d0-b91c-820e0520c7e8.jpg",
             "link": "shopify://pages/black-friday2026",
             "heading": "",
             "subtext": "",
@@ -80,6 +80,7 @@
         },
         "slide_QzEdXb": {
           "type": "slide",
+          "disabled": true,
           "settings": {
             "pc_image": "shopify://shop_images/img_v3_0215r_04f7ee71-1e4b-438b-b211-fc3af8d936bg.jpg",
             "mob_image": "shopify://shop_images/sale-app_cf4dace0-aa79-46e6-924d-296734e56ced.jpg",
@@ -137,7 +138,7 @@
         "girls": {
           "type": "tile",
           "settings": {
-            "image": "shopify://shop_images/girls.png",
+            "image": "shopify://shop_images/HOME_PC_02_for_girls_1400x1800_a5e383a4-7159-49f0-be9d-3cdf5529a1ca.jpg",
             "heading": "For Girls",
             "url": "shopify://collections/girls"
           }
@@ -145,7 +146,7 @@
         "boys": {
           "type": "tile",
           "settings": {
-            "image": "shopify://shop_images/boys_df2e3c84-32bf-41ea-9688-d4925a9558b1.png",
+            "image": "shopify://shop_images/HOME_PC_03_for_boys_1400x1800_7eb63b21-5932-4aec-a9d1-8da8fa60b6f9.jpg",
             "heading": "For Boys",
             "url": "shopify://collections/boys"
           }
@@ -617,6 +618,63 @@
         "link": "https://moodytiger.com/pages/ice-skating-crystals-by-swarovski",
         "anchor_id": ""
       }
+    },
+    "in_the_news_Rt4J4L": {
+      "type": "in-the-news",
+      "blocks": {
+        "item_DQqwdy": {
+          "type": "item",
+          "settings": {
+            "logo": "shopify://shop_images/InThePlayroom_logo.png",
+            "title": "premium, but quiet about it.",
+            "subtitle": "In The Playroom · UK"
+          }
+        },
+        "item_4y67KP": {
+          "type": "item",
+          "settings": {
+            "logo": "shopify://shop_images/SweetSofties_logo.png",
+            "title": "activewear designed for movement.",
+            "subtitle": "Sweet Softies · US"
+          }
+        },
+        "item_BFKHQN": {
+          "type": "item",
+          "settings": {
+            "logo": "shopify://shop_images/OurKidThings_logo.png",
+            "title": "design it for how children move, rather than shrinking down something built for adults.",
+            "subtitle": "Our Kid Things · US"
+          }
+        },
+        "item_ntFrVJ": {
+          "type": "item",
+          "settings": {
+            "logo": "shopify://shop_images/BuggyBuddys_logo.png",
+            "title": "done it entirely on their own terms.",
+            "subtitle": "Buggybuddys · AU"
+          }
+        },
+        "item_t3b4Jq": {
+          "type": "item",
+          "settings": {
+            "logo": "shopify://shop_images/ClubHubUK_logo.png",
+            "title": "the design is restrained and the materials do the talking.",
+            "subtitle": "Club Hub · UK"
+          }
+        }
+      },
+      "block_order": [
+        "item_DQqwdy",
+        "item_4y67KP",
+        "item_BFKHQN",
+        "item_ntFrVJ",
+        "item_t3b4Jq"
+      ],
+      "name": "In the news",
+      "settings": {
+        "eyebrow": "In the News",
+        "interval": 5
+      }
     }
   },
   "order": [
@@ -631,6 +689,7 @@
     "page_card_grid_KiA8Qy",
     "product_faq_8L8K4g",
     "page_careers_roles_Wkqjnc",
-    "full_image_VRa6gP"
+    "full_image_VRa6gP",
+    "in_the_news_Rt4J4L"
   ]
 }
