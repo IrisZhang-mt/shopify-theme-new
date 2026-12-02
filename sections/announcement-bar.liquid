@@ -4,7 +4,8 @@
 
 {%- if section.blocks.size > 0 -%}
   <div
-    class="mt-announce mt-announce--{{ section.settings.scheme }}"
+    class="mt-announce"
+    style="--mt-announce-bg: {{ section.settings.bg_color }}; --mt-announce-fg: {{ section.settings.text_color }};"
     data-announce
     data-announce-every="{{ section.settings.rotate }}"
   >
@@ -46,17 +47,16 @@
   },
   "settings": [
     {
-      "type": "select",
-      "id": "scheme",
-      "label": "Colour",
-      "options": [
-        { "value": "accent", "label": "Tangerine" },
-        { "value": "ink", "label": "Midnight" },
-        { "value": "lime", "label": "Lime" },
-        { "value": "sand", "label": "Sand" },
-        { "value": "paper", "label": "Paper" }
-      ],
-      "default": "accent"
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background colour",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text colour",
+      "default": "#fafbf9"
     },
     {
       "type": "range",
