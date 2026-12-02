@@ -1,25 +1,7 @@
+/* colours come from the section's colour pickers via inline custom properties */
 .mt-announce {
-  --mt-announce-bg: var(--mt-accent);
-  --mt-announce-fg: var(--mt-ink);
-  background: var(--mt-announce-bg);
-  color: var(--mt-announce-fg);
-}
-.mt-announce--ink {
-  --mt-announce-bg: var(--mt-ink);
-  --mt-announce-fg: var(--mt-cloud);
-}
-.mt-announce--lime {
-  --mt-announce-bg: var(--mt-lime);
-  --mt-announce-fg: var(--mt-ink);
-}
-.mt-announce--sand {
-  --mt-announce-bg: var(--mt-surface);
-  --mt-announce-fg: var(--mt-ink);
-}
-.mt-announce--paper {
-  --mt-announce-bg: var(--mt-paper);
-  --mt-announce-fg: var(--mt-ink);
-  border-bottom: 1px solid var(--mt-off-white);
+  background: var(--mt-announce-bg, #000);
+  color: var(--mt-announce-fg, var(--mt-cloud));
 }
 
 .mt-announce__inner {
