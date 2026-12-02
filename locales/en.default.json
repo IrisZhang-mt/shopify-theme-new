@@ -88,6 +88,12 @@
     "more_about": "More about {{ title }}",
     "sku": "SKU",
     "select_size": "Select a size to continue.",
+    "select_a_size": "Select a Size",
+    "ctl_added_one": "Added to your cart · {{ title }} · {{ variant }}",
+    "ctl_added_one_short": "Added · {{ variant }}",
+    "ctl_added_many": "Selected items added to your cart",
+    "ctl_quick_add": "Quick add: {{ title }}",
+    "ctl_added_label": "Added: {{ title }}",
     "available_colors": {
       "one": "Available in {{ count }} color",
       "other": "Available in {{ count }} colors"

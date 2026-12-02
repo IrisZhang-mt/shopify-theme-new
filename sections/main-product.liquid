@@ -431,20 +431,40 @@
           {%- assign show_pairs = false -%}
         {%- endif -%}
         {%- if show_pairs -%}
-          <div class="mt-pdp__pairs" data-pdp-pairs data-url="{{ routes.product_recommendations_url }}?section_id=product-pairs&product_id={{ product.id }}&limit=2&intent=complementary" hidden>
-            <h2 class="mt-pdp__pairs-title">{{ section.settings.pairs_heading }}</h2>
-            <div data-pdp-pairs-items></div>
-            {%- assign pairs_source = product.collections.first -%}
-            {%- if pairs_source -%}
-              <div data-pdp-pairs-fallback hidden>
-                {%- assign pair_i = 0 -%}
-                {%- for item in pairs_source.products limit: 5 -%}
-                  {%- if item.id == product.id -%}{%- continue -%}{%- endif -%}
-                  {% render 'pdp-pair', item: item, index: pair_i, item_list_id: 'pdp_pairs', item_list_name: section.settings.pairs_heading %}
-                  {%- assign pair_i = pair_i | plus: 1 -%}
-                {%- endfor -%}
-              </div>
-            {%- endif -%}
+          {%- comment -%}
+            Complete the Look: pdp-complete-look.js requests the backend recs once after load
+            (App Proxy subpath from section settings), falls back to Shopify complementary
+            recommendations, drops products already in the cart and shows up to 3 cards
+            rendered by sections/pdp-complete-look.liquid. Stays hidden when nothing is left.
+          {%- endcomment -%}
+          {%- assign ctl_proxy = section.settings.ctl_proxy_subpath | strip | remove: '/' -%}
+          {{ 'pdp-complete-look.css' | asset_url | stylesheet_tag }}
+          <script src="{{ 'pdp-complete-look.js' | asset_url }}" defer></script>
+          <div
+            class="mt-ctl"
+            data-ctl
+            data-product-id="{{ product.id }}"
+            data-root="{{ routes.root_url }}"
+            {% if ctl_proxy != blank %}data-recs-url="/apps/{{ ctl_proxy }}/recs/complete-the-look?product_id={{ product.id }}"{% endif %}
+            data-fallback-url="{{ routes.product_recommendations_url }}?section_id=pdp-complete-look&product_id={{ product.id }}&limit=10&intent=complementary"
+            data-text-one="{{ 'products.ctl_added_one' | t: title: '[title]', variant: '[variant]' | escape }}"
+            data-text-one-short="{{ 'products.ctl_added_one_short' | t: variant: '[variant]' | escape }}"
+            data-text-many="{{ 'products.ctl_added_many' | t | escape }}"
+            data-label-add="{{ 'products.ctl_quick_add' | t: title: '[title]' | escape }}"
+            data-label-added="{{ 'products.ctl_added_label' | t: title: '[title]' | escape }}"
+            hidden
+          >
+            <h2 class="mt-ctl__title">{{ section.settings.pairs_heading }}</h2>
+            <div class="mt-ctl__rail">
+              <div class="mt-ctl__list" data-ctl-list></div>
+              <button class="mt-ctl__arrow mt-ctl__arrow--prev" type="button" data-ctl-prev aria-label="{{ 'products.previous_image' | t | escape }}" disabled><img src="{{ 'arrow.svg' | asset_url }}" width="14" height="10" alt=""></button>
+              <button class="mt-ctl__arrow" type="button" data-ctl-next aria-label="{{ 'products.next_image' | t | escape }}"><img src="{{ 'arrow.svg' | asset_url }}" width="14" height="10" alt=""></button>
+            </div>
+            <div class="mt-ctl__toast" data-ctl-toast role="status" hidden>
+              <svg class="mt-ctl__toast-icon" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1 6l3 3 7-6.5" stroke="currentColor" stroke-width="1.3"/></svg>
+              <p class="mt-ctl__toast-text"><span class="mt-ctl__toast-long" data-ctl-toast-long></span><span class="mt-ctl__toast-short" data-ctl-toast-short></span></p>
+              <button class="mt-ctl__toast-cart" type="button" data-cart-open>{{ 'cart.view' | t }}</button>
+            </div>
           </div>
         {%- endif -%}
       </div>
@@ -555,15 +575,22 @@
     {
       "type": "text",
       "id": "pairs_heading",
-      "label": "Pairs heading",
-      "default": "Pairs well with"
+      "label": "Complete the Look heading",
+      "default": "Complete the Look"
     },
     {
       "type": "checkbox",
       "id": "show_pairs",
-      "label": "Show Pairs well with",
+      "label": "Show Complete the Look",
       "info": "Turn off per product with a custom.hide_pairs product metafield set to true.",
       "default": true
+    },
+    {
+      "type": "text",
+      "id": "ctl_proxy_subpath",
+      "label": "Complete the Look App Proxy subpath",
+      "info": "Backend recommendations at /apps/{subpath}/recs/complete-the-look. bf = live, station-dev = testing. Leave empty to use Shopify complementary recommendations only.",
+      "default": "bf"
     }
   ],
   "blocks": [

@@ -343,172 +343,6 @@ if (!window.mtPdpInit) {
     arrows();
   };
 
-  const initPair = (pair) => {
-    const variants = readVariants(pair, '[data-pair-variants]');
-    const state = { variants, selected: readSelected(pair, '[data-pair-value]', 'pairOpt', 'pairValue') };
-    const colorSwatch = pair.querySelector('[data-pair-value].mt-pair__swatch');
-    const colorOpt = colorSwatch ? Number(colorSwatch.dataset.pairOpt) : -1;
-
-    // Same fallback as initProduct: if the current size has no available
-    // variant for the newly picked color, jump to the first available one.
-    const resolveColorFallback = () => {
-      if (colorOpt < 0 || state.selected[colorOpt] == null) return;
-      const current = matchVariant(state.variants, state.selected);
-      if (current && current.available) return;
-      const colorValue = state.selected[colorOpt];
-      const candidates = state.variants.filter((variant) => variant.options[colorOpt] === colorValue);
-      const availableVariant = candidates.find((variant) => variant.available);
-      if (!availableVariant) return;
-      availableVariant.options.forEach((value, index) => {
-        if (index !== colorOpt) state.selected[index] = value;
-      });
-    };
-
-    const sync = () => {
-      pair.querySelectorAll('[data-pair-value]').forEach((button) => {
-        const optIndex = Number(button.dataset.pairOpt);
-        button.setAttribute('aria-pressed', String(state.selected[optIndex] === button.dataset.pairValue));
-        if (button.classList.contains('mt-pair__pill')) {
-          button.classList.toggle(
-            'mt-pair__pill--off',
-            !valueAvailable(state.variants, state.selected, optIndex, button.dataset.pairValue)
-          );
-        }
-      });
-      const variant = matchVariant(state.variants, state.selected);
-      const add = pair.querySelector('[data-pair-add]');
-      if (!add) return;
-      if (variant) {
-        add.dataset.pairVariant = variant.id;
-        add.disabled = !variant.available;
-        add.textContent = variant.available ? strings.addToCart : strings.soldOut;
-        const image = pair.querySelector('.mt-pair__media img');
-        if (variant.image && image && image.src !== variant.image) {
-          image.srcset = '';
-          image.src = variant.image;
-        }
-      } else {
-        add.disabled = true;
-        add.textContent = strings.unavailable;
-      }
-    };
-
-    const pairGa4Item = () => {
-      const variant = matchVariant(state.variants, state.selected);
-      if (!variant || !pair.dataset.itemListId) return null;
-      return {
-        item_id: variant.sku,
-        item_name: pair.dataset.itemName,
-        discount: variant.discountValue || 0,
-        index: +pair.dataset.itemIndex,
-        item_list_id: pair.dataset.itemListId,
-        item_list_name: pair.dataset.itemListName,
-        ...(pair.dataset.itemCategory ? { item_category: pair.dataset.itemCategory } : {}),
-        ...(variant.itemVariant ? { item_variant: variant.itemVariant } : {}),
-        item_brand: pair.dataset.itemBrand,
-        price: variant.priceValue,
-        quantity: 1,
-      };
-    };
-
-    pair.addEventListener('click', (event) => {
-      const value = event.target.closest('[data-pair-value]');
-      if (value) {
-        const optIndex = Number(value.dataset.pairOpt);
-        state.selected[optIndex] = value.dataset.pairValue;
-        if (value.classList.contains('mt-pair__swatch')) {
-          const name = pair.querySelector('[data-pair-color-name]');
-          if (name) name.textContent = value.dataset.pairValue;
-        }
-        if (optIndex === colorOpt) resolveColorFallback();
-        sync();
-        return;
-      }
-      const add = event.target.closest('[data-pair-add]');
-      if (add) {
-        const item = pairGa4Item();
-        const currency = pair.closest('[data-currency]')?.dataset.currency;
-        window.mtAddToCart(add, 1).then((added) => {
-          if (!item || !added) return;
-          const finalItem = window.mtPricedAddItem(item, added, 1);
-          window.dataLayer = window.dataLayer || [];
-          window.dataLayer.push({ event_parameters: null });
-          window.dataLayer.push({
-            event: 'ga4Event',
-            event_name: 'add_to_cart',
-            event_parameters: {
-              button_name: 'Add to Cart',
-              currency,
-              value: finalItem.price,
-              item_list_id: finalItem.item_list_id,
-              item_list_name: finalItem.item_list_name,
-              items: [finalItem],
-            },
-          });
-        });
-        return;
-      }
-      const details = event.target.closest('.mt-pair__details');
-      if (details) {
-        const item = pairGa4Item();
-        if (item) {
-          window.dataLayer = window.dataLayer || [];
-          window.dataLayer.push({ event_parameters: null });
-          window.dataLayer.push({
-            event: 'ga4Event',
-            event_name: 'select_item',
-            event_parameters: {
-              item_list_id: item.item_list_id,
-              item_list_name: item.item_list_name,
-              currency: pair.closest('[data-currency]')?.dataset.currency,
-              button_name: 'See Details',
-              items: [item],
-            },
-          });
-        }
-      }
-    });
-
-    resolveColorFallback();
-    if (variants.length) sync();
-  };
-
-  const initPairs = (root) => {
-    const wrap = root.querySelector('[data-pdp-pairs]');
-    if (!wrap || !wrap.dataset.url) return;
-    const load = async () => {
-      const pool = [...wrap.querySelectorAll('[data-pdp-pairs-fallback] [data-pair]')];
-      let doc = null;
-      try {
-        const res = await fetch(wrap.dataset.url);
-        if (!res.ok) throw new Error(res.status);
-        doc = new DOMParser().parseFromString(await res.text(), 'text/html');
-      } catch {
-        doc = null;
-      }
-      if (!wrap.isConnected) return;
-      const target = wrap.querySelector('[data-pdp-pairs-items]');
-      if (!target) return;
-      const fetched = doc ? [...doc.querySelectorAll('[data-pdp-pairs-items] [data-pair]')] : [];
-      const keyOf = (pair) => pair.querySelector('.mt-pair__details')?.getAttribute('href')?.split('?')[0];
-      const seen = new Set();
-      const picks = [];
-      for (const pair of [...fetched, ...pool]) {
-        if (picks.length >= 2) break;
-        const key = keyOf(pair);
-        if (!key || seen.has(key)) continue;
-        seen.add(key);
-        picks.push(pair);
-      }
-      if (!picks.length) return;
-      target.replaceChildren(...picks);
-      wrap.hidden = false;
-      picks.forEach(initPair);
-      document.dispatchEvent(new CustomEvent('mt:reveal-scan'));
-    };
-    load();
-  };
-
   const initSticky = (root) => {
     const cols = [...root.querySelectorAll('[data-pdp-col]')];
     if (!cols.length) return;
@@ -926,7 +760,6 @@ if (!window.mtPdpInit) {
       initZoom(root);
       initSticky(root);
       initStickyCta(root);
-      initPairs(root);
     });
   };
 
@@ -938,7 +771,7 @@ if (!window.mtPdpInit) {
   window.addEventListener('pageshow', (event) => {
     if (!event.persisted) return;
     runUpdaters();
-    document.querySelectorAll('[data-pdp-add], [data-pair-add]').forEach((button) => {
+    document.querySelectorAll('[data-pdp-add]').forEach((button) => {
       if (button.textContent === strings.adding || button.textContent === strings.added) {
         const label = button.querySelector('[data-pdp-add-label]');
         if (label) label.textContent = strings.addToCart;

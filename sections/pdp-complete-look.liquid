@@ -1,0 +1,24 @@
+{%- comment -%}
+  Section Rendering endpoint for the PDP Complete the Look cards (assets/pdp-complete-look.js):
+  - routes.product_recommendations_url?intent=complementary&section_id=pdp-complete-look
+    → one card per recommended product (Shopify fallback)
+  - /products/{handle}?variant={id}&section_id=pdp-complete-look
+    → one card for that product (backend recommendations)
+  Not added to any template.
+{%- endcomment -%}
+<div data-ctl-cards>
+  {%- if recommendations.performed -%}
+    {%- for item in recommendations.products -%}
+      {% render 'pdp-complete-look-card', item: item %}
+    {%- endfor -%}
+  {%- elsif product -%}
+    {% render 'pdp-complete-look-card', item: product %}
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Complete the Look cards",
+  "settings": []
+}
+{% endschema %}

@@ -4,7 +4,7 @@ if (!window.mtQuickShopInit) {
   const strings = window.mtStrings || {};
 
   const reducedMq = window.mtReducedMq;
-  const state = { variants: [], selected: [], colorOpt: -1, slide: 0, trigger: null };
+  const state = { variants: [], selected: [], colorOpt: -1, sizeOpt: -1, slide: 0, trigger: null };
   const addTimers = new WeakMap();
 
   const modal = () => document.querySelector('[data-qs]');
@@ -49,10 +49,23 @@ if (!window.mtQuickShopInit) {
     });
   };
 
+  // Only a full pick resolves to a variant; with Size still empty there is
+  // nothing to add (the button shows "Select a Size").
   const currentVariant = () =>
-    state.variants.find((variant) =>
+    state.selected.some((value) => value == null)
+      ? undefined
+      : state.variants.find((variant) => state.selected.every((value, i) => variant.options[i] === value));
+
+  // What price/GA4 should describe before the pick is complete: the first
+  // available variant matching what is chosen so far (i.e. the current color).
+  const displayVariant = () => {
+    const picked = currentVariant();
+    if (picked) return picked;
+    const matches = state.variants.filter((variant) =>
       state.selected.every((value, i) => value == null || variant.options[i] === value)
     );
+    return matches.find((variant) => variant.available) || matches[0];
+  };
 
   const valueAvailable = (optIndex, value) =>
     state.variants.some(
@@ -62,10 +75,13 @@ if (!window.mtQuickShopInit) {
         state.selected.every((sel, i) => i === optIndex || sel == null || variant.options[i] === sel)
     );
 
-  // Same fallback as the PDP: if the current size has no available variant
-  // for the newly picked color, jump to the first available one for that color.
+  // Legacy fallback, now only for products without a Size option: if the
+  // current pick has no available variant for the newly picked color, jump to
+  // the first available one for that color. With a Size option the pick is
+  // kept as-is (same as the PDP): sold out → "Sold Out", missing → "Unavailable".
   const resolveColorFallback = () => {
     const colorOpt = state.colorOpt;
+    if (state.sizeOpt >= 0) return;
     if (colorOpt < 0 || state.selected[colorOpt] == null) return;
     const current = currentVariant();
     if (current && current.available) return;
@@ -103,20 +119,30 @@ if (!window.mtQuickShopInit) {
         button.classList.toggle('mt-qs__pill--off', !valueAvailable(optIndex, button.dataset.qsValue));
       }
     });
-    const variant = currentVariant();
     const add = root.querySelector('[data-qs-add]');
+    const shown = displayVariant();
+    if (shown) {
+      const price = root.querySelector('[data-qs-price]');
+      if (price && shown.price) price.innerHTML = shown.price;
+      const compare = root.querySelector('[data-qs-compare]');
+      if (compare) {
+        compare.innerHTML = shown.compare || '';
+        compare.hidden = !shown.compare;
+      }
+    }
+    if (state.sizeOpt >= 0 && state.selected[state.sizeOpt] == null) {
+      add.dataset.qsVariant = '';
+      add.disabled = true;
+      add.textContent = add.dataset.qsSelectLabel;
+      return;
+    }
+    const variant = currentVariant();
     if (variant) {
       add.dataset.qsVariant = variant.id;
       add.disabled = !variant.available;
       add.textContent = variant.available ? strings.addToCart : strings.soldOut;
-      const price = root.querySelector('[data-qs-price]');
-      if (price && variant.price) price.innerHTML = variant.price;
-      const compare = root.querySelector('[data-qs-compare]');
-      if (compare) {
-        compare.innerHTML = variant.compare || '';
-        compare.hidden = !variant.compare;
-      }
     } else {
+      add.dataset.qsVariant = '';
       add.disabled = true;
       add.textContent = strings.unavailable;
     }
@@ -137,6 +163,8 @@ if (!window.mtQuickShopInit) {
     });
     const colorSwatch = root.querySelector('[data-qs-value].mt-qs__swatch');
     state.colorOpt = colorSwatch ? Number(colorSwatch.dataset.qsOpt) : -1;
+    const sizeOpt = Number(root.dataset.qsSizeOpt);
+    state.sizeOpt = Number.isInteger(sizeOpt) && sizeOpt < optionCount ? sizeOpt : -1;
     resolveColorFallback();
     syncGallery();
     state.slide = 0;
@@ -158,11 +186,12 @@ if (!window.mtQuickShopInit) {
     item_brand: card.dataset.itemBrand,
     price: +card.dataset.itemPrice,
     quantity: 1,
+    ...(card.dataset.itemSource ? { source: card.dataset.itemSource } : {}),
   });
 
   const qsCurrentItem = () => {
     const card = state.card;
-    const variant = currentVariant();
+    const variant = displayVariant();
     if (!card || !variant || !card.dataset.itemListId) return null;
     return {
       item_id: variant.sku,
@@ -176,6 +205,7 @@ if (!window.mtQuickShopInit) {
       item_brand: card.dataset.itemBrand,
       price: variant.priceValue,
       quantity: 1,
+      ...(card.dataset.itemSource ? { source: card.dataset.itemSource } : {}),
     };
   };
 
@@ -276,7 +306,7 @@ if (!window.mtQuickShopInit) {
   // (e.g. merging into an existing line crosses a "buy 2+" threshold).
   // Returns null on failure or if the add never happened.
   window.mtAddToCart = async (button, quantity, beforeNotify) => {
-    const id = Number(button.dataset.qsVariant || button.dataset.pdpVariant || button.dataset.pairVariant);
+    const id = Number(button.dataset.qsVariant || button.dataset.pdpVariant);
     if (!id || button.disabled) return null;
     const label = button.innerHTML;
     clearTimeout(addTimers.get(button));
@@ -317,7 +347,7 @@ if (!window.mtQuickShopInit) {
     return added;
   };
 
-  // Shared by quick-shop/PDP/pairs add-to-cart: turns the static pre-add
+  // Shared by quick-shop/PDP add-to-cart: turns the static pre-add
   // item (price/discount read from the page) into the real post-add values
   // using the /cart/add.js response for this line, prorated by how many
   // units this specific click added (the response's quantity/discount are
@@ -382,8 +412,13 @@ if (!window.mtQuickShopInit) {
     const add = event.target.closest('[data-qs-add]');
     if (add) {
       const item = qsCurrentItem();
-      const currency = state.card?.closest('[data-currency]')?.dataset.currency;
+      const card = state.card;
+      const currency = card?.closest('[data-currency]')?.dataset.currency;
       window.mtAddToCart(add, 1, close).then((added) => {
+        // Lets the opening card react to its own add (PDP Complete the Look ✓).
+        if (added && card?.isConnected) {
+          card.dispatchEvent(new CustomEvent('mt:qs-added', { bubbles: true, detail: { added } }));
+        }
         if (!item || !added) return;
         const finalItem = window.mtPricedAddItem(item, added, 1);
         window.dataLayer = window.dataLayer || [];

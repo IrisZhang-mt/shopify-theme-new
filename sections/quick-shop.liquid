@@ -6,16 +6,35 @@
   {%- endif -%}
 {%- endfor -%}
 {%- assign color_index = -1 -%}
+{%- assign size_index = -1 -%}
 {%- for option in product.options_with_values -%}
   {%- if option.name == 'Color' or option.name == 'Colour' -%}
     {%- assign color_index = forloop.index0 -%}
+  {%- elsif option.name == 'Size' -%}
+    {%- assign size_index = forloop.index0 -%}
   {%- endif -%}
 {%- endfor -%}
 {%- assign current_color = '' -%}
 {%- if color_index >= 0 -%}
   {%- assign current_color = current.options[color_index] -%}
 {%- endif -%}
-<div class="mt-qs__panel" data-qs-panel>
+{%- comment -%}
+  Size is never preselected (same rule as the PDP): until the shopper picks one,
+  the price shown is the first available variant in the current color.
+  Products without a Size option (gift card Amount, single variant) keep `current`.
+{%- endcomment -%}
+{%- assign price_variant = current -%}
+{%- if size_index >= 0 -%}
+  {%- for variant in product.variants -%}
+    {%- if variant.available -%}
+      {%- if color_index < 0 or variant.options[color_index] == current_color -%}
+        {%- assign price_variant = variant -%}
+        {%- break -%}
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+<div class="mt-qs__panel" data-qs-panel data-qs-size-opt="{{ size_index }}">
   <div class="mt-qs__gallery">
     <div class="mt-qs__track" data-qs-track>
       {%- for media in product.media -%}
@@ -57,8 +76,8 @@
         <h2 class="mt-qs__name">{{ product.title }}</h2>
         <button class="mt-qs__close" type="button" data-qs-close aria-label="{{ 'general.close' | t | escape }}">{% render 'icon-close' %}</button>
         <p class="mt-qs__price">
-          <span data-qs-price>{{ current.price | money_without_trailing_zeros }}</span>
-          <s class="mt-qs__compare" data-qs-compare{% unless current.compare_at_price > current.price %} hidden{% endunless %}>{% if current.compare_at_price > current.price %}{{ current.compare_at_price | money_without_trailing_zeros }}{% endif %}</s>
+          <span data-qs-price>{{ price_variant.price | money_without_trailing_zeros }}</span>
+          <s class="mt-qs__compare" data-qs-compare{% unless price_variant.compare_at_price > price_variant.price %} hidden{% endunless %}>{% if price_variant.compare_at_price > price_variant.price %}{{ price_variant.compare_at_price | money_without_trailing_zeros }}{% endif %}</s>
         </p>
       </div>
       {%- if product.has_only_default_variant == false -%}
@@ -108,7 +127,7 @@
                 </div>
                 <div class="mt-qs__pills">
                   {%- for value in option.values -%}
-                    <button class="mt-qs__pill" type="button" data-qs-value="{{ value | escape }}" data-qs-opt="{{ forloop.parentloop.index0 }}" aria-pressed="{% if value.selected %}true{% else %}false{% endif %}">{{ value }}</button>
+                    <button class="mt-qs__pill" type="button" data-qs-value="{{ value | escape }}" data-qs-opt="{{ forloop.parentloop.index0 }}" aria-pressed="{% if value.selected and option.name != 'Size' %}true{% else %}false{% endif %}">{{ value }}</button>
                   {%- endfor -%}
                 </div>
               </div>
@@ -121,9 +140,15 @@
       {%- endif -%}
     </div>
     <div class="mt-qs__ctas">
-      <button class="mt-qs__add" type="button" data-qs-add data-qs-variant="{{ current.id }}"{% unless current.available %} disabled{% endunless %}>
-        {%- if current.available %}{{ 'products.add_to_cart' | t }}{% else %}{{ 'products.sold_out' | t }}{% endif -%}
-      </button>
+      {%- if size_index >= 0 -%}
+        <button class="mt-qs__add" type="button" data-qs-add data-qs-variant="" data-qs-select-label="{{ 'products.select_a_size' | t | escape }}" disabled>
+          {{- 'products.select_a_size' | t -}}
+        </button>
+      {%- else -%}
+        <button class="mt-qs__add" type="button" data-qs-add data-qs-variant="{{ current.id }}"{% unless current.available %} disabled{% endunless %}>
+          {%- if current.available %}{{ 'products.add_to_cart' | t }}{% else %}{{ 'products.sold_out' | t }}{% endif -%}
+        </button>
+      {%- endif -%}
       <a class="mt-qs__details" href="{{ product.url }}">{{ 'products.see_details' | t }}</a>
     </div>
   </div>

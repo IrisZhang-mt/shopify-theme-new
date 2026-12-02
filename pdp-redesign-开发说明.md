@@ -1,7 +1,8 @@
 # PDP 改版开发说明：Quick Shop 不预选尺码 + Complete the Look + Similar Styles
 
-> 版本：v1.1（2026-12-02）
-> 状态：需求已确认，待开发。第十三节还有少量待确认项
+> 版本：v1.2（2026-12-02）
+> 状态：需求已确认，开发中。第十三节待确认项已全部关闭
+> v1.2 变更：补入后端 12-02 对联调问题清单的回复（第八节、13.3）：41001 已恢复、最多返回 6 件、全无货商品不返回、bf 周五（12-04）上午部署
 > v1.1 变更：PDP 主商品不预选尺码（`dev/pdp_size`，已开发）并入本次一起上线、一起测试（新增 2.3、10.2 P15–P18、11 节 M 组）；第十二节已确认；后端 dev 环境可联调（8、10.1）；设计稿不再更新；新增待确认 13.6
 > 用途：开发实现的依据；后续**测试用例**、Chrome 插件自动化测试、测试报告都以本文的「验收标准」（第十一节，AC 编号）为准
 > 决策来源：Iris 与运营 / 产品在 2026-11-26 ～ 12-01 期间逐条确认（见第十四节）。**本文与原始需求文档或设计稿冲突时，以本文为准**
@@ -351,7 +352,7 @@ Product Details 等折叠面板（现有）
 | 商品元字段 `custom.similar_styles` | Iris | 待创建 | 设置 → 自定义数据 → 产品；名称 `Similar styles`；类型「产品列表」（`list.product_reference`）；不用开店面访问权限 |
 | 商品元字段 `custom.hide_pairs` | — | 已有 | 沿用，含义改为隐藏 Complete the Look |
 | Search & Discovery 搭配商品（complementary） | 运营 | 已有 | 用于 Shopify 兜底 |
-| 后端推荐接口 | 后端 | **12-02 dev 应用已装到 US 店**，通道可达，但返回 `product unavailable`（见 13.3） | 按给后端的修改意见调整；开发联调：**US 店域名 + 草稿主题 + `/apps/station-dev`**（dev 服务，读 US 店数据），不影响正式服务 bf 上的新客转盘；上线时后端部署到 bf，主题设置改为 `bf` |
+| 后端推荐接口 | 后端 | **12-02 dev 联调可用**：US 店 `/apps/station-dev` 已正常返回 `code 0`（12-02 下午 41001 是后端在跑数据，已恢复）；**bf 正式服务周五（12-04）上午部署** | 后端 12-02 回复（见 13.3）：最多返回 6 件、全无货商品不返回、已加缓存；开发联调：开发联调：**US 店域名 + 草稿主题 + `/apps/station-dev`**（dev 服务，读 US 店数据），不影响正式服务 bf 上的新客转盘；上线时后端部署到 bf，主题设置改为 `bf` |
 | App Proxy 子路径 | 主题设置 | 待开发 | 开发联调 = `station-dev`，上线 = `bf`（两者都在 US 店）；做成主题设置，不写死。US 店上的 dev 应用**测试完由后端卸载**（12-02 后端确认）；上线清单要核对正式主题的入口是 `bf` |
 | 市场白名单 | 后端 | 待确认（13.4） | 后端配置的 country / currency / locale 组合要覆盖店铺开放的全部市场 |
 
@@ -368,10 +369,10 @@ Product Details 等折叠面板（现有）
 | `sections/quick-shop.liquid` | Size 选项不预选（不输出 `aria-pressed="true"`）；未选尺码时按钮显示「Select a Size」并禁用；价格取当前颜色下第一个有货规格 |
 | `assets/quick-shop.js` | 选择状态允许尺码为空；单尺码也不预选；切换颜色时不再自动跳尺码，保留已选尺码（售罄 → Sold Out，不存在 → Unavailable）；按钮状态同步；`select_item` 带上来源列表的 `item_list_id` 和 `source`；加购成功后把结果回传给打开它的卡片 |
 | `sections/main-product.liquid` | 替换 `.mt-pdp__pairs` 区块；在 `.mt-pdp__ctas` 后面插入 Similar Styles；schema 的 `show_pairs` 标签、`pairs_heading` 默认值改为 Complete the Look；新增 App Proxy 子路径设置 |
-| 新增 `snippets/pdp-complete-look.liquid` + `assets/pdp-complete-look.css` / `.js` | Complete the Look 模块：请求、过滤、渲染、✓、提示条、GA4 |
-| `sections/product-pairs.liquid` | 改为输出 Complete the Look 卡片样式，作为 Shopify complementary 兜底的 Section Rendering 入口（section_id 不变或重命名，开发时确定） |
+| 新增 `assets/pdp-complete-look.css` / `.js`，模块外壳写在 `main-product.liquid`（`.mt-ctl`） | Complete the Look 模块：请求、过滤、渲染、✓、提示条、GA4（**已开发，12-02**） |
+| 新增 `snippets/pdp-complete-look-card.liquid` + `sections/pdp-complete-look.liquid` | 卡片 snippet；section 是 Section Rendering 入口，两条路径共用：后端路径 `/products/{handle}?variant=…&section_id=pdp-complete-look`，兜底路径 `recommendations?intent=complementary&section_id=pdp-complete-look`。原 `sections/product-pairs.liquid` 删除 |
 | 新增 `snippets/pdp-similar-styles.liquid` + `assets/pdp-similar-styles.css` / `.js` | Similar Styles 模块：Liquid 过滤与渲染、横滑和进度条、GA4 |
-| `assets/cart.js` | 新增购物车事件：侧边购物车**关闭**时、购物车**刷新完成**时（带上最新的 cart 数据）各发一个，供 ✓ 和提示条使用 |
+| `assets/cart.js` | 新增购物车事件：侧边购物车**关闭**时（`mt:cart-closed`）、购物车**刷新完成**时（`mt:cart-updated`，带上最新的 cart 数据）各发一个，供 ✓ 和提示条使用；Quick Shop 加购成功后在打开它的卡片上发 `mt:qs-added` |
 | `snippets/pdp-pair.liquid`、`assets/pdp.js` 里的 pairs 逻辑、`assets/pdp.css` 里的 pairs 样式 | 下线删除 |
 | `templates/product.json` | `pairs_heading` 改为「Complete the Look」 |
 | `locales/en.default.json` | 见第六节 |
@@ -532,7 +533,7 @@ Product Details 等折叠面板（现有）
 |---|---|---|---|
 | ~~13.1~~ | ~~PDP 主商品是否也不预选尺码~~ | **已解决（12-02）**：由 A2（`dev/pdp_size`）实现，一起上线 | — |
 | ~~13.2~~ | ~~点「+」时 GA4 报几个事件~~ | **已解决（12-02）**：只报 Quick Shop 现有的 `select_item`，不新增 `ctl_quick_add_open` | — |
-| 13.3 | 后端联调问题（详见仓库根 [Complete-the-Look-联调问题清单.md](Complete-the-Look-联调问题清单.md)，12-02 下午发出）：41001、最多 6 件、全无货商品是否返回、缓存、bf 上线时间 | **12-02 14:10 实测**：US 店 `/apps/station-dev/recs/complete-the-look` 可达，但测试的 4 个 US 商品全部返回 HTTP 200 + `{"code":41001,"message":"product unavailable"}`（同一商品上午经 dev 店能正常返回）。另：错误用 HTTP 200 + 业务 code 表示，与后端文档「失败看 HTTP 状态码」不一致。上午经 dev 店看到的返回差异：price 为 null；仍是 styled_with / for_you、variants 仍在；外层 `{code,message,data}`；示例只返回 2 件；耗时 1.1–1.3 秒 | 后端 |
+| ~~13.3~~ | ~~后端联调问题~~（[Complete-the-Look-联调问题清单.md](Complete-the-Look-联调问题清单.md)，12-02 下午发出） | **已解决（12-02 后端回复）**：<br>① `41001`：后端当时在跑数据，已恢复（12-02 16:00 复测 US 店 `/apps/station-dev`，`9229879410934`、`10322576376054` 均返回 `code 0`）<br>② 可以：`styled_with` 最多返回 6 件<br>③ 可以：所有规格都不可售的商品不返回（前端仍保留可售过滤）<br>④–⑩ 无意见：前端只传 `product_id`；`code 0` 但列表为空走 Shopify 兜底；`41004` 不重试直接兜底；前端只依赖 `code`、`product_id`、`handle`、`source`、`default_variant.id` 这 5 个字段；成功返回格式和「HTTP 200 + `code`」的失败约定固定不变<br>⑪ 已加缓存；后端说明剩余耗时主要在 Shopify App Proxy 转发<br>⑫ bf 正式服务**周五（12-04）上午**部署<br>**遗留风险（前端跟进）**：12-02 16:00 复测同一商品连续 3 次耗时 1.24–1.44 秒（已命中缓存），仍贴近 1.5 秒超时，线上可能有相当比例走 Shopify 兜底。开发完成后在预览主题上统计实际命中率，必要时再与后端 / 产品商量超时阈值 | — |
 | ~~13.4~~ | **12-02 后端回复：暂未配置国家市场，测试时验证** → 测试阶段按 B-21 用多个市场（至少 US、HK、SG、GB、AU，含非英语语言）请求接口，记录返回状态和价格币种，有问题再反馈后端。原问题：后端是否支持我们开放的所有市场 | 后端会检查请求里的「国家 + 币种 + 语言」组合，只认它配置过的组合，其他直接返回 400，前端只能走 Shopify 兜底。需要后端确认：已配置哪些组合；是否覆盖店铺开放的市场（参考订单量前 22 种币种：USD、HKD、SGD、AUD、MYR、GBP、CAD、EUR、AED、QAR、SAR、PHP、THB、CHF、KRW、JPY、IDR、RON、NZD、SEK、PLN、CZK）和店铺开放的语言 | 后端 / Iris |
 | ~~13.5~~ | ~~设计稿是否还有更新~~ | **已解决（12-02）**：不再更新，以 11-26 版本为准 | — |
 | ~~13.6~~ | ~~Quick Shop 与 PDP 主商品规则不一致~~ | **已解决（12-02）**：Quick Shop 改成和 PDP 一致（单尺码也手动选；切色保留尺码，售罄显示 Sold Out） | — |
@@ -570,3 +571,4 @@ Product Details 等折叠面板（现有）
 | 12-02 | 后端 dev 环境已部署，数据指向线上 US 店，先在 dev 环境联调接口 |
 | 12-02 | Complete the Look「+」只报 Quick Shop 现有的 `select_item`，不新增 `ctl_quick_add_open` |
 | 12-02 | Quick Shop 规则与 PDP 主商品（A2）统一：单尺码也手动选；已选尺码切到售罄颜色保留尺码，按钮 Sold Out |
+| 12-02 | 后端回复联调问题清单：41001 已恢复；最多返回 6 件；全无货商品不返回；前端最小参数 / 兜底 / 不重试 / 依赖字段 / 返回格式均无意见；已加缓存；bf 周五（12-04）上午部署 |
