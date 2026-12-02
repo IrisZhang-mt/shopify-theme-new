@@ -6,7 +6,8 @@
 //    the backend order, take 3.
 // 3. Backend failed / empty / nothing left → Shopify complementary recommendations, same filter.
 // 4. Nothing left → module stays hidden.
-// "+" opens quick shop; quick-shop.js fires mt:qs-added on the card after a successful add. The
+// Image, title and "+" all open quick shop (no PDP link; quick-shop.js reports select_item /
+// view_item / add_to_cart). quick-shop.js fires mt:qs-added on the card after a successful add. The
 // card turns ✓ once the cart drawer opened by that add is closed (mt:cart-closed), and goes back
 // to "+" when its product leaves the cart (mt:cart-updated from cart.js).
 if (!window.mtCompleteLookInit) {
@@ -296,20 +297,7 @@ if (!window.mtCompleteLookInit) {
       step(module, -1);
       return;
     }
-    if (event.target.closest('[data-ctl-next]')) {
-      step(module, 1);
-      return;
-    }
-    const link = event.target.closest('[data-ctl-link]');
-    const card = link?.closest('[data-ctl-card]');
-    if (!card) return;
-    push('select_item', {
-      item_list_id: card.dataset.itemListId,
-      item_list_name: card.dataset.itemListName,
-      currency: currencyOf(card),
-      button_name: 'Product Card',
-      items: [buildItem(card)],
-    });
+    if (event.target.closest('[data-ctl-next]')) step(module, 1);
   });
 
   window.addEventListener('resize', () => document.querySelectorAll('[data-ctl]:not([hidden])').forEach(syncArrows));

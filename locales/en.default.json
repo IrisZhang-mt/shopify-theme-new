@@ -94,6 +94,8 @@
     "ctl_added_many": "Selected items added to your cart",
     "ctl_quick_add": "Quick add: {{ title }}",
     "ctl_added_label": "Added: {{ title }}",
+    "similar_styles_title": "Similar Styles",
+    "similar_styles_subtitle": "Missing your size? Explore similar styles in stock.",
     "available_colors": {
       "one": "Available in {{ count }} color",
       "other": "Available in {{ count }} colors"

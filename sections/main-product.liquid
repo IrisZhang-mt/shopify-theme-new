@@ -392,6 +392,8 @@
             <span class="mt-pdp__add-price" data-pdp-add-price>{{ current.price | money_without_trailing_zeros }}</span>
           </button>
         </div>
+
+        {% render 'pdp-similar-styles', product: product %}
       </div>
 
       <div class="mt-pdp__lower">

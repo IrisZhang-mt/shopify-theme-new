@@ -1201,3 +1201,32 @@ event_parameters:{module_name:'Black Friday Perks', content_name:'Free Outfit'}}
 - `layout/theme.liquid`：`</body>` 前 `{% render 'smile-launcher-close' %}`
 
 本地验证（无头 Chrome，PC 1440 / 移动 390；Smile 在自动化浏览器里不渲染按钮，按线上 DOM 模拟了按钮框）：定位、面板打开时隐藏、按钮宽度变化后重新定位、点击后隐藏 + sessionStorage + 事件、跨页保持隐藏、新标签页恢复均通过。真实 Smile 下需要按上面清单在预览主题上确认。
+
+## 验证清单：PDP Complete the Look / Similar Styles（新组件，在线表 No.99-102，2026-12-02）
+
+在线表 sheet3 第 107–110 行（C 列新开一组"产品详情页"，D 列分别合并 Complete the Look / Similar Styles）。规范里没有对应行，参照 No.70/71（Featured KOL：卡片打开 Quick Shop）类比，O 列已注明"新增；参照 No.70/71 类比，待确认"。原「Pairs well with」No.46/47（`pdp_pairs`）已下线，O 列已标注"已下线"。
+
+| No. | 事件 | 触发 | 参数 |
+|---|---|---|---|
+| 99 | `view_item_list` | Complete the Look 卡片进入可视区域（≥50%，300ms 合批，每个商品只报一次） | `item_list_id: pdp_complete_look`、`item_list_name: Complete the Look`；每个 item 额外带 `source` |
+| 100 | `select_item` + `view_item` | 点卡片的「+」、商品图或商品名打开 Quick Shop（Quick Shop 现有逻辑） | `button_name: QUICK SHOP`；item 带 `source`；之后的 `add_to_cart` 同 QUICK SHOP 模块，item 也带 `source` |
+| 101 | `view_item_list` | Similar Styles 卡片进入可视区域（同上） | `item_list_id: pdp_similar_styles`、`item_list_name: Similar Styles` |
+| 102 | `select_item` + `view_item` | 点卡片的商品图、商品名或 QUICK SHOP 打开 Quick Shop | `button_name: QUICK SHOP`；之后的 `add_to_cart` 同 QUICK SHOP 模块 |
+
+`source` 取值：后端返回 `manual` / `co_purchase` / `co_cart` / `co_view` / `fallback`；后端失败改用 Shopify complementary 推荐时为 `shopify_complementary`。
+
+验证（预览主题，PC 和移动端各一遍；控制台运行 `dataLayer.filter(e => /pdp_(complete_look|similar_styles)/.test(e.event_parameters?.item_list_id))`）：
+- [ ] 滚到 Complete the Look：一条 `view_item_list`，items 数 = 卡片数，`index` 从 1 起，每个 item 有 `source`
+- [ ] 分别点「+」、商品图、商品名：都打开 Quick Shop、页面不跳转；各出现 `select_item`（QUICK SHOP）+ `view_item`，item 有 `source`
+- [ ] 在 Quick Shop 选尺码加购：`add_to_cart` 的 `item_list_id = pdp_complete_look`、item 有 `source`、价格为加购接口返回价
+- [ ] Similar Styles（需配置 `custom.similar_styles` 且主商品有缺货规格）：曝光 `view_item_list`；点图 / 名 / QUICK SHOP 都只打开 Quick Shop，出现 `select_item`（QUICK SHOP）+ `view_item`；加购 `add_to_cart`
+- [ ] 页面上不再出现 `item_list_id = pdp_pairs`
+
+代码改动：
+- `assets/pdp-complete-look.js`（新增）：曝光 IntersectionObserver 合批；`buildItem` 带 `source`（卡片 `data-item-source`，渲染时按后端 / 兜底写入）
+- `assets/pdp-similar-styles.js`（新增）：曝光合批
+- `assets/quick-shop.js`：`qsItem` / `qsCurrentItem` 在卡片有 `data-item-source` 时带上 `source`
+- 卡片 `data-item-*`：`snippets/pdp-complete-look-card.liquid`、`snippets/pdp-similar-styles.liquid`（item_id = 展示规格 SKU，item_variant 用 `item-variant-ga4`）
+- 下线：`snippets/pdp-pair.liquid`、`sections/product-pairs.liquid`、`assets/pdp.js` 里的 pairs 埋点
+
+本地验证（无头 Chrome 读 dataLayer，9292 / 9393）：曝光、「+」/ 图 / 名打开 Quick Shop 的 select_item + view_item、加购 add_to_cart 均带正确 list id 与 source；Similar Styles 用临时测试列表验证后已还原，真实元字段配置后需按上面清单再测。

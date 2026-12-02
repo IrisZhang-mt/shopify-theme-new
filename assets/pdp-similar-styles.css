@@ -1,0 +1,257 @@
+/* PDP Similar Styles — snippets/pdp-similar-styles.liquid.
+   Figma 1814:3912: PC 1861:8945 (3) / 1861:8829 (1), mobile 1861:8054 / 1861:9092 / 1861:9212. */
+
+.mt-sim {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 1.5rem var(--mt-pdp-pad, 0.9375rem) 0;
+  padding: 1rem;
+  border: 1px solid var(--mt-off-white);
+}
+
+.mt-sim__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.mt-sim__head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+/* PC only: same look as the Complete the Look arrows. */
+.mt-sim__arrows {
+  display: none;
+}
+.mt-sim__arrow {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--mt-off-white);
+  background: rgba(250, 251, 249, 0.92);
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+.mt-sim__arrow img {
+  display: block;
+  width: 0.875rem;
+  height: auto;
+}
+.mt-sim__arrow--prev img {
+  transform: scaleX(-1);
+}
+.mt-sim__arrow:disabled {
+  cursor: default;
+}
+.mt-sim__arrow:disabled img {
+  opacity: 0.3;
+}
+@media (hover: hover) {
+  .mt-sim__arrow:not(:disabled):hover {
+    border-color: var(--mt-ink);
+  }
+}
+.mt-sim__arrow:focus-visible {
+  outline: 1px solid var(--mt-ink);
+  outline-offset: 2px;
+}
+.mt-sim__title {
+  margin: 0;
+  font-family: var(--mt-font-display);
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1.2778;
+  letter-spacing: -0.03em;
+  color: var(--mt-ink);
+}
+.mt-sim__subtitle {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.2833;
+  letter-spacing: -0.52px;
+  color: var(--mt-moss);
+}
+
+.mt-sim__stage {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.mt-sim__list {
+  display: flex;
+  gap: 0.5rem;
+  margin-inline-end: -1rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.mt-sim__list::-webkit-scrollbar {
+  display: none;
+}
+.mt-sim__card {
+  display: flex;
+  flex: 0 0 17.1875rem;
+  gap: 0.75rem;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+.mt-sim__card:last-child {
+  margin-inline-end: 1rem;
+}
+
+.mt-sim__image {
+  flex: 0 0 5rem;
+  height: 7.5rem;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #f0f0eb;
+  cursor: pointer;
+}
+.mt-sim__image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mt-sim__info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.mt-sim__name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mt-ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.3077;
+  letter-spacing: -0.52px;
+  text-align: start;
+  cursor: pointer;
+}
+.mt-sim__color {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.2833;
+  color: var(--mt-moss);
+}
+.mt-sim__price {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  font-family: var(--mt-font-display);
+  font-size: 0.875rem;
+  line-height: 1.28;
+  letter-spacing: -0.03em;
+  color: var(--mt-moss);
+}
+.mt-sim__compare {
+  color: rgba(var(--mt-ink-rgb), 0.4);
+}
+.mt-sim__quick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0 0;
+  border: 0;
+  background: none;
+  color: var(--mt-ink);
+  font-family: var(--mt-font-mono);
+  font-size: 0.625rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.mt-sim__quick span {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.mt-sim__quick img {
+  display: block;
+  width: 0.625rem;
+  height: auto;
+  transition: transform 0.2s ease;
+}
+@media (hover: hover) {
+  .mt-sim__quick:hover img {
+    transform: translateX(2px);
+  }
+}
+.mt-sim__quick:focus-visible {
+  outline: 1px solid var(--mt-ink);
+  outline-offset: 2px;
+}
+
+/* Design progress: 2px tall, 1px #dbdfe7 track, 2px ink thumb. */
+.mt-sim .mt-progress {
+  height: 2px;
+}
+.mt-sim .mt-progress::before {
+  inset: 0.5px 0 auto;
+  background: var(--mt-off-white);
+}
+
+@media screen and (min-width: 750px) {
+  /* The CTAs keep their 1.25rem margin on PC, so 0.75rem more gives the design's 32px gap. */
+  .mt-sim {
+    margin: 0.75rem 1.25rem 1.25rem;
+  }
+
+  .mt-sim__subtitle {
+    font-size: 0.8125rem;
+    line-height: 1.2769;
+  }
+
+  .mt-sim__arrows:not([hidden]) {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 0.5rem;
+  }
+
+  .mt-sim__list {
+    gap: 1rem;
+    margin-inline-end: 0;
+  }
+  .mt-sim__card {
+    flex-basis: calc((100% - 1rem) / 2);
+  }
+  .mt-sim__card:last-child {
+    margin-inline-end: 0;
+  }
+  .mt-sim--single .mt-sim__card {
+    flex-basis: 100%;
+  }
+
+  /* The PC upper column spreads content / apps / CTAs with space-between; keep that spread
+     and hold this box right under the CTAs instead of letting it take a share of the gap. */
+  .mt-pdp__upper:has(> .mt-sim) {
+    justify-content: flex-start;
+  }
+  .mt-pdp__upper:has(> .mt-sim) > .mt-pdp__apps,
+  .mt-pdp__upper:has(> .mt-sim) > .mt-pdp__ctas {
+    margin-top: auto;
+    padding-top: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-sim__quick img,
+  .mt-sim__arrow {
+    transition: none;
+  }
+}

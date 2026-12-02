@@ -1,7 +1,8 @@
 # PDP 改版开发说明：Quick Shop 不预选尺码 + Complete the Look + Similar Styles
 
-> 版本：v1.2（2026-12-02）
+> 版本：v1.3（2026-12-02）
 > 状态：需求已确认，开发中。第十三节待确认项已全部关闭
+> v1.3 变更（12-02 晚）：Complete the Look 点击商品图 / 商品名也打开 Quick Shop，不再跳转详情页（3.3、7.1、B-05）；Similar Styles PC 端增加左右箭头（4.3、C-12）
 > v1.2 变更：补入后端 12-02 对联调问题清单的回复（第八节、13.3）：41001 已恢复、最多返回 6 件、全无货商品不返回、bf 周五（12-04）上午部署
 > v1.1 变更：PDP 主商品不预选尺码（`dev/pdp_size`，已开发）并入本次一起上线、一起测试（新增 2.3、10.2 P15–P18、11 节 M 组）；第十二节已确认；后端 dev 环境可联调（8、10.1）；设计稿不再更新；新增待确认 13.6
 > 用途：开发实现的依据；后续**测试用例**、Chrome 插件自动化测试、测试报告都以本文的「验收标准」（第十一节，AC 编号）为准
@@ -165,7 +166,7 @@ Quick Shop 弹窗是全站共用的（`snippets/quick-shop-modal.liquid` + `sect
 | 移动端布局 | 横向滑动，一屏约 2.2 张；图片上有左右箭头（见设计稿 M1） |
 | 卡片内容 | 商品图、商品名、价格（有原价时显示划线价）、图片右下角「+」按钮。**不显示颜色、尺码** |
 | 图片 / 价格 | 都由 Shopify 渲染：走后端时用接口 `default_variant.id` 对应规格（后端规则：第一个可售规格）的图片和当前市场价格；`default_variant` 为 null 或走 Shopify 兜底时，用该商品 `selected_or_first_available_variant`。**不使用接口返回的 price / title / image** |
-| 点击商品图 / 商品名 | 进入该商品的详情页 |
+| 点击商品图 / 商品名 | **打开 Quick Shop 弹窗**，和「+」一样，不跳转详情页（12-02 变更） |
 | 点击「+」 | 打开 Quick Shop 弹窗（遵循需求 A：颜色默认为卡片展示的颜色，**尺码不预选**） |
 | 「+」尺寸 | PC 32px、移动端 28px（以 Figma 组件「快速加购按钮 Quick Add」1710:1632 为准） |
 | 「+」状态 | Default / Hover / Added（黑底 ✓），3 种状态以 Figma 组件为准 |
@@ -248,7 +249,7 @@ Quick Shop 弹窗是全站共用的（`snippets/quick-shop-modal.liquid` + `sect
 
 - **位置**：主商品 Add to Cart 按钮（`.mt-pdp__ctas`）下方，商品描述（`.mt-pdp__statement`）上方。外层是一个带细边框的盒子（见设计稿）。
 - **服务端渲染**（Liquid），不发异步请求，页面加载完就是最终状态。
-- **PC**：一屏 2 张卡片；超过 2 张时可以横向滑动，下方有进度条（设计稿「替代款 3 款 · 电脑」1861:8945）。
+- **PC**：一屏 2 张卡片；超过 2 张时可以横向滑动，下方有进度条（设计稿「替代款 3 款 · 电脑」1861:8945）。另有**左右箭头**（12-02 新增，设计稿没有）：放在标题行右侧，样式同 Complete the Look 的箭头；每次滑动 1 张，到头时置灰不可点；卡片放得下（≤2 张）时不显示。移动端不显示箭头。
 - **移动端**：横向滑动 + 进度条（设计稿 1861:8054、1861:9092、1861:9212）。
 - **1 款时**：PC 只显示 1 张卡片，不出进度条（设计稿 1861:8829）。
 
@@ -327,8 +328,7 @@ Product Details 等折叠面板（现有）
 | 事件 | 触发时机 | 说明 |
 |---|---|---|
 | `view_item_list` | 卡片进入可视区域（50%，300ms 合批，每张卡片只报一次） | 现有曝光机制 |
-| `select_item` | 点击商品图或商品名进入商品详情页 | `button_name: 'Product Card'` |
-| `select_item` / `view_item` | 点击卡片「+」（包括 ✓ 状态再次点击）打开 Quick Shop 时 | Quick Shop 现有逻辑自动触发（`button_name: 'QUICK SHOP'`），`item_list_id = pdp_complete_look`，item 带 `source`。**不新增自定义事件**（12-02 确认） |
+| `select_item` / `view_item` | 点击卡片的「+」、商品图或商品名（包括 ✓ 状态再次点击）打开 Quick Shop 时 | Quick Shop 现有逻辑自动触发（`button_name: 'QUICK SHOP'`），`item_list_id = pdp_complete_look`，item 带 `source`。**不新增自定义事件**（12-02 确认） |
 | `add_to_cart` | Quick Shop 内加购成功 | Quick Shop 现有逻辑，用加购接口返回的价格；item 带 `source` |
 
 ### 7.2 Similar Styles（`item_list_id = pdp_similar_styles`，`item_list_name = Similar Styles`）
@@ -349,7 +349,7 @@ Product Details 等折叠面板（现有）
 
 | 项目 | 负责人 | 状态 | 说明 |
 |---|---|---|---|
-| 商品元字段 `custom.similar_styles` | Iris | 待创建 | 设置 → 自定义数据 → 产品；名称 `Similar styles`；类型「产品列表」（`list.product_reference`）；不用开店面访问权限 |
+| 商品元字段 `custom.similar_styles` | Iris | **已创建（12-02，US 店，`MetafieldDefinition/547192865014`，已固定显示在商品编辑页）**，待运营给商品配置 | 设置 → 自定义数据 → 产品；名称 `Similar styles`；类型「产品列表」（`list.product_reference`）；不用开店面访问权限 |
 | 商品元字段 `custom.hide_pairs` | — | 已有 | 沿用，含义改为隐藏 Complete the Look |
 | Search & Discovery 搭配商品（complementary） | 运营 | 已有 | 用于 Shopify 兜底 |
 | 后端推荐接口 | 后端 | **12-02 dev 联调可用**：US 店 `/apps/station-dev` 已正常返回 `code 0`（12-02 下午 41001 是后端在跑数据，已恢复）；**bf 正式服务周五（12-04）上午部署** | 后端 12-02 回复（见 13.3）：最多返回 6 件、全无货商品不返回、已加缓存；开发联调：开发联调：**US 店域名 + 草稿主题 + `/apps/station-dev`**（dev 服务，读 US 店数据），不影响正式服务 bf 上的新客转盘；上线时后端部署到 bf，主题设置改为 `bf` |
@@ -371,7 +371,7 @@ Product Details 等折叠面板（现有）
 | `sections/main-product.liquid` | 替换 `.mt-pdp__pairs` 区块；在 `.mt-pdp__ctas` 后面插入 Similar Styles；schema 的 `show_pairs` 标签、`pairs_heading` 默认值改为 Complete the Look；新增 App Proxy 子路径设置 |
 | 新增 `assets/pdp-complete-look.css` / `.js`，模块外壳写在 `main-product.liquid`（`.mt-ctl`） | Complete the Look 模块：请求、过滤、渲染、✓、提示条、GA4（**已开发，12-02**） |
 | 新增 `snippets/pdp-complete-look-card.liquid` + `sections/pdp-complete-look.liquid` | 卡片 snippet；section 是 Section Rendering 入口，两条路径共用：后端路径 `/products/{handle}?variant=…&section_id=pdp-complete-look`，兜底路径 `recommendations?intent=complementary&section_id=pdp-complete-look`。原 `sections/product-pairs.liquid` 删除 |
-| 新增 `snippets/pdp-similar-styles.liquid` + `assets/pdp-similar-styles.css` / `.js` | Similar Styles 模块：Liquid 过滤与渲染、横滑和进度条、GA4 |
+| 新增 `snippets/pdp-similar-styles.liquid` + `assets/pdp-similar-styles.css` / `.js` | Similar Styles 模块：Liquid 过滤与渲染、横滑和进度条（复用 `row-progress`）、GA4 曝光（**已开发，12-02**） |
 | `assets/cart.js` | 新增购物车事件：侧边购物车**关闭**时（`mt:cart-closed`）、购物车**刷新完成**时（`mt:cart-updated`，带上最新的 cart 数据）各发一个，供 ✓ 和提示条使用；Quick Shop 加购成功后在打开它的卡片上发 `mt:qs-added` |
 | `snippets/pdp-pair.liquid`、`assets/pdp.js` 里的 pairs 逻辑、`assets/pdp.css` 里的 pairs 样式 | 下线删除 |
 | `templates/product.json` | `pairs_heading` 改为「Complete the Look」 |
@@ -465,7 +465,7 @@ Product Details 等折叠面板（现有）
 | B-02 | 卡片内容 | 只有图片、商品名、价格（有原价时显示划线价）、右下角「+」；没有颜色、尺码选项 |
 | B-03 | PC 布局：3 件 / 2 件 / 1 件 | 一行 3 列；2 件和 1 件时每张卡片仍占 1/3 宽，靠左 |
 | B-04 | 移动端布局 | 横向滑动，一屏约 2.2 张，有左右箭头 |
-| B-05 | 点击商品图 / 商品名 | 进入该商品的详情页；GA4 `select_item` |
+| B-05 | 点击商品图 / 商品名 | 打开 Quick Shop（**不跳转**详情页），表现同 B-06 |
 | B-06 | 点击「+」 | Quick Shop 打开，颜色 = 卡片展示的颜色，尺码未选；GA4 `select_item`（`button_name: QUICK SHOP`，`item_list_id = pdp_complete_look`，带 `source`）+ `view_item`；**没有** `ctl_quick_add_open` |
 | B-07 | 在 Quick Shop 加购成功 | Quick Shop 关闭 → 侧边购物车打开；**这时卡片还没变 ✓** |
 | B-08 | 关闭侧边购物车 | 该卡片「+」变成黑底 ✓；模块下方出现提示条（1 件文案） |
@@ -502,7 +502,7 @@ Product Details 等折叠面板（现有）
 | C-09 | 只是超卖或预售「缺货」（P8） | 不显示模块 |
 | C-10 | 卡片内容 | 图片、商品名、颜色名、价格（含划线价）、`QUICK SHOP →`；**没有**「xx IN STOCK」 |
 | C-11 | 点击卡片的图片 / 商品名 / QUICK SHOP | 都打开 Quick Shop（**不跳转**）；尺码未选；颜色 = 卡片展示的颜色 |
-| C-12 | PC：≥3 个替代款 | 一屏 2 张，可以横滑，进度条跟着滚动位置变化 |
+| C-12 | PC：≥3 个替代款 | 一屏 2 张，可以横滑，进度条跟着滚动位置变化；标题行右侧有左右箭头，每次滑 1 张，到头置灰；≤2 个时不显示箭头 |
 | C-13 | PC：1 个替代款（P7） | 单张卡片，布局与设计稿 1861:8829 一致 |
 | C-14 | 移动端 | 横滑 + 进度条，与设计稿一致 |
 | C-15 | 同一个商品同时出现在 Similar Styles 和 Complete the Look | 允许（不去重） |
@@ -571,4 +571,6 @@ Product Details 等折叠面板（现有）
 | 12-02 | 后端 dev 环境已部署，数据指向线上 US 店，先在 dev 环境联调接口 |
 | 12-02 | Complete the Look「+」只报 Quick Shop 现有的 `select_item`，不新增 `ctl_quick_add_open` |
 | 12-02 | Quick Shop 规则与 PDP 主商品（A2）统一：单尺码也手动选；已选尺码切到售罄颜色保留尺码，按钮 Sold Out |
+| 12-02 | Complete the Look 和 Similar Styles 都只打开 Quick Shop：点「+」、商品图、商品名都弹 Quick Shop，不允许跳转详情页 |
+| 12-02 | Similar Styles PC 端增加左右箭头 |
 | 12-02 | 后端回复联调问题清单：41001 已恢复；最多返回 6 件；全无货商品不返回；前端最小参数 / 兜底 / 不重试 / 依赖字段 / 返回格式均无意见；已加缓存；bf 周五（12-04）上午部署 |
