@@ -22,8 +22,8 @@
       "settings": {
         "heading": "",
         "eager_load": true,
-        "pc_image": "shopify://shop_images/2_1_d701d6a6-46d3-4fa9-8e4c-5e8339a9c7d9.jpg",
-        "mob_image": "shopify://shop_images/1_4baf8d3d-3ca2-4829-b2ac-eaa0fb3caec8.jpg",
+        "pc_image": "shopify://shop_images/PC_01_banner_2880x1200_6eaecf9c-6dec-4f98-9933-1f8c7af27565.jpg",
+        "mob_image": "shopify://shop_images/APP_01_banner_750x1170_541deb0b-7364-4c98-894a-84f525bd640f.jpg",
         "title": "Black Friday Kids’ Activewear Sale 2026",
         "title_tag": "h1",
         "title_hidden": true,
@@ -41,12 +41,13 @@
         "title_color": "#ffffff",
         "subtitle_color": "#ffffff",
         "title_line_height": 87,
-        "link": "",
+        "link": "shopify://collections/best-sellers",
         "anchor_id": ""
       }
     },
     "countdown_NGaQX3": {
       "type": "countdown",
+      "disabled": true,
       "name": "Countdown",
       "settings": {
         "label": "Black Friday in",
@@ -189,6 +190,7 @@
         "tab_YMYNzr",
         "tab_jgzYNy"
       ],
+      "disabled": true,
       "name": "Perks tabs",
       "settings": {
         "heading": "Black Friday Perks",
@@ -197,6 +199,7 @@
     },
     "benefits_signup_FErPeg": {
       "type": "benefits-signup",
+      "disabled": true,
       "name": "Benefits signup",
       "settings": {
         "eager_load": false,
@@ -209,46 +212,33 @@
         "ga4_module_name": "Early Access"
       }
     },
-    "product_carousel_RKCxga": {
-      "type": "product-carousel",
-      "blocks": {
-        "tab_ihcj3b": {
-          "type": "tab",
-          "disabled": true,
-          "settings": {
-            "label": "Shoes",
-            "tag_name": "Shoes"
-          }
-        },
-        "tab_UP9nWU": {
-          "type": "tab",
-          "disabled": true,
-          "settings": {
-            "label": "Top",
-            "tag_name": "Top"
-          }
-        }
-      },
-      "block_order": [
-        "tab_ihcj3b",
-        "tab_UP9nWU"
-      ],
-      "name": "Product carousel",
+    "full_image_zGQkfy": {
+      "type": "full-image",
+      "name": "Full image",
       "settings": {
-        "collection": "double-points",
-        "tab_filter": "tag",
-        "heading": "Double Points",
-        "more_label": "SHOP MORE",
-        "show_points": true,
-        "anchor_id": "Best_Sellers",
-        "promo_image_pc": "shopify://shop_images/02-Double_Points_3517d73d-cb75-4c0f-b04f-ff2660ddd4fd.jpg",
-        "promo_image_mb": "shopify://shop_images/02-Double_Points_40602715-0383-4001-b5b4-e593baf94aae.jpg",
-        "promo_color": "#ffffff",
-        "promo_eyebrow": "Double Points",
-        "promo_kicker": "EARN",
-        "promo_headline": "2X POINTS",
-        "promo_suffix": "",
-        "promo_text": "on these picks."
+        "heading": "",
+        "eager_load": false,
+        "pc_image": "shopify://shop_images/PC_02_gift_section_2880x1208_3733717b-0293-4d5e-ae89-c13a5d21f4d6.jpg",
+        "mob_image": "shopify://shop_images/APP_02_gift_section_750x1346_ee5bdebd-f20c-4137-a02f-633b78642808.jpg",
+        "title": "",
+        "title_tag": "h2",
+        "title_hidden": false,
+        "subtitle": "",
+        "title_x_desktop": 0,
+        "title_y_desktop": 80,
+        "title_x_mobile": 0,
+        "title_y_mobile": 80,
+        "title_align": "left",
+        "subtitle_x_desktop": 0,
+        "subtitle_y_desktop": 100,
+        "subtitle_x_mobile": 0,
+        "subtitle_y_mobile": 100,
+        "subtitle_align": "left",
+        "title_color": "#ffffff",
+        "subtitle_color": "#ffffff",
+        "title_line_height": 87,
+        "link": "",
+        "anchor_id": ""
       }
     },
     "product_carousel_VKRjJE": {
@@ -304,11 +294,96 @@
         "promo_image_pc": "shopify://shop_images/03-Best_Sellers.jpg",
         "promo_image_mb": "shopify://shop_images/03-Best_Sellers_633674b3-c821-49ab-a4e6-73896a490523.jpg",
         "promo_color": "#ffffff",
-        "promo_eyebrow": "BEST SELLERS",
-        "promo_kicker": "UP TO",
-        "promo_headline": "50%",
+        "promo_eyebrow": "Best Sellers",
+        "promo_kicker": "",
+        "promo_headline": "20%",
         "promo_suffix": "OFF",
         "promo_text": ""
+      }
+    },
+    "full_image_9mrkMK": {
+      "type": "full-image",
+      "disabled": true,
+      "name": "Full image",
+      "settings": {
+        "heading": "",
+        "eager_load": false,
+        "title": "",
+        "title_tag": "h2",
+        "title_hidden": false,
+        "subtitle": "",
+        "title_x_desktop": 0,
+        "title_y_desktop": 80,
+        "title_x_mobile": 0,
+        "title_y_mobile": 80,
+        "title_align": "left",
+        "subtitle_x_desktop": 0,
+        "subtitle_y_desktop": 100,
+        "subtitle_x_mobile": 0,
+        "subtitle_y_mobile": 100,
+        "subtitle_align": "left",
+        "title_color": "#ffffff",
+        "subtitle_color": "#ffffff",
+        "title_line_height": 87,
+        "link": "",
+        "anchor_id": ""
+      }
+    },
+    "featured_collection_TCtwrr": {
+      "type": "featured-collection",
+      "name": "Featured collection",
+      "settings": {
+        "collection": "new-arrival",
+        "heading": "New Season, New Look",
+        "layout": "row",
+        "count": 8,
+        "columns": 4,
+        "quick": true,
+        "autoplay": false,
+        "cta_label": "Shop  More",
+        "cta_url": "shopify://collections/new-arrival"
+      }
+    },
+    "product_carousel_RKCxga": {
+      "type": "product-carousel",
+      "blocks": {
+        "tab_ihcj3b": {
+          "type": "tab",
+          "disabled": true,
+          "settings": {
+            "label": "Shoes",
+            "tag_name": "Shoes"
+          }
+        },
+        "tab_UP9nWU": {
+          "type": "tab",
+          "disabled": true,
+          "settings": {
+            "label": "Top",
+            "tag_name": "Top"
+          }
+        }
+      },
+      "block_order": [
+        "tab_ihcj3b",
+        "tab_UP9nWU"
+      ],
+      "name": "Product carousel",
+      "settings": {
+        "collection": "double-points",
+        "tab_filter": "tag",
+        "heading": "Double Points",
+        "more_label": "SHOP MORE",
+        "show_points": true,
+        "anchor_id": "Best_Sellers",
+        "promo_image_pc": "shopify://shop_images/02-Double_Points_3517d73d-cb75-4c0f-b04f-ff2660ddd4fd.jpg",
+        "promo_image_mb": "shopify://shop_images/02-Double_Points_40602715-0383-4001-b5b4-e593baf94aae.jpg",
+        "promo_color": "#ffffff",
+        "promo_eyebrow": "Double Points",
+        "promo_kicker": "EARN",
+        "promo_headline": "2X POINTS",
+        "promo_suffix": "",
+        "promo_text": "on these picks."
       }
     },
     "product_carousel_bTXLFE": {
@@ -353,6 +428,7 @@
         "tab_66VCUD",
         "tab_XWwF7g"
       ],
+      "disabled": true,
       "name": "Product carousel",
       "settings": {
         "collection": "new-arrival",
@@ -373,6 +449,7 @@
     },
     "product_carousel_zRppcD": {
       "type": "product-carousel",
+      "disabled": true,
       "name": "Product carousel",
       "settings": {
         "collection": "flash-sale",
@@ -726,6 +803,7 @@
     },
     "spin_wheel_JzVFQQ": {
       "type": "spin-wheel",
+      "disabled": true,
       "name": "Spin wheel",
       "settings": {
         "terms_url": "",
@@ -741,8 +819,11 @@
     "full_image_3dbDiA",
     "perks_tabs_YrYFwm",
     "benefits_signup_FErPeg",
-    "product_carousel_RKCxga",
+    "full_image_zGQkfy",
     "product_carousel_VKRjJE",
+    "full_image_9mrkMK",
+    "featured_collection_TCtwrr",
+    "product_carousel_RKCxga",
     "product_carousel_bTXLFE",
     "product_carousel_zRppcD",
     "product_grid_T7KaXf",

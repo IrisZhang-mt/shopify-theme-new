@@ -14,24 +14,41 @@
     "announcement-bar": {
       "type": "announcement-bar",
       "blocks": {
-        "message_ydTEHw": {
+        "message_qggphi": {
           "type": "message",
+          "disabled": true,
           "settings": {
-            "text": "Black Friday Sale: Up to 50% Off",
-            "link": "shopify://pages/black-friday2026"
+            "text": "Free shipping on orders over $100",
+            "link": ""
           }
         },
-        "message_azyUqx": {
+        "message_UEMr8p": {
           "type": "message",
           "settings": {
             "text": "Free shipping on orders over $79",
             "link": ""
           }
+        },
+        "message_azyUqx": {
+          "type": "message",
+          "settings": {
+            "text": "Buy 4, Get a Free Tote Bag; Buy 7, Get a Free Fleece Beanie",
+            "link": "shopify://collections/best-sellers"
+          }
+        },
+        "message_ydTEHw": {
+          "type": "message",
+          "settings": {
+            "text": "Christmas Sale: 20% Off on Hot Styles",
+            "link": "shopify://pages/holiday-sale"
+          }
         }
       },
       "block_order": [
-        "message_ydTEHw",
-        "message_azyUqx"
+        "message_qggphi",
+        "message_UEMr8p",
+        "message_azyUqx",
+        "message_ydTEHw"
       ],
       "settings": {
         "scheme": "ink",
@@ -54,7 +71,8 @@
       "type": "cart-drawer",
       "settings": {
         "miles_text": "Earn moody miles points on this order. Gift cards and promotional codes applied at checkout.",
-        "recs_heading": "Picked for you"
+        "recs_heading": "Picked for you",
+        "notice_text": "Buy 4, Get a Free Tote Bag\nBuy 7, Get a Free Fleece Beanie"
       }
     }
   },

@@ -55,6 +55,9 @@
 .mt-news__text {
   display: -webkit-box;
   margin: 0;
+  /* FK Display's descenders reach below the 1.12 line box; the padding keeps them inside the clamp's
+     overflow: hidden (still short of the next, hidden line's ascenders). */
+  padding-bottom: 0.1em;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -181,7 +184,7 @@
 
   .mt-news__quotes {
     width: min(100%, 61.25rem);
-    height: 8.375rem;
+    height: 8.75rem;
     padding-inline: 0;
   }
   .mt-news__quote {

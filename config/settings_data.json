@@ -18,6 +18,8 @@
     "show_tier_bar": false,
     "offers_image_desktop": "shopify://shop_images/pc_414b39da-c08e-41e9-b6b3-afbf1ca106bc.jpg",
     "offers_image_mobile": "shopify://shop_images/app_bb09d7d4-2d68-49a6-a5f0-41a36c714e4e.jpg",
+    "offers_rules_title": "",
+    "offers_rules_text": "",
     "store_locator_hidden": "Shanghai Songjiang Incity\nShanghai Hongqiao Airport\nShanghai Mixcity\nShanghai IKEA LAVIT\nShanghai The Place\nShanghai Village\nShanghai_Grand Gateway66\nChangning Raffles City\nShanghai Global Harbor\nJiuguang Department Store\nShanghai Jing An Kerry Center\nShanghai Mix World\nShanghai Daning Jiuguang\nShanghai Florentia Village\nBeijing LIVAT Center\nBeijing Yansha Outlets\nBeijing Well Town\nBeijing HanGuang\nBeijing Seasons Place\nBeijing Xirondo Plaza\nBeijing China World Trade Center\nBeijing Joycity\nBeijing GR Shopping Mall\nBeijing SOLANA\nBeijing INDIGO\nBeijing DT51\nBeijing Qinghe The Mixc\nShenzhen UpperHills\nSCPG Center\nGuangzhou panyu Teemall\nBeijing Capital Outlets\nUSA Desert Hills Outlets\nHong Kong THE SOUTHSIDE\nSingapore Takashimaya\nCentral Grand Indonesia\nONLINE SHOPEE\nBailian Outlets Plaza, Qingpu (Shanghai)",
     "content_for_index": [],
     "blocks": {
@@ -54,11 +56,6 @@
         "settings": {
           "version": "v3"
         }
-      },
-      "586499443465369881": {
-        "type": "shopify://apps/hiko-social-login-plus/blocks/hiko-signin/019e9fcb-f2f8-7054-bd9a-28c2218b0e9f",
-        "disabled": false,
-        "settings": {}
       },
       "8765772171712610185": {
         "type": "shopify://apps/t-lab-ai-translate/blocks/language_switcher/b5b83690-efd4-434d-8c6a-a5cef4019faf",
@@ -117,6 +114,11 @@
           "agent_activator_font_size": 16,
           "agent_border_radius": 16
         }
+      },
+      "586499443465369881": {
+        "type": "shopify://apps/hiko-social-login-plus/blocks/hiko-signin/019e9fcb-f2f8-7054-bd9a-28c2218b0e9f",
+        "disabled": false,
+        "settings": {}
       }
     }
   },
