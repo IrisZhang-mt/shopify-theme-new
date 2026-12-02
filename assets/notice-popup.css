@@ -266,3 +266,16 @@
     transition: none;
   }
 }
+
+/* Omnisend signup popup (app embed, own timer we can't control) waits for the notice:
+   hidden while <html>.mt-notice-hold is on (open + "Delay other popups" seconds after close),
+   then shows as-is. #omnisend-forms-wrapper is a direct <body> child, no iframe / shadow DOM
+   (observed 2026-12-02). Not display:none — Omnisend removes a form it inserts into a
+   display:none wrapper and never retries. visibility on every node: its children set
+   visibility: visible themselves, which would show through a hidden wrapper.
+   TEMPORARY (2026-12-02): delete this rule once the Omnisend signup popup is rebuilt in the
+   theme — our own popups already wait for the notice via mt-notice-hold / mt:notice-close. */
+.mt-notice-hold #omnisend-forms-wrapper,
+.mt-notice-hold #omnisend-forms-wrapper * {
+  visibility: hidden !important;
+}
