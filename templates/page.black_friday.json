@@ -22,9 +22,11 @@
       "settings": {
         "heading": "",
         "eager_load": true,
-        "pc_image": "shopify://shop_images/1-pc_b7106b7d-fec3-4d72-a6b3-e3dac7659d6f.jpg",
-        "mob_image": "shopify://shop_images/1-app_93ef1345-5407-4e24-9d71-aa513d021325.jpg",
-        "title": "",
+        "pc_image": "shopify://shop_images/2_1_d701d6a6-46d3-4fa9-8e4c-5e8339a9c7d9.jpg",
+        "mob_image": "shopify://shop_images/1_4baf8d3d-3ca2-4829-b2ac-eaa0fb3caec8.jpg",
+        "title": "Black Friday Kids’ Activewear Sale 2026",
+        "title_tag": "h1",
+        "title_hidden": true,
         "subtitle": "",
         "title_x_desktop": 0,
         "title_y_desktop": 80,
@@ -47,84 +49,8 @@
       "type": "countdown",
       "name": "Countdown",
       "settings": {
-        "label": "PRE-BLACK FRIDAY SALE IN",
-        "end_time": "2026-11-20 00:00"
-      }
-    },
-    "perks_tabs_bf": {
-      "type": "perks-tabs",
-      "name": "Perks tabs",
-      "blocks": {
-        "tab_member": {
-          "type": "tab",
-          "settings": {
-            "title": "Member\nPerks",
-            "open_spin": false,
-            "perk_1_title": "2× 10% off",
-            "perk_1_text": "Welcome codes, stackable",
-            "perk_2_title": "200 points",
-            "perk_2_text": "Free at sign-up",
-            "perk_3_title": "Give 15%, Get 15%",
-            "perk_3_text": "Refer a friend",
-            "perk_4_title": "Tier discount",
-            "perk_4_text": "Gold 5% · Platinum 10%"
-          }
-        },
-        "tab_spin": {
-          "type": "tab",
-          "settings": {
-            "title": "Spin & Win",
-            "open_spin": true,
-            "perk_1_title": "1 Spin Per $150",
-            "perk_1_text": "$300 = 2 spins  •  $450 = 3",
-            "perk_2_title": "10%/ 15% Off",
-            "perk_2_text": "Every spin wins  •  1 month",
-            "perk_3_title": "Free Outfit",
-            "perk_3_text": "Pick 2 of 18, ships with order",
-            "perk_4_title": "Gift Card/ Jacket",
-            "perk_4_text": "$25 / $50 cards  • Sherpa Jacket"
-          }
-        },
-        "tab_gift": {
-          "type": "tab",
-          "settings": {
-            "title": "Gift Card\nBonus",
-            "open_spin": false,
-            "perk_1_title": "Buy $300, get $30",
-            "perk_1_text": "Bonus gift card",
-            "perk_2_title": "Buy $500, get $60",
-            "perk_2_text": "Bonus gift card",
-            "perk_3_title": "Buy $1000, get $150",
-            "perk_3_text": "Bonus gift card",
-            "perk_4_title": "Bonus cards",
-            "perk_4_text": "Emailed from Dec 2"
-          }
-        }
-      },
-      "block_order": [
-        "tab_member",
-        "tab_spin",
-        "tab_gift"
-      ],
-      "settings": {
-        "heading": "Black Friday Perks",
-        "default_tab": "2"
-      }
-    },
-    "benefits_signup_FErPeg": {
-      "type": "benefits-signup",
-      "name": "Benefits signup",
-      "settings": {
-        "benefits_image_pc": "shopify://shop_images/Group_1326pc.png",
-        "benefits_image_mob": "shopify://shop_images/benifitmob.png",
-        "eager_load": false,
-        "placeholder": "Enter your email",
-        "button_label": "Join free",
-        "consent_text": "I agree to receiving marketing emails and special deals",
-        "tags": "BF2026",
-        "success_text": "You're on the list. Sign in to unlock member perks.",
-        "preview_success": false,
-        "ga4_module_name": "Early Access"
+        "label": "Black Friday in",
+        "end_time": "2026-12-01 00:00"
       }
     },
     "anchor_tabs_QNN9H8": {
@@ -160,6 +86,7 @@
         "tab_qaHjDz",
         "tab_XEgTMT"
       ],
+      "disabled": true,
       "name": "Anchor tabs",
       "settings": {}
     },
@@ -173,6 +100,8 @@
         "pc_image": "shopify://shop_images/2-pc_e9ee1b8a-643c-466c-a22a-572d9620fb51.jpg",
         "mob_image": "shopify://shop_images/2-app_b7ce8513-1ff8-455e-92c6-08524b363bdf.jpg",
         "title": "",
+        "title_tag": "h2",
+        "title_hidden": false,
         "subtitle": "",
         "title_x_desktop": 0,
         "title_y_desktop": 80,
@@ -191,13 +120,283 @@
         "anchor_id": "Best_Sellers"
       }
     },
+    "perks_tabs_YrYFwm": {
+      "type": "perks-tabs",
+      "blocks": {
+        "tab_3Ckcef": {
+          "type": "tab",
+          "settings": {
+            "image": "shopify://shop_images/Visual_1.png",
+            "title": "Member\nPerks",
+            "open_spin": false,
+            "perk_1_title": "2× 10% off",
+            "perk_1_text": "Welcome codes, stackable",
+            "perk_1_product": "",
+            "perk_2_title": "200 points",
+            "perk_2_text": "Free at sign-up",
+            "perk_2_product": "",
+            "perk_3_title": "Give 15%, Get 15%",
+            "perk_3_text": "Refer a friend",
+            "perk_3_product": "",
+            "perk_4_title": "Tier discount",
+            "perk_4_text": "Gold 5% · Platinum 10%",
+            "perk_4_product": ""
+          }
+        },
+        "tab_YMYNzr": {
+          "type": "tab",
+          "settings": {
+            "image": "shopify://shop_images/Visual.png",
+            "title": "Spin & Win",
+            "open_spin": true,
+            "perk_1_title": "1 Spin Per $150",
+            "perk_1_text": "$300 = 2 spins  •  $450 = 3 spins",
+            "perk_1_product": "",
+            "perk_2_title": "10%/ 15% Off",
+            "perk_2_text": "Every spin wins  •  1 month",
+            "perk_2_product": "",
+            "perk_3_title": "Free Outfit",
+            "perk_3_text": "Pick 2 of 18, ships with order",
+            "perk_3_product": "",
+            "perk_4_title": "Gift Card/ Jacket",
+            "perk_4_text": "$25 / $50 cards  • Sherpa Jacket",
+            "perk_4_product": ""
+          }
+        },
+        "tab_jgzYNy": {
+          "type": "tab",
+          "settings": {
+            "image": "shopify://shop_images/Visual_1_3c6d6b20-448d-49d1-9bdc-047077a6eebd.png",
+            "title": "Gift Card\nBonus",
+            "open_spin": false,
+            "perk_1_title": "Buy $200, get $20 more",
+            "perk_1_text": "Bonus gift card",
+            "perk_1_product": "black-friday-gift-card",
+            "perk_2_title": "Buy $300, get $40 more",
+            "perk_2_text": "Bonus gift card",
+            "perk_2_product": "black-friday-gift-card",
+            "perk_3_title": "Buy $500, get $75 more",
+            "perk_3_text": "Bonus gift card",
+            "perk_3_product": "black-friday-gift-card",
+            "perk_4_title": "Bonus cards",
+            "perk_4_text": "Emailed from  Nov 17",
+            "perk_4_product": "black-friday-gift-card"
+          }
+        }
+      },
+      "block_order": [
+        "tab_3Ckcef",
+        "tab_YMYNzr",
+        "tab_jgzYNy"
+      ],
+      "name": "Perks tabs",
+      "settings": {
+        "heading": "Black Friday Perks",
+        "default_tab": "3"
+      }
+    },
+    "benefits_signup_FErPeg": {
+      "type": "benefits-signup",
+      "name": "Benefits signup",
+      "settings": {
+        "eager_load": false,
+        "placeholder": "Enter your email",
+        "button_label": "Join free",
+        "consent_text": "I agree to receiving marketing emails and special deals",
+        "tags": "BF2026",
+        "success_text": "You're on the list. Sign in to unlock member perks.",
+        "preview_success": false,
+        "ga4_module_name": "Early Access"
+      }
+    },
+    "product_carousel_RKCxga": {
+      "type": "product-carousel",
+      "blocks": {
+        "tab_ihcj3b": {
+          "type": "tab",
+          "disabled": true,
+          "settings": {
+            "label": "Shoes",
+            "tag_name": "Shoes"
+          }
+        },
+        "tab_UP9nWU": {
+          "type": "tab",
+          "disabled": true,
+          "settings": {
+            "label": "Top",
+            "tag_name": "Top"
+          }
+        }
+      },
+      "block_order": [
+        "tab_ihcj3b",
+        "tab_UP9nWU"
+      ],
+      "name": "Product carousel",
+      "settings": {
+        "collection": "double-points",
+        "tab_filter": "tag",
+        "heading": "Double Points",
+        "more_label": "SHOP MORE",
+        "show_points": true,
+        "anchor_id": "Best_Sellers",
+        "promo_image_pc": "shopify://shop_images/02-Double_Points_3517d73d-cb75-4c0f-b04f-ff2660ddd4fd.jpg",
+        "promo_image_mb": "shopify://shop_images/02-Double_Points_40602715-0383-4001-b5b4-e593baf94aae.jpg",
+        "promo_color": "#ffffff",
+        "promo_eyebrow": "Double Points",
+        "promo_kicker": "EARN",
+        "promo_headline": "2X POINTS",
+        "promo_suffix": "",
+        "promo_text": "on these picks."
+      }
+    },
+    "product_carousel_VKRjJE": {
+      "type": "product-carousel",
+      "blocks": {
+        "tab_DywJ7e": {
+          "type": "tab",
+          "settings": {
+            "image": "shopify://shop_images/Tops_b15cb3dd-f9c1-4451-afbd-afe33aad80b5.png",
+            "label": "Top",
+            "tag_name": "top"
+          }
+        },
+        "tab_BrMbnW": {
+          "type": "tab",
+          "settings": {
+            "image": "shopify://shop_images/Bottoms_86559f51-d57c-47e2-9243-7f509965c4e5.png",
+            "label": "Bottoms",
+            "tag_name": "Bottom"
+          }
+        },
+        "tab_VRtqTQ": {
+          "type": "tab",
+          "settings": {
+            "image": "shopify://shop_images/Outerwear_1.png",
+            "label": "Outerwear",
+            "tag_name": "Outerwear"
+          }
+        },
+        "tab_63VJhc": {
+          "type": "tab",
+          "settings": {
+            "image": "shopify://shop_images/Shoes_87557f7a-7df8-439c-ad32-6d36509b2bd4.png",
+            "label": "Shoes",
+            "tag_name": "Shoes"
+          }
+        }
+      },
+      "block_order": [
+        "tab_DywJ7e",
+        "tab_BrMbnW",
+        "tab_VRtqTQ",
+        "tab_63VJhc"
+      ],
+      "name": "Product carousel",
+      "settings": {
+        "collection": "best-sellers",
+        "tab_filter": "tag",
+        "heading": "Best Sellers",
+        "more_label": "SHOP MORE",
+        "show_points": false,
+        "anchor_id": "Best_Sellers",
+        "promo_image_pc": "shopify://shop_images/03-Best_Sellers.jpg",
+        "promo_image_mb": "shopify://shop_images/03-Best_Sellers_633674b3-c821-49ab-a4e6-73896a490523.jpg",
+        "promo_color": "#ffffff",
+        "promo_eyebrow": "BEST SELLERS",
+        "promo_kicker": "UP TO",
+        "promo_headline": "50%",
+        "promo_suffix": "OFF",
+        "promo_text": ""
+      }
+    },
+    "product_carousel_bTXLFE": {
+      "type": "product-carousel",
+      "blocks": {
+        "tab_rqbzY3": {
+          "type": "tab",
+          "settings": {
+            "image": "shopify://shop_images/Fall_1651866a-0fd3-4c4b-9ac4-a20452f498ad.png",
+            "label": "Fall",
+            "tag_name": "秋"
+          }
+        },
+        "tab_kNwhRw": {
+          "type": "tab",
+          "settings": {
+            "image": "shopify://shop_images/Winter_31f9512a-6767-408d-bc2f-821faa63fce6.png",
+            "label": "Winter",
+            "tag_name": "Winter"
+          }
+        },
+        "tab_66VCUD": {
+          "type": "tab",
+          "settings": {
+            "image": "shopify://shop_images/Summer_91b39cb0-7540-4c7b-803c-eabd5ba6638b.png",
+            "label": "Summer",
+            "tag_name": "Summer"
+          }
+        },
+        "tab_XWwF7g": {
+          "type": "tab",
+          "settings": {
+            "image": "shopify://shop_images/Spring_f5f6366a-2f6b-46e2-a658-2ef5a1af7045.png",
+            "label": "Spring",
+            "tag_name": "Spring"
+          }
+        }
+      },
+      "block_order": [
+        "tab_rqbzY3",
+        "tab_kNwhRw",
+        "tab_66VCUD",
+        "tab_XWwF7g"
+      ],
+      "name": "Product carousel",
+      "settings": {
+        "collection": "new-arrival",
+        "tab_filter": "tag",
+        "heading": "New  Arrivals",
+        "more_label": "SHOP MORE",
+        "show_points": false,
+        "anchor_id": "New_Arrivals",
+        "promo_image_pc": "shopify://shop_images/04-New_Arrivals.jpg",
+        "promo_image_mb": "shopify://shop_images/04-New_Arrivals_45669f8a-e6db-41de-86c8-e491fd7f6dad.jpg",
+        "promo_color": "#ffffff",
+        "promo_eyebrow": "New Arrivals",
+        "promo_kicker": "UP TO",
+        "promo_headline": "30%",
+        "promo_suffix": "OFF",
+        "promo_text": ""
+      }
+    },
+    "product_carousel_zRppcD": {
+      "type": "product-carousel",
+      "name": "Product carousel",
+      "settings": {
+        "collection": "flash-sale",
+        "tab_filter": "discount",
+        "heading": "SALE",
+        "more_label": "SHOP MORE",
+        "show_points": false,
+        "anchor_id": "Sale",
+        "promo_image_pc": "shopify://shop_images/05-Final_Sale.jpg",
+        "promo_image_mb": "shopify://shop_images/05-Final_Sale_04d3d018-be68-4e71-b6f9-38fa55505881.jpg",
+        "promo_color": "#ffffff",
+        "promo_eyebrow": "SALE",
+        "promo_kicker": "UP TO",
+        "promo_headline": "50%",
+        "promo_suffix": "OFF",
+        "promo_text": " Limited stock and sizes."
+      }
+    },
     "product_grid_T7KaXf": {
       "type": "product-grid",
       "blocks": {
         "tab_CE3Uxq": {
           "type": "tab",
           "settings": {
-            "image": "shopify://shop_images/Tops_cdf31503-953d-40e2-9c7b-6ce8f56c1e41.png",
             "label": "Tops",
             "tag_name": "top"
           }
@@ -205,7 +404,6 @@
         "tab_9zMgbT": {
           "type": "tab",
           "settings": {
-            "image": "shopify://shop_images/Bottoms.png",
             "label": "Bottoms",
             "tag_name": "Bottom"
           }
@@ -213,15 +411,13 @@
         "tab_NCD93w": {
           "type": "tab",
           "settings": {
-            "image": "shopify://shop_images/Outerwear.png",
-            "label": "Outerwear",
-            "tag_name": "Outerwear"
+            "label": "Jackets",
+            "tag_name": "Jackets"
           }
         },
         "tab_Mp7aMh": {
           "type": "tab",
           "settings": {
-            "image": "shopify://shop_images/Shoes.png",
             "label": "Shoes",
             "tag_name": "Shoes"
           }
@@ -233,21 +429,20 @@
         "tab_NCD93w",
         "tab_Mp7aMh"
       ],
-      "custom_css": [
-        "@media screen and (max-width: 750px) {.mt-pgrid__tag {font-size: 8px; }}"
-      ],
+      "disabled": true,
       "name": "Product grid",
       "settings": {
         "collection": "best-sellers",
         "per_page": "12",
         "tab_filter": "tag",
         "heading": "Best Sellers",
-        "subheading": "Buy 2+: 10% off  | Buy 4+: 20% off  | Buy 6+: 30% off  |  Buy 8+: 40% off",
+        "subheading": "Buy 4+: 20% off  | Buy 6+: 30% off  |  Buy 8+: 40% off",
         "anchor_id": "Best_Sellers"
       }
     },
     "full_image_eCCE9k": {
       "type": "full-image",
+      "disabled": true,
       "name": "Full image",
       "settings": {
         "heading": "",
@@ -255,6 +450,8 @@
         "pc_image": "shopify://shop_images/2-pc_e9ee1b8a-643c-466c-a22a-572d9620fb51.jpg",
         "mob_image": "shopify://shop_images/2-app_b7ce8513-1ff8-455e-92c6-08524b363bdf.jpg",
         "title": "",
+        "title_tag": "h2",
+        "title_hidden": false,
         "subtitle": "",
         "title_x_desktop": 0,
         "title_y_desktop": 80,
@@ -279,42 +476,15 @@
         "tab_3enL9g": {
           "type": "tab",
           "settings": {
-            "image": "shopify://shop_images/Fall.png",
-            "label": "Fall",
-            "tag_name": "秋"
-          }
-        },
-        "tab_NzCKkt": {
-          "type": "tab",
-          "settings": {
-            "image": "shopify://shop_images/Winter.png",
-            "label": "Winter",
-            "tag_name": "Winter"
-          }
-        },
-        "tab_tmYAiY": {
-          "type": "tab",
-          "settings": {
-            "image": "shopify://shop_images/Summer.png",
-            "label": "Summer",
-            "tag_name": "Summer"
-          }
-        },
-        "tab_Ea8R6j": {
-          "type": "tab",
-          "settings": {
-            "image": "shopify://shop_images/Spring_a3d489cb-a41e-4837-b506-61d9b31eef7c.png",
             "label": "Spring",
             "tag_name": "Spring"
           }
         }
       },
       "block_order": [
-        "tab_3enL9g",
-        "tab_NzCKkt",
-        "tab_tmYAiY",
-        "tab_Ea8R6j"
+        "tab_3enL9g"
       ],
+      "disabled": true,
       "name": "Product grid",
       "settings": {
         "collection": "new-arrival",
@@ -327,6 +497,7 @@
     },
     "full_image_PDgb8g": {
       "type": "full-image",
+      "disabled": true,
       "name": "Full image",
       "settings": {
         "heading": "",
@@ -334,6 +505,8 @@
         "pc_image": "shopify://shop_images/3-pc_1e04e133-3eef-45f7-9185-0b173754a80d.jpg",
         "mob_image": "shopify://shop_images/3-app.jpg",
         "title": "",
+        "title_tag": "h2",
+        "title_hidden": false,
         "subtitle": "",
         "title_x_desktop": 0,
         "title_y_desktop": 80,
@@ -354,206 +527,76 @@
     },
     "product_grid_j9hWQD": {
       "type": "product-grid",
-      "blocks": {
-        "tab_yxymrJ": {
-          "type": "tab",
-          "settings": {
-            "label": "50%+ OFF",
-            "tag_name": "",
-            "discount_min": 50
-          }
-        },
-        "tab_hBHAnd": {
-          "type": "tab",
-          "settings": {
-            "label": "",
-            "tag_name": ""
-          }
-        },
-        "tab_NTHbdQ": {
-          "type": "tab",
-          "settings": {
-            "label": "40-49% OFF",
-            "tag_name": "",
-            "discount_min": 40,
-            "discount_max": 49
-          }
-        },
-        "tab_9BVPDA": {
-          "type": "tab",
-          "settings": {
-            "label": "30-39% OFF",
-            "tag_name": "",
-            "discount_min": 30,
-            "discount_max": 39
-          }
-        },
-        "tab_6YDRka": {
-          "type": "tab",
-          "settings": {
-            "label": "Under 30% OFF",
-            "tag_name": "",
-            "discount_min": 1,
-            "discount_max": 29
-          }
-        }
-      },
-      "block_order": [
-        "tab_yxymrJ",
-        "tab_hBHAnd",
-        "tab_NTHbdQ",
-        "tab_9BVPDA",
-        "tab_6YDRka"
-      ],
+      "disabled": true,
       "name": "Product grid",
       "settings": {
         "collection": "flash-sale",
         "per_page": "12",
-        "tab_filter": "discount",
+        "tab_filter": "tag",
         "heading": "Final Sale",
         "subheading": "Up to 50% OFF",
         "anchor_id": ""
       }
     },
-    "product_carousel_RKCxga": {
-      "type": "product-carousel",
+    "kol_video_eAFxaE": {
+      "type": "kol-video",
       "blocks": {
-        "tab_ihcj3b": {
-          "type": "tab",
+        "card_8C8dwg": {
+          "type": "card",
           "settings": {
-            "label": "Shoes",
-            "tag_name": "Shoes"
+            "heading": "Snow Mode",
+            "text": "Layered up, head to toe. Tap to shop.",
+            "video_pc": "shopify://files/videos/Harrison1019视频_黑五落地页【53211404】.mp4",
+            "video_mb": "shopify://files/videos/Harrison1019视频_黑五落地页【53211404】.mp4",
+            "image_pc": "shopify://shop_images/1_cfa38126-83eb-46c4-98e5-fada48070cba.png",
+            "image_mb": "shopify://shop_images/1_cfa38126-83eb-46c4-98e5-fada48070cba.png",
+            "products": [
+              "kids-down-vest",
+              "kids-printed-leggings-bootcut",
+              "kids-sports-shoes-swingy-e"
+            ]
           }
         },
-        "tab_UP9nWU": {
-          "type": "tab",
+        "card_Ritb3d": {
+          "type": "card",
           "settings": {
-            "label": "Top",
-            "tag_name": "Top"
+            "heading": "Warm at Play",
+            "text": "Fleece on fleece, all afternoon. Tap to shop.",
+            "video_pc": "shopify://files/videos/Harrison1019视频_黑五落地页【54510411】.mp4",
+            "video_mb": "shopify://files/videos/Harrison1019视频_黑五落地页【54510411】.mp4",
+            "image_pc": "shopify://shop_images/2_688c9fa4-1462-4943-9d42-5a1d4eac1b67.png",
+            "image_mb": "shopify://shop_images/2_688c9fa4-1462-4943-9d42-5a1d4eac1b67.png",
+            "products": [
+              "kids-sherpa-jacket-fleece",
+              "girls-bootcut-pants",
+              "kids-winter-boots-canyon-m"
+            ]
+          }
+        },
+        "card_TdMqJ7": {
+          "type": "card",
+          "settings": {
+            "heading": "Off They Go",
+            "text": "Soft as it looks. Tap to shop.",
+            "video_pc": "shopify://files/videos/Harrison1019视频_黑五落地页【63210406】.mp4",
+            "video_mb": "shopify://files/videos/Harrison1019视频_黑五落地页【63210406】.mp4",
+            "image_pc": "shopify://shop_images/3_130e4195-9977-4d1a-98dd-23496d348908.png",
+            "image_mb": "shopify://shop_images/3_130e4195-9977-4d1a-98dd-23496d348908.png",
+            "products": [
+              "girls-knit-jacket",
+              "girls-fleece-lined-leggings-solar",
+              "v6-e-sneakers"
+            ]
           }
         }
       },
       "block_order": [
-        "tab_ihcj3b",
-        "tab_UP9nWU"
+        "card_8C8dwg",
+        "card_Ritb3d",
+        "card_TdMqJ7"
       ],
-      "name": "Product carousel",
-      "settings": {
-        "collection": "best-sellers",
-        "tab_filter": "tag",
-        "heading": "Best Sellers",
-        "more_label": "SHOP MORE",
-        "anchor_id": "Best_Sellers",
-        "promo_image_pc": "shopify://shop_images/pc_8f9ad74a-2c1a-41e9-b9ad-2aff4e9f6193.jpg",
-        "promo_image_mb": "shopify://shop_images/mob_a9ccd935-ca79-41e8-b64b-0395b38bd322.jpg",
-        "promo_color": "#FFFFFF",
-        "promo_eyebrow": "BEST SELLERS",
-        "promo_kicker": "UP TO",
-        "promo_headline": "50%",
-        "promo_suffix": "OFF",
-        "promo_text": "Limited stock and sizes."
-      }
-    },
-    "product_carousel_bTXLFE": {
-      "type": "product-carousel",
-      "blocks": {
-        "tab_XWwF7g": {
-          "type": "tab",
-          "settings": {
-            "label": "Spring",
-            "tag_name": "Spring"
-          }
-        },
-        "tab_66VCUD": {
-          "type": "tab",
-          "settings": {
-            "label": "Summer",
-            "tag_name": "Summer"
-          }
-        }
-      },
-      "block_order": [
-        "tab_XWwF7g",
-        "tab_66VCUD"
-      ],
-      "name": "Product carousel",
-      "settings": {
-        "collection": "new-arrival",
-        "tab_filter": "tag",
-        "heading": "New",
-        "more_label": "SHOP MORE",
-        "anchor_id": "New_Arrivals",
-        "promo_image_pc": "shopify://shop_images/pc_8f9ad74a-2c1a-41e9-b9ad-2aff4e9f6193.jpg",
-        "promo_image_mb": "shopify://shop_images/mob_a9ccd935-ca79-41e8-b64b-0395b38bd322.jpg",
-        "promo_color": "#FFFFFF",
-        "promo_eyebrow": "NEW ARR",
-        "promo_kicker": "UP TO",
-        "promo_headline": "50%",
-        "promo_suffix": "OFF",
-        "promo_text": " Limited stock and sizes."
-      }
-    },
-    "product_carousel_zRppcD": {
-      "type": "product-carousel",
-      "blocks": {
-        "tab_jpQ4De": {
-          "type": "tab",
-          "settings": {
-            "label": "50%+ OFF",
-            "tag_name": "Spring",
-            "discount_min": 50
-          }
-        },
-        "tab_ffA3qV": {
-          "type": "tab",
-          "settings": {
-            "label": "40-49% OFF",
-            "tag_name": "Summer",
-            "discount_min": 40,
-            "discount_max": 49
-          }
-        },
-        "tab_RmpXfC": {
-          "type": "tab",
-          "settings": {
-            "label": "30-39% OFF",
-            "tag_name": "",
-            "discount_min": 30,
-            "discount_max": 39
-          }
-        },
-        "tab_yDxxxF": {
-          "type": "tab",
-          "settings": {
-            "label": "Under 30% OFF",
-            "tag_name": "",
-            "discount_min": 1,
-            "discount_max": 29
-          }
-        }
-      },
-      "block_order": [
-        "tab_jpQ4De",
-        "tab_ffA3qV",
-        "tab_RmpXfC",
-        "tab_yDxxxF"
-      ],
-      "name": "Product carousel",
-      "settings": {
-        "collection": "flash-sale",
-        "tab_filter": "discount",
-        "heading": "SALE",
-        "more_label": "SHOP MORE",
-        "anchor_id": "Sale",
-        "promo_image_pc": "shopify://shop_images/pc_8f9ad74a-2c1a-41e9-b9ad-2aff4e9f6193.jpg",
-        "promo_image_mb": "shopify://shop_images/mob_a9ccd935-ca79-41e8-b64b-0395b38bd322.jpg",
-        "promo_color": "#FFFFFF",
-        "promo_eyebrow": "NEW ARR",
-        "promo_kicker": "UP TO",
-        "promo_headline": "50%",
-        "promo_suffix": "OFF",
-        "promo_text": " Limited stock and sizes."
-      }
+      "name": "KOL video",
+      "settings": {}
     },
     "featured_blog_pKgTJt": {
       "type": "featured-blog",
@@ -616,82 +659,55 @@
         "card_hhMUaQ": {
           "type": "card",
           "settings": {
-            "image_pc": "shopify://shop_images/pc_2e9e023e-be9c-4794-ac0d-3437ad335f45.jpg",
-            "image_mb": "shopify://shop_images/mob.jpg",
-            "creator": "@crystal",
-            "product": "boys-hoodie-2-in-1-tee"
+            "image_pc": "shopify://shop_images/pc_296_400.jpg",
+            "image_mb": "shopify://shop_images/M_222_300.jpg",
+            "creator": "",
+            "product": "kids-sherpa-jacket-fleece"
           }
         },
         "card_gdgwGN": {
           "type": "card",
           "settings": {
-            "image_pc": "shopify://shop_images/pc_0a5bf32b-c43e-464e-a007-a6938f833fb7.jpg",
-            "image_mb": "shopify://shop_images/mob.jpg",
-            "creator": "@crystal",
-            "product": "boys-hoodie-2-in-1-tee"
+            "image_pc": "shopify://shop_images/pc_296_400-1.jpg",
+            "image_mb": "shopify://shop_images/M_222_300-1.jpg",
+            "creator": "",
+            "product": "kids-fleece-quarter-zip-sweater"
           }
         },
         "card_j3xKLT": {
           "type": "card",
           "settings": {
-            "image_pc": "shopify://shop_images/pc_0a5bf32b-c43e-464e-a007-a6938f833fb7.jpg",
-            "image_mb": "shopify://shop_images/mob.jpg",
-            "creator": "@crystal",
-            "product": "boys-hoodie-2-in-1-tee"
+            "image_pc": "shopify://shop_images/pc_296_400-2.jpg",
+            "image_mb": "shopify://shop_images/M_222_300-2.jpg",
+            "creator": "",
+            "product": "girls-bootcut-pants"
           }
         },
         "card_EEJhn6": {
           "type": "card",
           "settings": {
-            "image_pc": "shopify://shop_images/pc_0a5bf32b-c43e-464e-a007-a6938f833fb7.jpg",
-            "image_mb": "shopify://shop_images/mob.jpg",
-            "creator": "@crystal",
-            "product": "boys-hoodie-2-in-1-tee"
+            "image_pc": "shopify://shop_images/3b1d5790ec02e9f12402692907dfbfca.png",
+            "image_mb": "shopify://shop_images/61292b5432d02c31e7b37d2e696dc0c8.png",
+            "creator": "",
+            "product": "girls-track-jacket"
           }
         },
         "card_xQwMxf": {
           "type": "card",
           "settings": {
-            "image_pc": "shopify://shop_images/pc_0a5bf32b-c43e-464e-a007-a6938f833fb7.jpg",
-            "image_mb": "shopify://shop_images/mob.jpg",
-            "creator": "@crystal",
-            "product": "boys-hoodie-2-in-1-tee"
+            "image_pc": "shopify://shop_images/pc_296_400-4.jpg",
+            "image_mb": "shopify://shop_images/M_222_300-4.jpg",
+            "creator": "",
+            "product": "girls-fleece-lined-leggings-solar"
           }
         },
         "card_ycCyyM": {
           "type": "card",
           "settings": {
-            "image_pc": "shopify://shop_images/pc_0a5bf32b-c43e-464e-a007-a6938f833fb7.jpg",
-            "image_mb": "shopify://shop_images/mob.jpg",
-            "creator": "@crystal",
-            "product": "boys-hoodie-2-in-1-tee"
-          }
-        },
-        "card_6RqW8U": {
-          "type": "card",
-          "settings": {
-            "image_pc": "shopify://shop_images/pc_0a5bf32b-c43e-464e-a007-a6938f833fb7.jpg",
-            "image_mb": "shopify://shop_images/mob.jpg",
-            "creator": "@crystal",
-            "product": "boys-hoodie-2-in-1-tee"
-          }
-        },
-        "card_CqpBJz": {
-          "type": "card",
-          "settings": {
-            "image_pc": "shopify://shop_images/pc_0a5bf32b-c43e-464e-a007-a6938f833fb7.jpg",
-            "image_mb": "shopify://shop_images/mob.jpg",
-            "creator": "@crystal",
-            "product": "boys-hoodie-2-in-1-tee"
-          }
-        },
-        "card_wk7gcJ": {
-          "type": "card",
-          "settings": {
-            "image_pc": "shopify://shop_images/pc_0a5bf32b-c43e-464e-a007-a6938f833fb7.jpg",
-            "image_mb": "shopify://shop_images/mob.jpg",
-            "creator": "@crystal",
-            "product": "boys-hoodie-2-in-1-tee"
+            "image_pc": "shopify://shop_images/pc_296_400-5.jpg",
+            "image_mb": "shopify://shop_images/M_222_300-5.jpg",
+            "creator": "",
+            "product": "girls-printed-bootcut-leggings"
           }
         }
       },
@@ -701,30 +717,32 @@
         "card_j3xKLT",
         "card_EEJhn6",
         "card_xQwMxf",
-        "card_ycCyyM",
-        "card_6RqW8U",
-        "card_CqpBJz",
-        "card_wk7gcJ"
+        "card_ycCyyM"
       ],
       "name": "Featured KOL",
       "settings": {
         "heading": "Ready, set, play."
       }
     },
-    "spin_wheel": {
+    "spin_wheel_JzVFQQ": {
       "type": "spin-wheel",
-      "settings": {}
+      "name": "Spin wheel",
+      "settings": {
+        "terms_url": "",
+        "login_path": "/customer_authentication/login"
+      }
     }
   },
   "order": [
     "main",
     "full_image_bX7dfb",
     "countdown_NGaQX3",
-    "perks_tabs_bf",
-    "benefits_signup_FErPeg",
     "anchor_tabs_QNN9H8",
     "full_image_3dbDiA",
+    "perks_tabs_YrYFwm",
+    "benefits_signup_FErPeg",
     "product_carousel_RKCxga",
+    "product_carousel_VKRjJE",
     "product_carousel_bTXLFE",
     "product_carousel_zRppcD",
     "product_grid_T7KaXf",
@@ -732,8 +750,9 @@
     "product_grid_439aRD",
     "full_image_PDgb8g",
     "product_grid_j9hWQD",
+    "kol_video_eAFxaE",
     "featured_blog_pKgTJt",
     "featured_kol_gfnCem",
-    "spin_wheel"
+    "spin_wheel_JzVFQQ"
   ]
 }

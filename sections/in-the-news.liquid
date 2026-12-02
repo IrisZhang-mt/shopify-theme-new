@@ -1,0 +1,172 @@
+{{ 'in-the-news.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'in-the-news.js' | asset_url }}" type="module"></script>
+
+{%- liquid
+  assign news_count = section.blocks.size
+  assign news_interval = section.settings.interval | default: 5
+  # Logo box: 170px wide on desktop, 96/375 of the viewport on mobile (in-the-news.css).
+  assign news_sizes = '(min-width: 750px) 170px, 26vw'
+-%}
+
+<section
+  class="mt-news"
+  data-news
+  data-news-interval="{{ news_interval }}"
+  {% if section.settings.eyebrow != blank %}aria-label="{{ section.settings.eyebrow | escape }}"{% endif %}
+>
+  {%- if section.settings.eyebrow != blank -%}
+    <p class="mt-news__eyebrow" data-reveal>{{ section.settings.eyebrow | escape }}</p>
+  {%- endif -%}
+
+  {%- if news_count > 0 -%}
+    <div class="mt-news__quotes" data-reveal style="--mt-reveal-i: 1">
+      {%- for block in section.blocks -%}
+        <figure
+          class="mt-news__quote{% if forloop.first %} is-active{% endif %}"
+          data-news-quote
+          {% unless forloop.first %}aria-hidden="true"{% endunless %}
+          {{ block.shopify_attributes }}
+        >
+          {%- if block.settings.title != blank -%}
+            <blockquote class="mt-news__text">“{{ block.settings.title | strip | escape }}”</blockquote>
+          {%- endif -%}
+          {%- if block.settings.subtitle != blank -%}
+            <figcaption class="mt-news__source">{{ block.settings.subtitle | escape }}</figcaption>
+          {%- endif -%}
+        </figure>
+      {%- endfor -%}
+    </div>
+
+    {%- comment -%}
+      Logos are grouped in pages of 6 for the mobile pager (3 × 2, swipeable). On desktop the pages are
+      display: contents, so the logos sit in one flex row that wraps onto centred rows.
+    {%- endcomment -%}
+    <div class="mt-news__window" data-news-window data-reveal style="--mt-reveal-i: 2">
+      <div class="mt-news__track" data-news-track>
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign page_pos = forloop.index0 | modulo: 6
+            assign logo_label = block.settings.subtitle | default: block.settings.logo.alt | default: block.settings.title
+          -%}
+          {%- if page_pos == 0 -%}
+            <div class="mt-news__page">
+          {%- endif -%}
+          <button
+            class="mt-news__logo{% if forloop.first %} is-active{% endif %}"
+            type="button"
+            data-news-logo="{{ forloop.index0 }}"
+            aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+            aria-label="{{ logo_label | strip | escape }}"
+          >
+            {%- if block.settings.logo != blank -%}
+              {{
+                block.settings.logo
+                | image_url: width: 400
+                | image_tag:
+                  widths: '200, 340, 400',
+                  sizes: news_sizes,
+                  loading: 'lazy',
+                  alt: '',
+                  class: 'mt-news__img'
+              }}
+            {%- else -%}
+              <span class="mt-news__placeholder">{{ logo_label | strip | escape }}</span>
+            {%- endif -%}
+          </button>
+          {%- if page_pos == 5 or forloop.last -%}
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+
+    <div class="mt-news__dots" aria-hidden="true">
+      {%- for block in section.blocks -%}
+        <span class="mt-news__dot{% if forloop.first %} is-active{% endif %}" data-news-dot></span>
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "In the news",
+  "class": "section-in-the-news",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "In the News"
+    },
+    {
+      "type": "range",
+      "id": "interval",
+      "label": "Autoplay interval",
+      "min": 3,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "default": 5
+    },
+    {
+      "type": "paragraph",
+      "content": "Upload full-colour logos — inactive logos are greyed out automatically. Quotation marks are added automatically."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Item",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "logo",
+          "label": "Logo (full colour)",
+          "info": "Shown inside a 170 × 43 box on desktop, scaled to fit."
+        },
+        {
+          "type": "textarea",
+          "id": "title",
+          "label": "Quote",
+          "info": "Up to 2 lines on desktop and 3 on mobile; longer text is cut off with an ellipsis."
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Source",
+          "info": "e.g. In The Playroom · UK"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "In the news",
+      "blocks": [
+        {
+          "type": "item",
+          "settings": {
+            "title": "premium, but quiet about it.",
+            "subtitle": "In The Playroom · UK"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "title": "activewear designed for movement.",
+            "subtitle": "Sweet Softies · US"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "title": "the design is restrained and the materials do the talking.",
+            "subtitle": "Club Hub UK · UK"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

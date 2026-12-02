@@ -50,8 +50,8 @@
         "slide_UzBtjF": {
           "type": "slide",
           "settings": {
-            "pc_image": "shopify://shop_images/pc_00c81932-70b6-44b2-9fe6-1fa8c9aba8d9.jpg",
-            "mob_image": "shopify://shop_images/app_ce6969cd-e13e-4a9e-a3e0-8579d76908b6.jpg",
+            "pc_image": "shopify://shop_images/2_1_c02fde22-3047-4624-9f93-86b5be801c94.jpg",
+            "mob_image": "shopify://shop_images/1_d3ece031-7d81-4941-acda-9a7eb32901d5.jpg",
             "link": "shopify://pages/black-friday2026",
             "heading": "",
             "subtext": "",
@@ -85,7 +85,7 @@
             "mob_image": "shopify://shop_images/sale-app_cf4dace0-aa79-46e6-924d-296734e56ced.jpg",
             "link": "shopify://collections/flash-sale",
             "heading": "Final \nSale",
-            "subtext": "Up to 35% off. Limited stock and sizes.",
+            "subtext": "Up to 50% off. Limited stock and sizes.",
             "cta_label": "Shop Sales",
             "cta_url": "shopify://collections/flash-sale"
           }
@@ -598,6 +598,8 @@
         "pc_image": "shopify://shop_images/Group_1184.jpg",
         "mob_image": "shopify://shop_images/Group_1187.jpg",
         "title": "",
+        "title_tag": "h2",
+        "title_hidden": false,
         "subtitle": "",
         "title_x_desktop": 0,
         "title_y_desktop": 80,
@@ -611,6 +613,7 @@
         "subtitle_align": "left",
         "title_color": "#ffffff",
         "subtitle_color": "#ffffff",
+        "title_line_height": 87,
         "link": "https://moodytiger.com/pages/ice-skating-crystals-by-swarovski",
         "anchor_id": ""
       }
