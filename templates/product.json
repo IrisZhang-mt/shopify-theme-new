@@ -59,12 +59,14 @@
         "returns_title": "30-day returns & exchanges",
         "returns_copy": "Shop with confidence with our 30-day returns policy.",
         "returns_text": "<p>Anything not quite right can go back within 30 days of delivery, unworn and with its tags on. Reach out through the contact page and we will sort the rest.</p>",
+        "promo_image": "shopify://shop_images/PC_04_pdp_offer_bar_1144x118_b63d5eb8-4a72-4d05-ac06-e364d8ac5fdb.jpg",
+        "promo_image_mobile": "shopify://shop_images/APP_04_pdp_offer_bar_690x118_5a6d7498-df1e-4eb0-8baf-79001ff0adad.jpg",
         "promo_title": "",
         "promo_subtitle": "",
         "promo_collections": [
           "best-sellers"
         ],
-        "pairs_heading": "Complete the Look",
+        "pairs_heading": "Pairs well with",
         "show_pairs": true
       }
     },

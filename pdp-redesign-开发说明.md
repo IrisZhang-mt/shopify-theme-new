@@ -1,7 +1,8 @@
 # PDP 改版开发说明：Quick Shop 不预选尺码 + Complete the Look + Similar Styles
 
-> 版本：v1.3（2026-12-02）
+> 版本：v1.4（2026-12-02）
 > 状态：需求已确认，开发中。第十三节待确认项已全部关闭
+> v1.4 变更（12-02 晚）：Similar Styles 到商品描述的间距按设计稿（PC 32px / 移动端 24px，4.3）；利益点（Free shipping / 30-day returns）只显示图标 + 标题、并排，去掉副文案和「+」展开（第五节）
 > v1.3 变更（12-02 晚）：Complete the Look 点击商品图 / 商品名也打开 Quick Shop，不再跳转详情页（3.3、7.1、B-05）；Similar Styles PC 端增加左右箭头（4.3、C-12）
 > v1.2 变更：补入后端 12-02 对联调问题清单的回复（第八节、13.3）：41001 已恢复、最多返回 6 件、全无货商品不返回、bf 周五（12-04）上午部署
 > v1.1 变更：PDP 主商品不预选尺码（`dev/pdp_size`，已开发）并入本次一起上线、一起测试（新增 2.3、10.2 P15–P18、11 节 M 组）；第十二节已确认；后端 dev 环境可联调（8、10.1）；设计稿不再更新；新增待确认 13.6
@@ -248,6 +249,7 @@ Quick Shop 弹窗是全站共用的（`snippets/quick-shop-modal.liquid` + `sect
 ### 4.3 位置与布局
 
 - **位置**：主商品 Add to Cart 按钮（`.mt-pdp__ctas`）下方，商品描述（`.mt-pdp__statement`）上方。外层是一个带细边框的盒子（见设计稿）。
+- **间距**（12-02 确认以设计稿为准）：按钮 → 盒子、盒子 → 商品描述，PC 都是 32px，移动端都是 24px。没有 Similar Styles 的商品，描述区上方间距保持原样。
 - **服务端渲染**（Liquid），不发异步请求，页面加载完就是最终状态。
 - **PC**：一屏 2 张卡片；超过 2 张时可以横向滑动，下方有进度条（设计稿「替代款 3 款 · 电脑」1861:8945）。另有**左右箭头**（12-02 新增，设计稿没有）：放在标题行右侧，样式同 Complete the Look 的箭头；每次滑动 1 张，到头时置灰不可点；卡片放得下（≤2 张）时不显示。移动端不显示箭头。
 - **移动端**：横向滑动 + 进度条（设计稿 1861:8054、1861:9092、1861:9212）。
@@ -285,7 +287,7 @@ Quick Shop 弹窗是全站共用的（`snippets/quick-shop-modal.liquid` + `sect
 颜色
 尺码
 多件折扣促销图（.mt-pdp__promo，运营配置图片，现有，和本需求无关）
-Free shipping / 30-day returns（现有）
+Free shipping / 30-day returns（12-02 改版：只显示图标 + 标题，PC 两项各占一半并排、移动端并排；副文案和「+」展开不再显示，主题设置里的配置项保留）
 [App blocks]（现有）
 数量 + Add to Cart（现有）
 【新】Similar Styles（满足条件才显示）
@@ -338,6 +340,10 @@ Product Details 等折叠面板（现有）
 | `view_item_list` | 卡片进入可视区域（同上） |
 | `select_item`（`button_name: 'QUICK SHOP'`）+ `view_item` | 点击图片、商品名或 QUICK SHOP 打开 Quick Shop 时（Quick Shop 现有逻辑） |
 | `add_to_cart` | Quick Shop 内加购成功（Quick Shop 现有逻辑） |
+
+### 7.4 Quick Shop 打开时的 `item_variant`（12-02 确认，保持现状）
+
+弹窗打开时尺码虽然未选，`select_item`（QUICK SHOP）/ `view_item` 的 `item_variant` 仍按卡片展示规格上报「颜色_尺码」（如 `Blue Wing Teal_4 (110)`），和改版前一致，不改。依据：A2 需求文档（飞书 `docx/E6TIdjbABoW5PJxY7uHclGxcnLe`）第 6 节「数据统计（GA4）」——浏览类统计记录的一直是系统默认尺码、不代表顾客选择，保持不变以便历史数据可对比；「加入购物车」记录顾客实际加购的颜色和尺码。Quick Shop 与 PDP 主商品同一口径。
 
 ### 7.3 废弃
 

@@ -348,24 +348,10 @@
 
           <div class="mt-pdp__perks" data-reveal style="--mt-reveal-i: 2">
             {%- if section.settings.delivery_title != blank -%}
-              {% render 'pdp-perk',
-                icon: 'icon-delivery.svg',
-                title: section.settings.delivery_title,
-                copy: section.settings.delivery_copy,
-                more: section.settings.delivery_text,
-                panel_id: section.id,
-                key: 'delivery'
-              %}
+              {% render 'pdp-perk', icon: 'icon-delivery.svg', title: section.settings.delivery_title %}
             {%- endif -%}
             {%- if section.settings.returns_title != blank -%}
-              {% render 'pdp-perk',
-                icon: 'icon-returns.svg',
-                title: section.settings.returns_title,
-                copy: section.settings.returns_copy,
-                more: section.settings.returns_text,
-                panel_id: section.id,
-                key: 'returns'
-              %}
+              {% render 'pdp-perk', icon: 'icon-returns.svg', title: section.settings.returns_title %}
             {%- endif -%}
           </div>
         </div>
@@ -514,12 +500,14 @@
       "type": "text",
       "id": "delivery_copy",
       "label": "Delivery copy",
+      "info": "Not shown since the 2026-12 PDP redesign (perks show the title only).",
       "default": "All orders are processed within 1-2 business days."
     },
     {
       "type": "richtext",
       "id": "delivery_text",
       "label": "Delivery details",
+      "info": "Not shown since the 2026-12 PDP redesign (perks show the title only).",
       "default": "<p>Orders are processed within 1-2 business days and shipped with tracking, so you can follow your parcel from our door to yours.</p>"
     },
     {
@@ -532,12 +520,14 @@
       "type": "text",
       "id": "returns_copy",
       "label": "Returns copy",
+      "info": "Not shown since the 2026-12 PDP redesign (perks show the title only).",
       "default": "Shop with confidence with our 30-day free returns policy."
     },
     {
       "type": "richtext",
       "id": "returns_text",
       "label": "Returns details",
+      "info": "Not shown since the 2026-12 PDP redesign (perks show the title only).",
       "default": "<p>Anything not quite right can go back within 30 days of delivery, unworn and with its tags on. Reach out through the contact page and we will sort the rest.</p>"
     },
     {

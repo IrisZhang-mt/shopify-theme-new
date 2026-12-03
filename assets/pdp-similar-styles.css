@@ -197,6 +197,11 @@
   outline-offset: 2px;
 }
 
+/* Box → product description (.mt-pdp__lower): 24px mobile / 32px PC per design (confirmed 12-02). */
+.mt-pdp__upper:has(> .mt-sim) + .mt-pdp__lower {
+  padding-top: 1.5rem;
+}
+
 /* Design progress: 2px tall, 1px #dbdfe7 track, 2px ink thumb. */
 .mt-sim .mt-progress {
   height: 2px;
@@ -242,6 +247,11 @@
   .mt-pdp__upper:has(> .mt-sim) {
     justify-content: flex-start;
   }
+  /* The box keeps a 1.25rem bottom margin on PC, so 0.75rem more gives 32px. */
+  .mt-pdp__upper:has(> .mt-sim) + .mt-pdp__lower {
+    padding-top: 0.75rem;
+  }
+
   .mt-pdp__upper:has(> .mt-sim) > .mt-pdp__apps,
   .mt-pdp__upper:has(> .mt-sim) > .mt-pdp__ctas {
     margin-top: auto;
