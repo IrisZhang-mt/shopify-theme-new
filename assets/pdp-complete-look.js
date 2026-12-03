@@ -185,7 +185,7 @@ if (!window.mtCompleteLookInit) {
     module.querySelectorAll('[data-ctl-card]').forEach((card) => {
       const isAdded = added.has(card);
       card.classList.toggle('mt-ctl__card--added', isAdded);
-      const button = card.querySelector('[data-qs-open]');
+      const button = card.querySelector('.mt-ctl__add');
       const template = isAdded ? module.dataset.labelAdded : module.dataset.labelAdd;
       if (button && template) button.setAttribute('aria-label', fill(template, { title: card.dataset.itemName }));
     });
