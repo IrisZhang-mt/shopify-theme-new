@@ -6,7 +6,7 @@
 {%- assign hero_banner_name = section.settings.heading | strip_newlines | escape -%}
 {%- assign hero_mob_widths = '375,550,750,1100,1500' -%}
 {%- assign hero_pc_widths = '750,1100,1440,1920,2880' -%}
-{%- assign hero_panel_pc_sizes = '63vw' -%}
+{%- assign hero_panel_pc_sizes = '50vw' -%}
 {%- comment -%}
   Display order follows the editor's block order. All panels share one slide, placed where the
   first panel sits. Only the slide shown first gets preload/eager images; the rest load via JS.
@@ -146,16 +146,16 @@
               {%- capture slide_pc_srcset -%}{% render 'image-srcset', image: slide_pc_image, widths: hero_pc_widths %}{%- endcapture -%}
               {%- capture slide_mob_widths -%}{% render 'image-srcset', image: slide_mob_image, widths: hero_mob_widths, output: 'widths' %}{%- endcapture -%}
               {%- capture slide_mob_srcset -%}{% render 'image-srcset', image: slide_mob_image, widths: hero_mob_widths %}{%- endcapture -%}
-              {{ slide_pc_image | image_url: width: 1100 | preload_tag: as: 'image', media: '(min-width: 750px)', imagesrcset: slide_pc_srcset, imagesizes: '125vw', fetchpriority: 'high' }}
-              {{ slide_mob_image | image_url: width: slide_mob_image.width | preload_tag: as: 'image', media: '(max-width: 749.98px)', imagesrcset: slide_mob_srcset, imagesizes: '125vw', fetchpriority: 'high' }}
+              {{ slide_pc_image | image_url: width: 1100 | preload_tag: as: 'image', media: '(min-width: 750px)', imagesrcset: slide_pc_srcset, imagesizes: '100vw', fetchpriority: 'high' }}
+              {{ slide_mob_image | image_url: width: slide_mob_image.width | preload_tag: as: 'image', media: '(max-width: 749.98px)', imagesrcset: slide_mob_srcset, imagesizes: '100vw', fetchpriority: 'high' }}
               <picture>
-                <source media="(min-width: 750px)" srcset="{{ slide_pc_srcset }}" sizes="125vw">
-                {{ slide_mob_image | image_url: width: slide_mob_image.width | image_tag: decoding: 'async', loading: 'eager', fetchpriority: 'high', widths: slide_mob_widths, sizes: '125vw', alt: '' }}
+                <source media="(min-width: 750px)" srcset="{{ slide_pc_srcset }}" sizes="100vw">
+                {{ slide_mob_image | image_url: width: slide_mob_image.width | image_tag: decoding: 'async', loading: 'eager', fetchpriority: 'high', widths: slide_mob_widths, sizes: '100vw', alt: '' }}
               </picture>
             {%- else -%}
               <picture>
-                <source media="(min-width: 750px)" data-srcset="{% render 'image-srcset', image: slide_pc_image, widths: hero_pc_widths %}" sizes="125vw">
-                <img data-srcset="{% render 'image-srcset', image: slide_mob_image, widths: hero_mob_widths %}" sizes="125vw" width="{{ slide_mob_image.width }}" height="{{ slide_mob_image.height }}" alt="" decoding="async">
+                <source media="(min-width: 750px)" data-srcset="{% render 'image-srcset', image: slide_pc_image, widths: hero_pc_widths %}" sizes="100vw">
+                <img data-srcset="{% render 'image-srcset', image: slide_mob_image, widths: hero_mob_widths %}" sizes="100vw" width="{{ slide_mob_image.width }}" height="{{ slide_mob_image.height }}" alt="" decoding="async">
               </picture>
             {%- endif -%}
           {%- endif -%}
