@@ -4,15 +4,11 @@
   - prizes: 06 / 07 My prizes
   Auto-opens on load for signed-in customers (spin-wheel.js decides which view).
   Any element with [data-spin-open] (optionally ="prizes") opens it manually.
-  All data comes from the App Proxy (theme setting "Spin & Win" prefix).
+  All data comes from the App Proxy (/apps/{environment}/spin; environment from theme settings → Backend).
 {%- endcomment -%}
 {%- liquid
-  assign proxy_prefix = settings.spin_proxy_prefix | strip | default: '/apps/bf/spin'
-  assign last_char = proxy_prefix | slice: -1
-  if last_char == '/'
-    assign prefix_size = proxy_prefix.size | minus: 1
-    assign proxy_prefix = proxy_prefix | slice: 0, prefix_size
-  endif
+  assign proxy_subpath = settings.app_proxy_subpath | default: 'bf'
+  assign proxy_prefix = '/apps/' | append: proxy_subpath | append: '/spin'
 
   assign login_path = section.settings.login_path | strip | default: '/customer_authentication/login'
   assign return_to = request.path | url_encode

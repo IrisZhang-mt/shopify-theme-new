@@ -9,12 +9,9 @@
 {%- endcomment -%}
 {%- unless customer -%}
   {%- liquid
-    assign proxy_prefix = section.settings.proxy_prefix | strip | default: '/apps/bf/station/welcome-spin'
-    assign last_char = proxy_prefix | slice: -1
-    if last_char == '/'
-      assign prefix_size = proxy_prefix.size | minus: 1
-      assign proxy_prefix = proxy_prefix | slice: 0, prefix_size
-    endif
+    # App Proxy environment from theme settings → Backend (bf / station-dev).
+    assign proxy_subpath = settings.app_proxy_subpath | default: 'bf'
+    assign proxy_prefix = '/apps/' | append: proxy_subpath | append: '/station/welcome-spin'
     assign activity_code = section.settings.activity_code | strip | default: 'welcome-spin-bf2026'
 
     # Fixed by request (2026-11-13): landing page for "Shop Black Friday", legal links, login.
@@ -210,13 +207,6 @@
     {
       "type": "paragraph",
       "content": "新客邮箱转盘弹窗（页面上不占位置）。仅未登录访客：进入页面 8 秒后弹出，同一浏览器 3 天内最多弹一次；活动接口不可用时不弹。转盘格子、奖品码由后端接口返回，弹窗文案固定在代码里。"
-    },
-    {
-      "type": "text",
-      "id": "proxy_prefix",
-      "label": "Proxy prefix",
-      "default": "/apps/bf/station/welcome-spin",
-      "info": "App Proxy 接口前缀，与后端约定一致，一般不需要改"
     },
     {
       "type": "text",

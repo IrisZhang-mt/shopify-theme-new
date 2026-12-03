@@ -36,7 +36,7 @@
 | 项 | 做法 | 状态 |
 |---|---|---|
 | 线上主题加 section | 在线上主题编辑器 → Footer 区域 → 添加 section **"Welcome spin"**（页面上不占位置，放在哪里都行） | ⬜ |
-| Proxy prefix | 用默认值 **`/apps/bf/station/welcome-spin`**（dev 店现在填的是 `/apps/station-dev/...`，**不能带过去**）。和后端确认线上 App Proxy 前缀就是这个 | ⬜ |
+| Proxy prefix | **12-03 起已删除该 section 设置**，改由主题设置 → Backend →「所连接的后端环境」统一控制（生产环境 = bf，默认）。原说明：用默认值 **`/apps/bf/station/welcome-spin`**（dev 店现在填的是 `/apps/station-dev/...`，**不能带过去**）。和后端确认线上 App Proxy 前缀就是这个 | ⬜ |
 | Activity code | 默认 `welcome-spin-bf2026`，和后端确认线上活动编码一致 | ⬜ |
 | 仓库里的 `sections/footer-group.json` | 当前是 dev 店的配置（前缀 `station-dev`）。合并到 `main` 前把 `proxy_prefix` 改回 `/apps/bf/station/welcome-spin`，或者不提交这个文件的改动，避免以后有人误推 | ✅ 已改回（11-17） |
 | **不要**整份推 dev 店的 `footer-group.json` | 里面有 dev 店的菜单等配置，会覆盖线上 footer | — |

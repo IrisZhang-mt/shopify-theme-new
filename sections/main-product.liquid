@@ -421,11 +421,11 @@
         {%- if show_pairs -%}
           {%- comment -%}
             Complete the Look: pdp-complete-look.js requests the backend recs once after load
-            (App Proxy subpath from section settings), falls back to Shopify complementary
+            (App Proxy environment from theme settings → Backend), falls back to Shopify complementary
             recommendations, drops products already in the cart and shows up to 3 cards
             rendered by sections/pdp-complete-look.liquid. Stays hidden when nothing is left.
           {%- endcomment -%}
-          {%- assign ctl_proxy = section.settings.ctl_proxy_subpath | strip | remove: '/' -%}
+          {%- assign ctl_proxy = settings.app_proxy_subpath | default: 'bf' -%}
           {{ 'pdp-complete-look.css' | asset_url | stylesheet_tag }}
           <script src="{{ 'pdp-complete-look.js' | asset_url }}" defer></script>
           <div
@@ -576,13 +576,6 @@
       "label": "Show Complete the Look",
       "info": "Turn off per product with a custom.hide_pairs product metafield set to true.",
       "default": true
-    },
-    {
-      "type": "text",
-      "id": "ctl_proxy_subpath",
-      "label": "Complete the Look App Proxy subpath",
-      "info": "Backend recommendations at /apps/{subpath}/recs/complete-the-look. bf = live, station-dev = testing. Leave empty to use Shopify complementary recommendations only.",
-      "default": "bf"
     }
   ],
   "blocks": [
