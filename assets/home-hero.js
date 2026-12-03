@@ -3,31 +3,6 @@ if (!window.mtHeroInit) {
 
   const reducedMq = window.mtReducedMq;
   const desktopMq = window.matchMedia('(min-width: 750px)');
-  const slack = () => window.mtParallaxSlack || 150;
-
-  const measure = () =>
-    Array.from(document.querySelectorAll('.mt-hero')).map((hero) => {
-      const rect = hero.getBoundingClientRect();
-      return {
-        media: hero.querySelectorAll('.mt-hero__media img, .mt-hero__media video'),
-        visible: rect.bottom > 0 && rect.top < window.innerHeight,
-        shift: Math.min(Math.max(-rect.top, 0) * 0.15, slack()),
-      };
-    });
-
-  const apply = (items) => {
-    items.forEach((item) => {
-      if (!item.visible) return;
-      item.media.forEach((media) => {
-        media.style.transform = `translate3d(0, ${-item.shift}px, 0)`;
-      });
-    });
-  };
-
-  const queue = () => {
-    if (reducedMq.matches) return;
-    window.mtFrame(measure, apply);
-  };
 
   const trackBanner = (slide) => {
     if (!slide || slide.dataset.bannerTracked) return;
@@ -232,14 +207,10 @@ if (!window.mtHeroInit) {
     });
   });
 
-  document.addEventListener('scroll', queue, { capture: true, passive: true });
-  window.addEventListener('resize', queue);
   document.addEventListener('shopify:section:load', () => {
-    queue();
     initSlides();
     initSwipe();
   });
-  queue();
   initSlides();
   initSwipe();
 }
