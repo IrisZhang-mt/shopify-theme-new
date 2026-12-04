@@ -337,6 +337,13 @@ if (!window.mtPdpInit) {
         add.dataset.pairVariant = variant.id;
         add.disabled = !variant.available;
         add.textContent = variant.available ? strings.addToCart : strings.soldOut;
+        const price = pair.querySelector('[data-pair-price]');
+        if (price && variant.price) price.innerHTML = variant.price;
+        const compare = pair.querySelector('[data-pair-compare]');
+        if (compare) {
+          compare.innerHTML = variant.compare || '';
+          compare.hidden = !variant.compare;
+        }
         const image = pair.querySelector('.mt-pair__media img');
         if (variant.image && image && image.src !== variant.image) {
           image.srcset = '';

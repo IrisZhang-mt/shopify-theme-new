@@ -1,0 +1,58 @@
+{%- comment -%}
+  Discount code field above Savings — cart drawer bar and /cart page bar share it.
+  cart-discount.js applies / removes the code (one at a time: a new code replaces the current
+  one) and re-renders through cart.js; the code stays on the cart, so checkout opens with it.
+  The cart's codes (tags, × removes) and the conflict note under them are drawn by
+  cart-discount.js — from /cart.js, and from what the code replaced (free gift / automatic
+  discounts) when it was applied.
+  Hidden when settings.show_cart_discount is off.
+
+  Accepts:
+  - id_prefix: {String} unique per instance (drawer and /cart page can both be in the DOM)
+{%- endcomment -%}
+{%- if settings.show_cart_discount -%}
+  {%- assign error_id = id_prefix | append: '-discount-error' -%}
+  <div class="mt-discount" data-discount>
+    <form class="mt-discount__form" data-discount-form novalidate>
+      <input
+        class="mt-discount__input"
+        type="text"
+        name="discount"
+        autocomplete="off"
+        autocapitalize="characters"
+        spellcheck="false"
+        enterkeyhint="go"
+        placeholder="{{ 'cart.discount.placeholder' | t | escape }}"
+        aria-label="{{ 'cart.discount.placeholder' | t | escape }}"
+        aria-describedby="{{ error_id }}"
+        data-discount-input
+      >
+      <button class="mt-discount__apply" type="submit" disabled data-discount-apply>{{ 'cart.discount.apply' | t }}</button>
+    </form>
+    <p class="mt-discount__error" id="{{ error_id }}" role="alert" data-discount-error hidden></p>
+    {%- comment -%} Filled by cart-discount.js from /cart.js `discount_codes` — Liquid has no list of the cart's codes. {%- endcomment -%}
+    <ul class="mt-discount__codes" role="list" data-discount-codes hidden></ul>
+    <div class="mt-discount__note" data-discount-note hidden>
+      <span class="mt-discount__note-icon" aria-hidden="true"></span>
+      <p data-discount-note-text></p>
+    </div>
+    <script type="application/json" data-discount-i18n>
+      {
+        "applying": {{ 'cart.discount.applying' | t: code: '__CODE__' | json }},
+        "removing": {{ 'cart.discount.removing' | t: code: '__CODE__' | json }},
+        "remove": {{ 'cart.discount.remove' | t: code: '__CODE__' | json }},
+        "note_prefix": {{ 'cart.discount.note_prefix' | t | json }},
+        "conflict_gift": {{ 'cart.discount.conflict_gift' | t | json }},
+        "conflict_other": {{ 'cart.discount.conflict_other' | t | json }},
+        "conflict_both": {{ 'cart.discount.conflict_both' | t | json }},
+        "shipping": {{ 'cart.discount.shipping' | t | json }},
+        "error_invalid": {{ 'cart.discount.error_invalid' | t | json }},
+        "error_unavailable": {{ 'cart.discount.error_unavailable' | t: code: '__CODE__' | json }},
+        "error_no_items": {{ 'cart.discount.error_no_items' | t | json }},
+        "error_other": {{ 'cart.discount.error_other' | t | json }},
+        "beaten_gift": {{ 'cart.discount.beaten_gift' | t | json }},
+        "beaten_other": {{ 'cart.discount.beaten_other' | t | json }}
+      }
+    </script>
+  </div>
+{%- endif -%}

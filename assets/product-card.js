@@ -5,6 +5,31 @@ if (!window.__mtCardSwatchInit) {
   // load that the navigation aborts, and iOS restores it broken from the bfcache.
   const canHover = window.matchMedia('(hover: hover)');
 
+  // Price line (and sale badge) follow the swatch: each swatch carries its colour's price,
+  // compare-at price and discount percent (see product-card.liquid).
+  const applySwatchPrice = (card, swatch) => {
+    if (!card || swatch?.dataset.swatchPrice === undefined) return;
+    const percent = +swatch.dataset.swatchPercent || 0;
+    const now = card.querySelector('.mt-card__now');
+    if (now) now.innerHTML = swatch.dataset.swatchPrice;
+    const compare = card.querySelector('.mt-card__compare');
+    if (compare) {
+      compare.innerHTML = swatch.dataset.swatchCompare;
+      compare.hidden = !swatch.dataset.swatchCompare;
+    }
+    const discount = card.querySelector('.mt-card__discount');
+    if (discount) {
+      discount.textContent = percent > 0 ? `(-${percent}%)` : '';
+      discount.hidden = percent === 0;
+    }
+    const badge = card.querySelector('.mt-card__badge--sale');
+    if (badge) {
+      badge.textContent = percent > 0 ? badge.dataset.template.replace('__P__', percent) : '';
+      badge.hidden = percent === 0;
+    }
+    if (card.dataset.salePercent !== undefined) card.classList.toggle('mt-card--sale', percent > 0);
+  };
+
   document.addEventListener('mouseover', (event) => {
     if (!canHover.matches) return;
     const swatch = event.target.closest('.mt-card__swatch');
@@ -16,9 +41,11 @@ if (!window.__mtCardSwatchInit) {
     }
     swatches.forEach((el) => el.classList.remove('is-active'));
     swatch.classList.add('is-active');
+    const card = swatch.closest('.mt-card');
+    applySwatchPrice(card, swatch);
     const src = swatch.dataset.swatchSrc;
     if (!src) return;
-    const img = swatch.closest('.mt-card')?.querySelector('.mt-card__media img');
+    const img = card?.querySelector('.mt-card__media img');
     if (img) {
       if (img.dataset.mtSrc === undefined) {
         img.dataset.mtSrc = img.getAttribute('src') || '';
@@ -112,6 +139,7 @@ if (!window.__mtCardSwatchInit) {
     document.querySelectorAll('.mt-card__swatches[data-mt-active]').forEach((group) => {
       const active = Number(group.dataset.mtActive);
       group.querySelectorAll('.mt-card__swatch').forEach((el, i) => el.classList.toggle('is-active', i === active));
+      applySwatchPrice(group.closest('.mt-card'), group.querySelectorAll('.mt-card__swatch')[active]);
       delete group.dataset.mtActive;
     });
     document.querySelectorAll('.mt-card__media img').forEach((img) => {

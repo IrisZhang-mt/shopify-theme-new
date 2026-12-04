@@ -102,12 +102,37 @@
 {%- endif -%}
 
 {%- comment -%}
+  A discount code is taking effect on the items (cart-discount.js). Every code on the store
+  is exclusive with the gift's Buy X Get Y, so while one is on, cart.js keeps the auto gift
+  out. Shipping codes allocate nothing to items, so they never count here.
+{%- endcomment -%}
+{%- assign code_active = false -%}
+{%- for application in cart.cart_level_discount_applications -%}
+  {%- if application.type == 'discount_code' -%}
+    {%- assign code_active = true -%}
+    {%- break -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- unless code_active -%}
+  {%- for item in cart.items -%}
+    {%- for allocation in item.line_level_discount_allocations -%}
+      {%- if allocation.discount_application.type == 'discount_code' -%}
+        {%- assign code_active = true -%}
+        {%- break -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if code_active -%}{%- break -%}{%- endif -%}
+  {%- endfor -%}
+{%- endunless -%}
+
+{%- comment -%}
   Auto gift state for cart.js. tiers = gift tiers whose gift has a sellable variant (first
   available in variant order), ascending by qty as entered in the metaobject.
 {%- endcomment -%}
 <script type="application/json" data-cart-gift>
   {
     "qty": {{ offer_qty }},
+    "code": {{ code_active }},
     "tiers": [
       {%- assign tier_sep = '' -%}
       {%- if offer_mode == 'gift' -%}

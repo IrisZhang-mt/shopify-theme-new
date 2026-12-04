@@ -54,7 +54,7 @@
         "type": "number",
         "id": "free_shipping_threshold",
         "label": "Free shipping threshold",
-        "info": "包邮金额.",
+        "info": "包邮金额，按店铺默认币种填写。顾客切换到其他币种时不显示进度条，改为固定提示「Free shipping on orders over USD$79」。",
         "default": 79
       },
       {
@@ -62,6 +62,13 @@
         "id": "show_free_shipping_bar",
         "label": "Show free shipping bar",
         "info": "是否展示购物车包邮进度条",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "show_cart_discount",
+        "label": "Show discount code field",
+        "info": "购物车抽屉和购物车页的折扣码输入框。顾客在购物车应用的折扣码会带到结账页；与赠品冲突时赠品自动移除，删除折扣码后自动恢复。",
         "default": true
       },
       {

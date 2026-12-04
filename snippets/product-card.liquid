@@ -2,33 +2,49 @@
   Opt-in params (default off, so existing callers are unchanged):
   sale_badge — after the metafield badges (e.g. NEW), add a discount badge such as
     "33% OFF" (it replaces the "(-33%)" next to the price). The percentage is the
-    same one the price line uses; if only some variants are discounted, the
-    largest variant discount is used instead. The card also carries it as
-    data-sale-percent (product-grid's discount tabs filter on it).
+    same one the price line uses (the default colour's discount). The card also
+    carries it as data-sale-percent (product-grid's discount tabs filter on it).
   hide_swatches — skip rendering (and computing) the colour swatches.
   points — when custom.bf_double_points is above 0, add "+N pts" after the price and a
     "2× POINTS" badge. Both are hidden by product-card.css; a section shows them
     (product-carousel's Show points).
+
+  Default colour (see card-variant): the colour the featured image shows; if that
+  colour is sold out, the first colour with stock (its variant image replaces the
+  featured image). The selected swatch, price, discount, sale badge and GA4 data all
+  come from that colour's variant (sizes of one colour share a price). Each swatch
+  carries its own price so product-card.js can swap the price line on hover.
 {%- endcomment -%}
 {%- if product != blank -%}
+  {%- capture card_pick -%}{% render 'card-variant', product: product %}{%- endcapture -%}
   {%- liquid
+    assign card_pick = card_pick | strip | split: ','
+    assign card_i = card_pick[0] | plus: 0
+    assign card_variant = product.variants[card_i]
+    assign card_image = product.featured_image
+    if card_pick[1] == '1'
+      assign card_image = card_variant.featured_image
+    endif
+    assign color_option = product.options_with_values | where: 'name', 'Color' | first
+    unless color_option
+      assign color_option = product.options_with_values | where: 'name', 'Colour' | first
+    endunless
+    assign card_color = ''
+    if color_option
+      assign color_i = color_option.position | minus: 1
+      assign card_color = card_variant.options[color_i]
+    endif
+
+    assign card_price = card_variant.price
+    assign card_compare = card_variant.compare_at_price | default: 0
+    assign card_on_sale = false
     assign sale_percent = 0
-    if sale_badge
-      if product.compare_at_price_min > product.price_min
-        assign sale_percent = product.compare_at_price_min | minus: product.price_min | times: 100.0 | divided_by: product.compare_at_price_min | round
-      else
-        for v in product.variants
-          if v.compare_at_price > v.price
-            assign v_percent = v.compare_at_price | minus: v.price | times: 100.0 | divided_by: v.compare_at_price | round
-            if v_percent > sale_percent
-              assign sale_percent = v_percent
-            endif
-          endif
-        endfor
-      endif
+    if card_compare > card_price
+      assign card_on_sale = true
+      assign sale_percent = card_compare | minus: card_price | times: 100.0 | divided_by: card_compare | round
     endif
     assign badge_sale = false
-    if sale_percent > 0
+    if sale_badge and sale_percent > 0
       assign badge_sale = true
     endif
     assign card_points = 0
@@ -36,10 +52,71 @@
       assign card_points = product.metafields.custom.bf_double_points.value | plus: 0 | round
     endif
   -%}
+  {%- comment -%} Swatches are built first: the price line needs to know whether any colour is on sale. {%- endcomment -%}
+  {%- assign any_swatch_sale = false -%}
+  {%- capture swatches -%}
+    {%- if color_option and settings.show_products_swatches and hide_swatches != true -%}
+      {%- assign custom_color_keys = '' -%}
+      {%- assign custom_color_values = '' -%}
+      {%- if settings.color_swatches != blank -%}
+        {%- assign custom_color_lines = settings.color_swatches | newline_to_br | split: '<br />' -%}
+        {%- for line in custom_color_lines -%}
+          {%- assign custom_color_key = line | split: ':' | first | rstrip -%}
+          {%- assign custom_color_value = line | split: ':' | last | lstrip -%}
+          {%- assign custom_color_keys = custom_color_keys | append: ',' | append: custom_color_key -%}
+          {%- assign custom_color_values = custom_color_values | append: ',' | append: custom_color_value -%}
+        {%- endfor -%}
+        {%- assign custom_color_keys = custom_color_keys | remove_first: ',' | strip_newlines | downcase | split: ',' -%}
+        {%- assign custom_color_values = custom_color_values | remove_first: ',' | split: ',' -%}
+      {%- endif -%}
+      {%- for value in color_option.values limit: 12 -%}
+        {%- liquid
+          assign swatch_variant = nil
+          for variant in product.variants
+            if variant.options[color_i] == value
+              if swatch_variant == nil
+                assign swatch_variant = variant
+              endif
+              if variant.available
+                assign swatch_variant = variant
+                break
+              endif
+            endif
+          endfor
+          assign swatch_href = ''
+          assign swatch_src = ''
+          assign swatch_price = ''
+          assign swatch_compare = ''
+          assign swatch_percent = 0
+          if swatch_variant
+            assign swatch_href = swatch_variant.url
+            if swatch_variant.featured_image
+              assign swatch_src = swatch_variant.featured_image | image_url: width: 750
+            endif
+            assign swatch_price = swatch_variant.price | money_without_trailing_zeros
+            if swatch_variant.compare_at_price > swatch_variant.price
+              assign swatch_compare = swatch_variant.compare_at_price | money_without_trailing_zeros
+              assign swatch_percent = swatch_variant.compare_at_price | minus: swatch_variant.price | times: 100.0 | divided_by: swatch_variant.compare_at_price | round
+              assign any_swatch_sale = true
+            endif
+          endif
+        -%}
+        {%- capture swatch_value -%}
+          {%- render 'color-swatch', value: value, custom_color_keys: custom_color_keys, custom_color_values: custom_color_values -%}
+        {%- endcapture -%}
+        {%- assign swatch_value = swatch_value | strip_newlines -%}
+        <span
+          class="mt-card__swatch mt-swatch{% if value == card_color %} is-active{% endif %}"
+          style="--mt-swatch: {{ swatch_value }}"
+          {%- if swatch_href != blank %} data-swatch-href="{{ swatch_href }}"{% endif -%}
+          {%- if swatch_src != blank %} data-swatch-src="{{ swatch_src }}"{% endif -%}
+          {%- if swatch_price != blank %} data-swatch-price="{{ swatch_price | escape }}" data-swatch-compare="{{ swatch_compare | escape }}" data-swatch-percent="{{ swatch_percent }}"{% endif -%}
+        ><span class="visually-hidden">{{ value }}</span></span>
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endcapture -%}
   {%- if item_list_id != blank -%}
-    {%- assign ga4_pick = product.variants | where: 'available', true | first -%}
-    {%- assign ga4_pick = ga4_pick | default: product.variants.first -%}
-    {%- capture ga4_variant -%}{% render 'item-variant-ga4', item: ga4_pick %}{%- endcapture -%}
+    {%- capture ga4_variant -%}{% render 'item-variant-ga4', item: card_variant %}{%- endcapture -%}
     {%- assign ga4_variant = ga4_variant | strip -%}
   {%- endif -%}
   <div
@@ -51,13 +128,13 @@
     {%- if item_list_id != blank %}
       data-item-list-id="{{ item_list_id }}"
       data-item-list-name="{{ item_list_name | escape }}"
-      data-item-id="{{ ga4_pick.sku }}"
+      data-item-id="{{ card_variant.sku }}"
       data-item-name="{{ product.title | escape }}"
       data-item-brand="{{ product.vendor | escape }}"
       {% if product.type != blank %}data-item-category="{{ product.type | escape }}"{% endif %}
       {% if ga4_variant != blank %}data-item-variant="{{ ga4_variant | escape }}"{% endif %}
-      data-item-price="{{ product.price_min | divided_by: 100.0 }}"
-      data-item-discount="{% if product.compare_at_price_min > product.price_min %}{{ product.compare_at_price_min | minus: product.price_min | divided_by: 100.0 }}{% else %}0{% endif %}"
+      data-item-price="{{ card_price | divided_by: 100.0 }}"
+      data-item-discount="{% if card_on_sale %}{{ card_compare | minus: card_price | divided_by: 100.0 }}{% else %}0{% endif %}"
       data-item-index="{{ ga4_index | default: index | default: 0 | plus: 1 }}"
     {%- endif -%}
   >
@@ -66,8 +143,14 @@
       {%- liquid
         assign badge_1 = product.metafields.custom.product_badges
         assign badge_2 = product.metafields.custom.product_badges2
+        assign render_badge_sale = false
+        if sale_badge
+          if badge_sale or any_swatch_sale
+            assign render_badge_sale = true
+          endif
+        endif
       -%}
-      {%- if badge_1 != blank or badge_2 != blank or badge_sale or card_points > 0 -%}
+      {%- if badge_1 != blank or badge_2 != blank or render_badge_sale or card_points > 0 -%}
         <div class="mt-card__badges">
           {%- if badge_1 != blank -%}
             <span class="mt-card__badge">{{ badge_1.value }}</span>
@@ -78,18 +161,20 @@
           {%- if card_points > 0 -%}
             <span class="mt-card__badge mt-card__badge--points">{{ 'products.badge_points' | t }}</span>
           {%- endif -%}
-          {%- if badge_sale -%}
-            <span class="mt-card__badge mt-card__badge--sale">{{ 'products.badge_sale' | t: percent: sale_percent }}</span>
+          {%- if render_badge_sale -%}
+            <span class="mt-card__badge mt-card__badge--sale" data-template="{{ 'products.badge_sale' | t: percent: '__P__' | escape }}"{% unless badge_sale %} hidden{% endunless %}>
+              {%- if badge_sale %}{{ 'products.badge_sale' | t: percent: sale_percent }}{% endif -%}
+            </span>
           {%- endif -%}
         </div>
       {%- endif -%}
-      {%- if product.featured_image -%}
-        {%- assign image_alt = product.featured_image.alt | default: product.title | escape -%}
+      {%- if card_image -%}
+        {%- assign image_alt = card_image.alt | default: product.title | escape -%}
         {%- assign image_sizes = sizes | default: '(min-width: 750px) 335px, 258px' -%}
         {%- if eager -%}
-          {{ product.featured_image | image_url: width: 750 | image_tag: decoding: 'async', loading: 'eager', fetchpriority: 'high', widths: '180, 260, 360, 460, 540, 670, 750', sizes: image_sizes, alt: image_alt }}
+          {{ card_image | image_url: width: 750 | image_tag: decoding: 'async', loading: 'eager', fetchpriority: 'high', widths: '180, 260, 360, 460, 540, 670, 750', sizes: image_sizes, alt: image_alt }}
         {%- else -%}
-          {{ product.featured_image | image_url: width: 750 | image_tag: decoding: 'async', loading: 'lazy', widths: '180, 260, 360, 460, 540, 670, 750', sizes: image_sizes, alt: image_alt }}
+          {{ card_image | image_url: width: 750 | image_tag: decoding: 'async', loading: 'lazy', widths: '180, 260, 360, 460, 540, 670, 750', sizes: image_sizes, alt: image_alt }}
         {%- endif -%}
       {%- endif -%}
       {%- if quick -%}
@@ -99,70 +184,25 @@
     <div class="mt-card__text">
       <p class="mt-card__title">{{ product.title }}</p>
       <p class="mt-card__price">
-        {%- if product.compare_at_price_min > product.price_min -%}
-          <s class="mt-card__compare">{{ product.compare_at_price_min | money_without_trailing_zeros }}</s>
+        {%- if card_on_sale or any_swatch_sale -%}
+          <s class="mt-card__compare"{% unless card_on_sale %} hidden{% endunless %}>
+            {%- if card_on_sale %}{{ card_compare | money_without_trailing_zeros }}{% endif -%}
+          </s>
         {%- endif -%}
         <span class="mt-card__now">
-          {{- product.price_min | money_without_trailing_zeros }}
+          {{- card_price | money_without_trailing_zeros }}
         </span>
-        {%- if product.compare_at_price_min > product.price_min and sale_badge != true -%}
-          {%- assign discount_percent = product.compare_at_price_min | minus: product.price_min | times: 100.0 | divided_by: product.compare_at_price_min | round -%}
-          <span class="mt-card__discount">(-{{ discount_percent }}%)</span>
+        {%- if sale_badge != true -%}
+          {%- if card_on_sale or any_swatch_sale -%}
+            <span class="mt-card__discount"{% unless card_on_sale %} hidden{% endunless %}>
+              {%- if card_on_sale %}(-{{ sale_percent }}%){% endif -%}
+            </span>
+          {%- endif -%}
         {%- endif -%}
         {%- if card_points > 0 -%}
           <span class="mt-card__points">{{ 'products.points_earn' | t: points: card_points }}</span>
         {%- endif -%}
       </p>
-      {%- assign color_option = product.options_with_values | where: 'name', 'Color' | first -%}
-      {%- unless color_option -%}
-        {%- assign color_option = product.options_with_values | where: 'name', 'Colour' | first -%}
-      {%- endunless -%}
-      {%- capture swatches -%}
-        {%- if color_option and settings.show_products_swatches and hide_swatches != true -%}
-          {%- assign custom_color_keys = '' -%}
-          {%- assign custom_color_values = '' -%}
-          {%- if settings.color_swatches != blank -%}
-            {%- assign custom_color_lines = settings.color_swatches | newline_to_br | split: '<br />' -%}
-            {%- for line in custom_color_lines -%}
-              {%- assign custom_color_key = line | split: ':' | first | rstrip -%}
-              {%- assign custom_color_value = line | split: ':' | last | lstrip -%}
-              {%- assign custom_color_keys = custom_color_keys | append: ',' | append: custom_color_key -%}
-              {%- assign custom_color_values = custom_color_values | append: ',' | append: custom_color_value -%}
-            {%- endfor -%}
-            {%- assign custom_color_keys = custom_color_keys | remove_first: ',' | strip_newlines | downcase | split: ',' -%}
-            {%- assign custom_color_values = custom_color_values | remove_first: ',' | split: ',' -%}
-          {%- endif -%}
-          {%- for value in color_option.values limit: 12 -%}
-            {%- liquid
-              assign swatch_active = false
-              assign swatch_href = ''
-              assign swatch_src = ''
-              for variant in product.variants
-                if variant.title contains value
-                  assign swatch_href = variant.url
-                  if variant.featured_image
-                    assign swatch_src = variant.featured_image | image_url: width: 750
-                  endif
-                  if variant.featured_image and product.featured_image and variant.featured_image.id == product.featured_image.id
-                    assign swatch_active = true
-                  endif
-                endif
-              endfor
-
-            -%}
-            {%- capture swatch_value -%}
-              {%- render 'color-swatch', value: value, custom_color_keys: custom_color_keys, custom_color_values: custom_color_values -%}
-            {%- endcapture -%}
-            {%- assign swatch_value = swatch_value | strip_newlines -%}
-            <span
-              class="mt-card__swatch mt-swatch{% if swatch_active %} is-active{% endif %}"
-              style="--mt-swatch: {{ swatch_value }}"
-              {%- if swatch_href != blank %} data-swatch-href="{{ swatch_href }}"{% endif -%}
-              {%- if swatch_src != blank %} data-swatch-src="{{ swatch_src }}"{% endif -%}
-            ><span class="visually-hidden">{{ value }}</span></span>
-          {%- endfor -%}
-        {%- endif -%}
-      {%- endcapture -%}
       {%- if swatches contains 'mt-card__swatch' -%}
         <div class="mt-card__swatches">{{ swatches }}</div>
         {% comment %} <p class="mt-card__swatches-caption">{{ 'products.available_colors' | t: count: color_option.values.size }}</p> {% endcomment %}
