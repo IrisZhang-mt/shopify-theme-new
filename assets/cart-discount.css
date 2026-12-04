@@ -1,0 +1,219 @@
+/* Discount code field (snippets/cart-discount.liquid). Sizes from the Figma
+   "购物车折扣码模块" frames: mobile 375 artboard below 750px, PC 610 artboard above. */
+.mt-discount {
+  --mt-discount-error: #c8372d;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 15px 0;
+  font-size: 12px;
+  line-height: 15px;
+}
+
+.mt-discount__form {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+}
+.mt-discount__input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--mt-off-white);
+  border-radius: 0;
+  background: var(--mt-paper);
+  color: var(--mt-ink);
+  font: inherit;
+  caret-color: var(--mt-ink);
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color var(--mt-dur) var(--mt-ease);
+}
+.mt-discount__input::placeholder {
+  color: var(--mt-moss);
+  opacity: 1;
+}
+.mt-discount__input:not(:placeholder-shown),
+.mt-discount__input:focus {
+  border-color: var(--mt-ink);
+  outline: none;
+}
+.mt-discount--error .mt-discount__input {
+  border-color: var(--mt-discount-error);
+}
+/* iOS zooms into inputs under 16px — same fix as the footer newsletter field. */
+@media (pointer: coarse) {
+  .mt-discount__input {
+    font-size: 1rem;
+  }
+  .mt-discount__input::placeholder {
+    font-size: 12px;
+  }
+}
+
+.mt-discount__apply {
+  flex: 0 0 84px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--mt-ink);
+  color: var(--mt-cloud);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--mt-dur) var(--mt-ease),
+    color var(--mt-dur) var(--mt-ease);
+}
+.mt-discount__apply:disabled {
+  background: #eceee9;
+  color: var(--mt-moss);
+  cursor: default;
+}
+
+.mt-discount__error {
+  margin: 0;
+  color: var(--mt-discount-error);
+}
+.mt-discount__error[hidden] {
+  display: none;
+}
+
+.mt-discount__codes[hidden] {
+  display: none;
+}
+.mt-discount__codes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mt-discount__code {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 30px;
+  padding: 0 8px 0 10px;
+  border: 1px solid var(--mt-off-white);
+}
+.mt-discount__code-text {
+  min-width: 0;
+  padding: 7px 0;
+  overflow-wrap: anywhere;
+}
+.mt-discount__tag,
+.mt-discount__remove::before,
+.mt-discount__note-icon {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: var(--mt-discount-icon) center / contain no-repeat;
+  mask: var(--mt-discount-icon) center / contain no-repeat;
+}
+.mt-discount__tag {
+  --mt-discount-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23000'%3E%3Cpath d='M7.6 1.75H12.25V6.4L6.4 12.25 1.75 7.6z' stroke-linejoin='round'/%3E%3Ccircle cx='9.6' cy='4.4' r='.9' fill='%23000' stroke='none'/%3E%3C/svg%3E");
+}
+.mt-discount__remove {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: opacity var(--mt-dur) var(--mt-ease);
+}
+.mt-discount__remove::before {
+  content: "";
+  --mt-discount-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cpath d='M3.5 3.5l7 7M10.5 3.5l-7 7'/%3E%3C/svg%3E");
+}
+/* larger tap target without changing layout */
+.mt-discount__remove::after {
+  content: "";
+  position: absolute;
+  inset: -0.5rem;
+}
+@media (hover: hover) {
+  .mt-discount__remove:hover {
+    opacity: 0.55;
+  }
+}
+.mt-discount__remove:focus-visible,
+.mt-discount__apply:focus-visible {
+  outline: 2px solid var(--mt-ink);
+  outline-offset: 2px;
+}
+
+.mt-discount__note {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  background: var(--mt-sand);
+  line-height: 17px;
+}
+.mt-discount__note[hidden] {
+  display: none;
+}
+.mt-discount__note p {
+  margin: 0;
+}
+.mt-discount__note-icon {
+  width: 16px;
+  height: 16px;
+  margin-top: 0.5px;
+  --mt-discount-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000'%3E%3Ccircle cx='8' cy='8' r='6.5'/%3E%3Cpath d='M8 7.25v4' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='5' r='.6' fill='%23000' stroke='none'/%3E%3C/svg%3E");
+}
+
+/* /cart page: the bar already pads its column. */
+.mt-cart-page .mt-discount {
+  padding: 0;
+}
+
+@media screen and (min-width: 750px) {
+  .mt-discount {
+    gap: 13.02px;
+    padding: 26.04px 24.41px 0;
+    font-size: 19.53px;
+    line-height: 25px;
+  }
+  .mt-discount__form {
+    gap: 13.02px;
+  }
+  .mt-discount__input {
+    height: 72px;
+    padding: 0 19.53px;
+  }
+  .mt-discount__apply {
+    flex-basis: 137px;
+    height: 72px;
+  }
+  .mt-discount__code {
+    gap: 9.77px;
+    min-height: 49px;
+    padding: 0 13.02px 0 16.28px;
+  }
+  .mt-discount__code-text {
+    padding: 12px 0;
+  }
+  .mt-discount__tag,
+  .mt-discount__remove::before {
+    width: 23px;
+    height: 23px;
+  }
+  .mt-discount__note {
+    gap: 13.02px;
+    padding: 19.53px;
+    line-height: 27px;
+  }
+  .mt-discount__note-icon {
+    width: 26px;
+    height: 26px;
+  }
+}

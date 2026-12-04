@@ -1,6 +1,10 @@
 {{ 'cart.css' | asset_url | stylesheet_tag }}
 {{ 'cart-offers.css' | asset_url | stylesheet_tag }}
 {{ 'cart-gift.css' | asset_url | stylesheet_tag }}
+{%- if settings.show_cart_discount -%}
+  {{ 'cart-discount.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'cart-discount.js' | asset_url }}" type="module"></script>
+{%- endif -%}
 <script src="{{ 'cart.js' | asset_url }}" type="module"></script>
 <script src="{{ 'cart-offers.js' | asset_url }}" type="module"></script>
 
@@ -13,7 +17,6 @@
         <button class="mt-cart__close" type="button" data-cart-close aria-label="{{ 'general.close' | t | escape }}">{% render 'icon-close' %}</button>
       </div>
       {% render 'cart-shipping-bar' %}
-      {% render 'checkout-loading' %}
       <div class="mt-cart__body">
         {%- if section.settings.notice_text != blank -%}
           <p class="mt-cart__notice">{{ section.settings.notice_text | escape | newline_to_br }}</p>
@@ -82,16 +85,23 @@
             <a class="mt-cart__view" href="{{ routes.cart_url }}">{{ 'cart.view' | t }}</a>
           </div> {% endcomment %}
           {%- assign cart_savings = cart.original_total_price | minus: cart.total_price -%}
-          {%- if cart_savings > 0 -%}
-            <div class="mt-cart__savings">
-              <p class="mt-cart__savings-label">{{ 'cart.savings' | t }} <button class="mt-offers-open" type="button" data-offers-open aria-label="{{ 'cart.offers_open' | t }}"></button></p>
-              <p class="mt-cart__savings-amount">-{{ cart_savings | money_without_trailing_zeros }}</p>
+          {%- if settings.show_cart_discount or cart_savings > 0 -%}
+            <div class="mt-cart__summary">
+              {% render 'cart-discount', id_prefix: 'CartDrawer' %}
+              {%- if cart_savings > 0 -%}
+                <div class="mt-cart__savings">
+                  <p class="mt-cart__savings-label">{{ 'cart.savings' | t }} <button class="mt-offers-open" type="button" data-offers-open aria-label="{{ 'cart.offers_open' | t }}"></button></p>
+                  <p class="mt-cart__savings-amount">-{{ cart_savings | money_without_trailing_zeros }}</p>
+                </div>
+              {%- endif -%}
             </div>
           {%- endif -%}
           <a class="mt-cart__checkout" href="/checkout" data-checkout data-module-name="Side Cart"><span class="mt-cart__checkout-label">{{ 'cart.checkout' | t }} &ndash; {% if cart.original_total_price > cart.total_price %}<s class="mt-cart__checkout-compare">{{ cart.original_total_price | money_without_trailing_zeros }}</s> - {% endif %}<span class="mt-cart__checkout-price">{{ cart.total_price | money_without_trailing_zeros }}</span></span></a>
         </div>
       {%- endif -%}
     </div>
+    {%- comment -%} Outside [data-cart-content] so a cart refresh mid-request doesn't drop it (checkout + discount code). {%- endcomment -%}
+    {% render 'checkout-loading' %}
   </aside>
 </div>
 {% render 'cart-offers-modal' %}

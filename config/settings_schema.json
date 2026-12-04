@@ -66,6 +66,13 @@
       },
       {
         "type": "checkbox",
+        "id": "show_cart_discount",
+        "label": "Show discount code field",
+        "info": "购物车抽屉和购物车页的折扣码输入框。顾客在购物车应用的折扣码会带到结账页；与赠品冲突时赠品自动移除，删除折扣码后自动恢复。",
+        "default": true
+      },
+      {
+        "type": "checkbox",
         "id": "show_tier_bar",
         "label": "Show tiered discount bar",
         "info": "是否显示多件多折进度条，需要在商店设置 metafields.custom.tiered_discount 中配置多件多折规则",
