@@ -48,6 +48,7 @@
     "add_product": "Add {{ title }} to cart",
     "free_shipping_remaining_html": "Spend <span data-cart-shipping-amount>{{ amount }}</span> more for free shipping",
     "free_shipping_unlocked": "FREE shipping unlocked !",
+    "free_shipping_base_rule": "Free shipping on orders over {{ amount }}",
     "tier_progress_remaining": "Add {{ count }} more, save {{ reward }}!",
     "tier_progress_complete": "You've unlocked the best reward!",
     "free_gift": "Free gift",
@@ -63,7 +64,25 @@
     "savings": "Savings",
     "offers_open": "View current offers",
     "offers_got_it": "Got it",
-    "markdown": "SALE {{ percent }}% OFF ({{ amount }})"
+    "markdown": "SALE {{ percent }}% OFF ({{ amount }})",
+    "discount": {
+      "placeholder": "Enter discount code",
+      "apply": "Apply",
+      "remove": "Remove discount code {{ code }}",
+      "applying": "Applying {{ code }}…",
+      "removing": "Removing {{ code }}…",
+      "note_prefix": "Note:",
+      "conflict_gift": "Your free gift was removed. It can’t be combined with this code.",
+      "conflict_other": "This discount code can’t be combined with other discounts.",
+      "conflict_both": "This discount code can’t be combined with free gift and other discounts.",
+      "shipping": "Shipping discount will be applied at checkout.",
+      "error_invalid": "Enter a valid discount code.",
+      "error_unavailable": "{{ code }} discount code isn’t available to you right now",
+      "error_no_items": "This code doesn’t apply to any items in your cart.",
+      "error_other": "This code can’t be applied to your cart.",
+      "beaten_gift": "This code can’t be combined with your free gift. Remove the gift to use this code.",
+      "beaten_other": "Code not applied. Your current offer saves you more."
+    }
   },
   "products": {
     "add_to_cart": "Add to Cart",

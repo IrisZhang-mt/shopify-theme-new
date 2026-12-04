@@ -1,23 +1,25 @@
 {%- comment -%}
   One Complete the Look card (PDP). Rendered through sections/pdp-complete-look.liquid and
   picked/ordered by assets/pdp-complete-look.js; index and source are set there.
-  Param: item — the product. The card shows `item.selected_or_first_available_variant` (the
-  backend's default_variant via ?variant=, or Shopify's default), moved to the first
-  available variant when that one can't be bought. Unavailable products render nothing.
+  Param: item — the product. The card shows the backend's default_variant (?variant=) when it
+  can be bought; otherwise the product card's default colour (snippets/card-variant), so the
+  image, price, compare price and GA4 all come from one variant, as on product-card.
+  Unavailable products render nothing.
   Image, title and "+" all open quick shop — the card never links to the PDP (12-02).
   quick-shop.js reads data-quick-url and the GA4 data off the card.
 {%- endcomment -%}
 {%- if item.available -%}
-  {%- assign pick = item.selected_or_first_available_variant -%}
-  {%- unless pick.available -%}
-    {%- for variant in item.variants -%}
-      {%- if variant.available -%}
-        {%- assign pick = variant -%}
-        {%- break -%}
-      {%- endif -%}
-    {%- endfor -%}
-  {%- endunless -%}
-  {%- assign media = pick.featured_media | default: item.featured_media -%}
+  {%- if item.selected_variant and item.selected_variant.available -%}
+    {%- assign pick = item.selected_variant -%}
+    {%- assign media = pick.featured_media | default: item.featured_media -%}
+  {%- else -%}
+    {%- capture ctl_pick -%}{% render 'card-variant', product: item %}{%- endcapture -%}
+    {%- assign ctl_pick = ctl_pick | strip | split: ',' -%}
+    {%- assign ctl_i = ctl_pick[0] | plus: 0 -%}
+    {%- assign pick = item.variants[ctl_i] -%}
+    {%- assign media = item.featured_image -%}
+    {%- if ctl_pick[1] == '1' -%}{%- assign media = pick.featured_image -%}{%- endif -%}
+  {%- endif -%}
   {%- capture ctl_ga4_variant -%}{% render 'item-variant-ga4', item: pick %}{%- endcapture -%}
   {%- assign ctl_ga4_variant = ctl_ga4_variant | strip -%}
   <article

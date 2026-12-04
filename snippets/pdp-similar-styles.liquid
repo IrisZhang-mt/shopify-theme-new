@@ -5,8 +5,9 @@
     2. merchants filled custom.similar_styles (list.product_reference); no fallback otherwise.
   Each configured product is kept in order unless it is the main product, can't be bought, or
   more than half of all its variants are sold out (exactly 50% stays). Up to 6; nothing left →
-  nothing rendered. Every click on a card (image, name, QUICK SHOP) opens quick shop with the
-  product's default variant; quick-shop.js reads data-quick-url and the GA4 data off the card.
+  nothing rendered. Every click on a card (image, name, QUICK SHOP) opens quick shop in the
+  card's colour (data-quick-url carries ?variant=; quick shop never preselects a size);
+  quick-shop.js reads data-quick-url and the GA4 data off the card.
   Param: product — the main product.
 {%- endcomment -%}
 {%- liquid
@@ -34,8 +35,13 @@
       {%- assign sold_out_twice = sold_out | times: 2 -%}
       {%- if sold_out_twice > item.variants.size -%}{%- continue -%}{%- endif -%}
       {%- assign similar_shown = similar_shown | plus: 1 -%}
-      {%- assign pick = item.selected_or_first_available_variant -%}
-      {%- assign media = pick.featured_media | default: item.featured_media -%}
+      {%- comment -%} Same default colour as product-card (snippets/card-variant): image, price, compare and GA4 share one variant. {%- endcomment -%}
+      {%- capture sim_pick -%}{% render 'card-variant', product: item %}{%- endcapture -%}
+      {%- assign sim_pick = sim_pick | strip | split: ',' -%}
+      {%- assign sim_i = sim_pick[0] | plus: 0 -%}
+      {%- assign pick = item.variants[sim_i] -%}
+      {%- assign media = item.featured_image -%}
+      {%- if sim_pick[1] == '1' -%}{%- assign media = pick.featured_image -%}{%- endif -%}
       {%- assign pick_color = '' -%}
       {%- for option in item.options_with_values -%}
         {%- if option.name == 'Color' or option.name == 'Colour' -%}
@@ -47,7 +53,7 @@
       <article
         class="mt-sim__card"
         data-sim-card
-        data-quick-url="{{ item.url }}"
+        data-quick-url="{{ pick.url }}"
         data-item-list-id="pdp_similar_styles"
         data-item-list-name="Similar Styles"
         data-item-id="{{ pick.sku }}"

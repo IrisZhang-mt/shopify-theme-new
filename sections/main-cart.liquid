@@ -27,6 +27,7 @@
       </script>
       {% render 'cart-lines', item_list_id: 'cart_page', item_list_name: 'Cart Page', module_name: 'Cart Page' %}
       <div class="mt-cart-page__bar">
+        {% render 'cart-discount', id_prefix: 'CartPage' %}
         {%- assign cart_savings = cart.original_total_price | minus: cart.total_price -%}
         {%- if cart_savings > 0 -%}
           <div class="mt-cart__savings">
@@ -38,6 +39,7 @@
       </div>
     {%- endif -%}
   </div>
+  {% render 'checkout-loading' %}
 </section>
 
 {% schema %}

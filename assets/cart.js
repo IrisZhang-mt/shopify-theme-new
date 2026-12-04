@@ -154,12 +154,16 @@ if (!window.mtCartInit) {
         document.dispatchEvent(new CustomEvent('mt:reveal-scan'));
       })
     );
+    let cart = null;
     try {
-      const cart = await (await fetch('/cart.js')).json();
+      cart = await (await fetch('/cart.js')).json();
       window.mtCartCount(cart.item_count);
       // Latest cart for modules that mirror it (PDP Complete the Look ✓ state).
       document.dispatchEvent(new CustomEvent('mt:cart-updated', { detail: { cart } }));
     } catch {}
+    // Fresh [data-cart-content] is in — modules drawing into it redraw (cart-discount.js;
+    // cart is null if /cart.js failed).
+    document.dispatchEvent(new CustomEvent('mt:cart-refreshed', { detail: { cart } }));
   };
 
   // Free gift offer: cart-lines.liquid renders [data-cart-gift] (eligible qty, gift tiers,
@@ -224,14 +228,20 @@ if (!window.mtCartInit) {
     const tiers = state.tiers || [];
     const giftTiers = state.gift_tiers || [];
     let target = null;
-    tiers.forEach((tier) => {
-      if (state.qty >= tier.qty) target = tier;
-    });
+    // A discount code on the items replaces the gift's Buy X Get Y (codes never combine with
+    // it), so no gift while one is on; removing the code brings the gift back (cart-discount.js).
+    if (!state.code) {
+      tiers.forEach((tier) => {
+        if (state.qty >= tier.qty) target = tier;
+      });
+    }
     let kept = null;
     const removals = [];
     (state.auto || []).forEach((line) => {
       let reason = null;
-      if (!target || line.product_id !== target.product_id) {
+      if (state.code) {
+        reason = 'discount_code';
+      } else if (!target || line.product_id !== target.product_id) {
         const lineTier = giftTiers.find((tier) => tier.product_id === line.product_id);
         reason = target && lineTier && lineTier.qty <= state.qty ? 'tier_swap' : 'below_threshold';
       } else if (kept) {
@@ -463,6 +473,10 @@ if (!window.mtCartInit) {
     return status;
   };
 
+  // For other cart modules (cart-discount.js): run a request with the cart busy, then
+  // refresh + settle the gift. Resolves to the request's status, null while busy.
+  window.mtCartMutate = mutate;
+
   const isOk = (status) => status >= 200 && status < 300;
 
   // Failed adds/changes leave the cart as it was — tell the customer via the global toast
@@ -532,7 +546,10 @@ if (!window.mtCartInit) {
     if (checkout) {
       checkout.setAttribute('aria-busy', 'true');
       document.documentElement.classList.add('mt-checkout-lock');
-      document.querySelector('[data-checkout-loading]')?.removeAttribute('hidden');
+      (
+        checkout.closest('[data-cart-root]')?.querySelector('[data-checkout-loading]') ||
+        document.querySelector('[data-checkout-loading]')
+      )?.removeAttribute('hidden');
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({ event_parameters: null });
       window.dataLayer.push({
@@ -681,7 +698,7 @@ if (!window.mtCartInit) {
     if (!event.persisted) return;
     document.querySelectorAll('[data-checkout][aria-busy="true"]').forEach((el) => el.removeAttribute('aria-busy'));
     document.documentElement.classList.remove('mt-checkout-lock');
-    document.querySelector('[data-checkout-loading]')?.setAttribute('hidden', '');
+    document.querySelectorAll('[data-checkout-loading]').forEach((el) => el.setAttribute('hidden', ''));
     clearTimeout(closeTimer);
     const cartEl = drawer();
     if (!cartEl) return;

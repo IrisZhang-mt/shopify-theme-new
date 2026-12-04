@@ -545,12 +545,17 @@
     opacity: 0.55;
   }
 }
+/* Discount code + Savings (Figma 购物车折扣码模块: 25 / 40.69 gap, then a rule above Checkout). */
+.mt-cart__summary {
+  padding-bottom: 25px;
+  border-bottom: 1px solid var(--mt-off-white);
+}
 .mt-cart__savings {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.625rem;
-  padding: 1.25rem 1.25rem 0;
+  padding: 17.21px 15px 0;
   font-size: var(--mt-p-s-size);
   line-height: var(--mt-p-leading);
 }
@@ -729,8 +734,14 @@
     font-size: 14px;
   }
 
+  .mt-cart__summary {
+    padding-bottom: 40.69px;
+  }
+
   .mt-cart__savings {
-    font-size: var(--mt-p-m-size);
+    padding: 28px 24.4px 0;
+    font-size: 19.5px;
+    line-height: 25px;
   }
 }
 
@@ -758,6 +769,11 @@
 }
 .mt-checkout-loading[hidden] {
   display: none;
+}
+/* /cart page: no panel to fill — cover the viewport. */
+.mt-cart-page .mt-checkout-loading {
+  position: fixed;
+  z-index: 1000;
 }
 .mt-checkout-loading__spinner {
   width: 2rem;
