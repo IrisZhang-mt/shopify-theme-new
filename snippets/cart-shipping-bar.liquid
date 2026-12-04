@@ -1,17 +1,28 @@
+{%- comment -%}
+  free_shipping_threshold is a bare number in the shop's base currency, with no FX conversion.
+  Progress is only computed when the cart is in that currency; in any other currency the bar
+  would compare e.g. HK$79 against the cart and pass on a wrong promise, so it shows the
+  static base-currency rule ("Free shipping on orders over USD$79") instead.
+{%- endcomment -%}
 {%- if settings.show_free_shipping_bar and settings.free_shipping_threshold > 0 -%}
-  {%- assign shipping_threshold_cents = settings.free_shipping_threshold | times: 100 -%}
-  {%- assign shipping_remaining_cents = shipping_threshold_cents | minus: cart.total_price -%}
-  {%- assign shipping_progress = cart.total_price | times: 100.0 | divided_by: shipping_threshold_cents | at_most: 100 -%}
   <div class="mt-cart__shipping-bar">
-    <div class="mt-cart__shipping-track">
-      <span class="mt-cart__shipping-fill" style="width: {{ shipping_progress }}%"></span>
-    </div>
-    {%- if shipping_remaining_cents > 0 -%}
-      {%- assign shipping_remaining_money = shipping_remaining_cents | money_without_trailing_zeros -%}
-      {%- assign shipping_remaining_phrase = 'cart.free_shipping_remaining_html' | t: amount: '__AMOUNT__' | replace: '__AMOUNT__', shipping_remaining_money -%}
-      <p class="mt-cart__shipping-text">{{ shipping_remaining_phrase }}</p>
+    {%- if cart.currency.iso_code == shop.currency -%}
+      {%- assign shipping_threshold_cents = settings.free_shipping_threshold | times: 100 -%}
+      {%- assign shipping_remaining_cents = shipping_threshold_cents | minus: cart.total_price -%}
+      {%- assign shipping_progress = cart.total_price | times: 100.0 | divided_by: shipping_threshold_cents | at_most: 100 -%}
+      <div class="mt-cart__shipping-track">
+        <span class="mt-cart__shipping-fill" style="width: {{ shipping_progress }}%"></span>
+      </div>
+      {%- if shipping_remaining_cents > 0 -%}
+        {%- assign shipping_remaining_money = shipping_remaining_cents | money_without_trailing_zeros -%}
+        {%- assign shipping_remaining_phrase = 'cart.free_shipping_remaining_html' | t: amount: '__AMOUNT__' | replace: '__AMOUNT__', shipping_remaining_money -%}
+        <p class="mt-cart__shipping-text">{{ shipping_remaining_phrase }}</p>
+      {%- else -%}
+        <p class="mt-cart__shipping-text">{{ 'cart.free_shipping_unlocked' | t }}</p>
+      {%- endif -%}
     {%- else -%}
-      <p class="mt-cart__shipping-text">{{ 'cart.free_shipping_unlocked' | t }}</p>
+      {%- assign shipping_threshold_label = shop.currency | append: '$' | append: settings.free_shipping_threshold -%}
+      <p class="mt-cart__shipping-text">{{ 'cart.free_shipping_base_rule' | t: amount: shipping_threshold_label }}</p>
     {%- endif -%}
   </div>
 {%- endif -%}

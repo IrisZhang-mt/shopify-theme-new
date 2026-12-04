@@ -64,10 +64,18 @@
             {%- if block.settings.products.size > 0 -%}
               <ul class="mt-kol__products" role="list">
                 {%- for item in block.settings.products limit: 3 -%}
+                  {%- comment -%} Price, image and GA4 follow the card's default colour, as in product-card. {%- endcomment -%}
+                  {%- capture card_pick -%}{% render 'card-variant', product: item %}{%- endcapture -%}
                   {%- liquid
                     assign kol_index = kol_index | plus: 1
-                    assign ga4_pick = item.variants | where: 'available', true | first
-                    assign ga4_pick = ga4_pick | default: item.variants.first
+                    assign card_pick = card_pick | strip | split: ','
+                    assign card_i = card_pick[0] | plus: 0
+                    assign ga4_pick = item.variants[card_i]
+                    assign item_image = item.featured_image
+                    if card_pick[1] == '1'
+                      assign item_image = ga4_pick.featured_image
+                    endif
+                    assign item_compare = ga4_pick.compare_at_price | default: 0
                   -%}
                   {%- capture ga4_variant -%}{% render 'item-variant-ga4', item: ga4_pick %}{%- endcapture -%}
                   {%- assign ga4_variant = ga4_variant | strip -%}
@@ -81,20 +89,20 @@
                     data-item-brand="{{ item.vendor | escape }}"
                     {% if item.type != blank %}data-item-category="{{ item.type | escape }}"{% endif %}
                     {% if ga4_variant != blank %}data-item-variant="{{ ga4_variant | escape }}"{% endif %}
-                    data-item-price="{{ item.price_min | divided_by: 100.0 }}"
-                    data-item-discount="{% if item.compare_at_price_min > item.price_min %}{{ item.compare_at_price_min | minus: item.price_min | divided_by: 100.0 }}{% else %}0{% endif %}"
+                    data-item-price="{{ ga4_pick.price | divided_by: 100.0 }}"
+                    data-item-discount="{% if item_compare > ga4_pick.price %}{{ item_compare | minus: ga4_pick.price | divided_by: 100.0 }}{% else %}0{% endif %}"
                     data-item-index="{{ kol_index }}"
                   >
                     <a class="mt-kol__product-link" href="{{ item.url }}">
                       <span class="mt-kol__product-media">
-                        {%- if item.featured_image -%}
-                          {%- assign item_alt = item.featured_image.alt | default: item.title | escape -%}
-                          {{ item.featured_image | image_url: width: 540 | image_tag: loading: 'lazy', decoding: 'async', widths: '120, 180, 240, 360, 540', sizes: '(min-width: 2560px) 260px, (min-width: 750px) 10vw, 30vw', alt: item_alt }}
+                        {%- if item_image -%}
+                          {%- assign item_alt = item_image.alt | default: item.title | escape -%}
+                          {{ item_image | image_url: width: 540 | image_tag: loading: 'lazy', decoding: 'async', widths: '120, 180, 240, 360, 540', sizes: '(min-width: 2560px) 260px, (min-width: 750px) 10vw, 30vw', alt: item_alt }}
                         {%- endif -%}
                       </span>
                       <span class="mt-kol__product-title">{{ item.title }}</span>
                       <span class="mt-kol__product-price">
-                        {{- item.price_min | money_without_trailing_zeros }}
+                        {{- ga4_pick.price | money_without_trailing_zeros }}
                       </span>
                     </a>
                   </li>

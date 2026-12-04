@@ -15,8 +15,8 @@
     data-item-brand="{{ item.vendor | escape }}"
     {% if item.type != blank %}data-item-category="{{ item.type | escape }}"{% endif %}
     {% if ga4_variant != blank %}data-item-variant="{{ ga4_variant | escape }}"{% endif %}
-    data-item-price="{{ item.price_min | divided_by: 100.0 }}"
-    data-item-discount="{% if item.compare_at_price_min > item.price_min %}{{ item.compare_at_price_min | minus: item.price_min | divided_by: 100.0 }}{% else %}0{% endif %}"
+    data-item-price="{{ pick.price | divided_by: 100.0 }}"
+    data-item-discount="{% if pick.compare_at_price > pick.price %}{{ pick.compare_at_price | minus: pick.price | divided_by: 100.0 }}{% else %}0{% endif %}"
     data-item-index="{{ index | default: 0 | plus: 1 }}"
   {%- endif -%}
 >

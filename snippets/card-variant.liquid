@@ -1,0 +1,61 @@
+{%- comment -%}
+  The variant a product card shows by default, shared by product-card and the cards
+  that render their own markup (featured-kol, kol-video, article-shop pops).
+  Default colour = the colour the featured image shows; if that colour is sold out,
+  the first variant with stock (its colour then becomes the default, and its image
+  should replace the featured image). No colour option or no matching image → first
+  available variant (fallback: first variant).
+
+  Outputs "<index0>,<swap>": index into product.variants, and 1 when the caller should
+  show that variant's featured_image instead of product.featured_image.
+  Usage:
+    {%- capture card_pick -%}{% render 'card-variant', product: product %}{%- endcapture -%}
+    {%- assign card_pick = card_pick | strip | split: ',' -%}
+    {%- assign card_i = card_pick[0] | plus: 0 -%}
+    {%- assign card_variant = product.variants[card_i] -%}
+{%- endcomment -%}
+{%- liquid
+  assign pick_i = -1
+  assign hero_i = -1
+  assign swap = 0
+  assign color_option = product.options_with_values | where: 'name', 'Color' | first
+  unless color_option
+    assign color_option = product.options_with_values | where: 'name', 'Colour' | first
+  endunless
+  if color_option and product.featured_image
+    assign color_i = color_option.position | minus: 1
+    for v in product.variants
+      if v.featured_image and v.featured_image.id == product.featured_image.id
+        assign hero_i = forloop.index0
+        assign hero_color = v.options[color_i]
+        break
+      endif
+    endfor
+    if hero_i > -1
+      for v in product.variants
+        if v.available and v.options[color_i] == hero_color
+          assign pick_i = forloop.index0
+          break
+        endif
+      endfor
+    endif
+  endif
+  if pick_i == -1
+    for v in product.variants
+      if v.available
+        assign pick_i = forloop.index0
+        break
+      endif
+    endfor
+    if pick_i == -1
+      if hero_i > -1
+        assign pick_i = hero_i
+      else
+        assign pick_i = 0
+      endif
+    elsif hero_i > -1 and product.variants[pick_i].featured_image
+      assign swap = 1
+    endif
+  endif
+  echo pick_i | append: ',' | append: swap
+-%}

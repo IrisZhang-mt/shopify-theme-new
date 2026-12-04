@@ -54,7 +54,7 @@
         "type": "number",
         "id": "free_shipping_threshold",
         "label": "Free shipping threshold",
-        "info": "包邮金额.",
+        "info": "包邮金额，按店铺默认币种填写。顾客切换到其他币种时不显示进度条，改为固定提示「Free shipping on orders over USD$79」。",
         "default": 79
       },
       {

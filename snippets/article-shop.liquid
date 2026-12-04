@@ -26,8 +26,19 @@
       assign pop_list_id = 'blog_product_link'
       assign pop_list_name = 'Product Link_' | append: article.title
     endif
-    assign ga4_pick = product.variants | where: 'available', true | first
-    assign ga4_pick = ga4_pick | default: product.variants.first
+    # Price, thumbnail and GA4 follow the card's default colour, as in product-card.
+    capture card_pick
+      render 'card-variant', product: product
+    endcapture
+    assign card_pick = card_pick | strip | split: ','
+    assign card_i = card_pick[0] | plus: 0
+    assign ga4_pick = product.variants[card_i]
+    assign pop_image = product.featured_image
+    if card_pick[1] == '1'
+      assign pop_image = ga4_pick.featured_image
+    endif
+    assign pop_price = ga4_pick.price
+    assign pop_compare = ga4_pick.compare_at_price | default: 0
   else
     assign source = article.content
     assign shop_products = article.metafields.custom.shop_products.value
@@ -180,7 +191,7 @@
     {%- capture pop_variant -%}{% render 'item-variant-ga4', item: ga4_pick %}{%- endcapture -%}
     {%- assign pop_variant = pop_variant | strip -%}
     {%- assign on_sale = false -%}
-    {%- if product.compare_at_price_min > product.price_min -%}{%- assign on_sale = true -%}{%- endif -%}
+    {%- if pop_compare > pop_price -%}{%- assign on_sale = true -%}{%- endif -%}
     <div
       class="mt-asp-pop mt-asp-pop--{{ kind }}{% if on_sale %} mt-asp-pop--sale{% endif %}"
       data-asp-pop
@@ -193,13 +204,13 @@
       data-item-brand="{{ product.vendor | escape }}"
       {% if product.type != blank %}data-item-category="{{ product.type | escape }}"{% endif %}
       {% if pop_variant != blank %}data-item-variant="{{ pop_variant | escape }}"{% endif %}
-      data-item-price="{{ product.price_min | divided_by: 100.0 }}"
-      data-item-discount="{% if on_sale %}{{ product.compare_at_price_min | minus: product.price_min | divided_by: 100.0 }}{% else %}0{% endif %}"
+      data-item-price="{{ pop_price | divided_by: 100.0 }}"
+      data-item-discount="{% if on_sale %}{{ pop_compare | minus: pop_price | divided_by: 100.0 }}{% else %}0{% endif %}"
       data-item-index="{{ index }}"
     >
       <a class="mt-asp-pop__media" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
-        {%- if product.featured_image -%}
-          {{ product.featured_image | image_url: width: 168 | image_tag: width: 56, height: 70, loading: 'lazy', decoding: 'async', sizes: '56px', widths: '112, 168', alt: '' }}
+        {%- if pop_image -%}
+          {{ pop_image | image_url: width: 168 | image_tag: width: 56, height: 70, loading: 'lazy', decoding: 'async', sizes: '56px', widths: '112, 168', alt: '' }}
         {%- endif -%}
       </a>
       <div class="mt-asp-pop__info">
@@ -222,9 +233,9 @@
         {%- endif -%}
         <p class="mt-asp-pop__price">
           {%- if on_sale -%}
-            <s class="mt-asp-pop__compare">{{ product.compare_at_price_min | money_without_trailing_zeros }}</s>
+            <s class="mt-asp-pop__compare">{{ pop_compare | money_without_trailing_zeros }}</s>
           {%- endif -%}
-          <span class="mt-asp-pop__now">{{ product.price_min | money_without_trailing_zeros }}</span>
+          <span class="mt-asp-pop__now">{{ pop_price | money_without_trailing_zeros }}</span>
         </p>
         {%- if kind == 'spot' -%}
           <button class="mt-asp-pop__add" type="button" data-qs-open>{{ 'products.quick_shop' | t }}</button>
