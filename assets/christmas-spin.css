@@ -33,6 +33,25 @@
 .mt-cs[hidden] {
   display: none;
 }
+
+/* Phones: never taller than the screen (landscape), so the entry sheet (609 design px) fits. */
+@supports (height: 100dvh) {
+  .mt-cs {
+    --u: calc(min(100vw, 560px, 100dvh * 375 / 609) / 375);
+  }
+}
+/* 768–1023 (tablets): still the bottom sheet, sized by height — the entry state is 85% of the
+   screen, everything inside scales with --u (2026-12-07). */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .mt-cs {
+    --u: calc(min(100vw, 85vh * 375 / 609) / 375);
+  }
+  @supports (height: 100dvh) {
+    .mt-cs {
+      --u: calc(min(100vw, 85dvh * 375 / 609) / 375);
+    }
+  }
+}
 .mt-cs [hidden] {
   display: none !important;
 }
@@ -53,9 +72,13 @@
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: none; /* still scrollable in edge cases (long error text), never a visible bar */
   background: var(--mt-cs-green);
   transform: translateY(100%);
   transition: transform 350ms var(--mt-ease);
+}
+.mt-cs__panel::-webkit-scrollbar {
+  display: none;
 }
 .mt-cs__panel.is-resizing {
   overflow: hidden;
@@ -89,7 +112,9 @@
   width: calc(500 * var(--s));
   height: calc(640 * var(--s));
   overflow: hidden;
-  background: #000;
+  /* Mobile: the sheet's green, not black — the lifted stage's bottom edge lands on a sub-pixel and
+     its anti-aliased row would otherwise show as a dark hairline under the headline. */
+  background: var(--mt-cs-green);
   transition: transform 800ms var(--mt-cs-ease);
 }
 .mt-cs.is-lift .mt-cs__stage {
@@ -200,12 +225,16 @@
 }
 
 /* Views stack; the active one is in flow, the others fade out on top of it (result fades in
-   over the form as the envelope opens, 0.6s as in the demo). */
+   over the form as the envelope opens, 0.6s as in the demo). Inactive views are clipped to the
+   active view's box (bottom: 0 + overflow hidden) so a taller hidden view (the 609px form behind
+   a 531px coupon result) can't leave blank space / a scrollbar under the sheet. */
 .mt-cs__view {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
+  bottom: 0;
+  overflow: hidden;
   padding: 0 calc(20 * var(--u)) calc(22 * var(--u));
   opacity: 0;
   visibility: hidden;
@@ -216,15 +245,19 @@
 .mt-cs[data-cs-state='result'] .mt-cs__view--result,
 .mt-cs[data-cs-state='member'] .mt-cs__view--member {
   position: relative;
+  overflow: visible;
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
   transition: opacity 600ms ease;
 }
 
-.mt-cs__view--form,
-.mt-cs__view--member {
+.mt-cs__view--form {
   padding-top: calc(320 * var(--u));
+}
+.mt-cs__view--member {
+  padding-top: calc(306 * var(--u));
+  padding-bottom: calc(29 * var(--u));
 }
 .mt-cs__view--result {
   padding-top: calc(282.7 * var(--u));
@@ -504,27 +537,37 @@
   cursor: pointer;
 }
 
-/* ---------- already subscribed (no artboard: same layout as the form) ---------- */
+/* ---------- already subscribed (Figma 2326:30 / 2326:165) ---------- */
 
-.mt-cs__member-title {
-  margin: 0;
-  font-family: var(--mt-font-display);
-  font-size: calc(32 * var(--u));
-  font-weight: 400;
-  line-height: calc(36 * var(--u));
-  text-align: center;
+.mt-cs__headline--member {
+  height: calc(76 * var(--u));
+}
+.mt-cs__headline--member .mt-cs__mobile {
+  top: calc(-8.43 * var(--u));
+  left: calc(64.9 * var(--u));
+  width: calc(206.37 * var(--u));
+  height: calc(78.79 * var(--u));
+}
+.mt-cs__view--member .mt-cs__text {
+  margin-top: calc(10 * var(--u));
+  font-size: calc(14 * var(--u));
 }
 .mt-cs__member-actions {
   display: flex;
   flex-direction: column;
   margin-top: calc(6 * var(--u));
 }
+.mt-cs__member-actions .mt-cs__btn--ghost {
+  border-color: #fff;
+  color: #fff;
+}
 .mt-cs__link {
   align-self: center;
-  margin-top: calc(14 * var(--u));
+  margin-top: calc(16 * var(--u));
   color: inherit;
   font-family: var(--mt-font-mono);
   font-size: calc(11 * var(--u));
+  line-height: calc(14.3 * var(--u));
   letter-spacing: 0.5px;
   text-transform: uppercase;
   text-decoration: underline;
@@ -564,6 +607,7 @@
 
   .mt-cs__stage {
     left: 0;
+    background: #000;
   }
   .mt-cs.is-lift .mt-cs__stage {
     transform: none;
@@ -617,12 +661,15 @@
   .mt-cs__view {
     padding: 0 48px;
   }
-  .mt-cs__view--form,
-  .mt-cs__view--member {
+  .mt-cs__view--form {
     padding-top: 178px;
   }
-  .mt-cs__view--result {
+  .mt-cs__view--result,
+  .mt-cs__view--member {
     padding: 172px 48px 0 84px;
+  }
+  .mt-cs__view--member {
+    padding-top: 178px;
   }
 
   .mt-cs__pc {
@@ -753,20 +800,31 @@
     line-height: 14.3px;
   }
 
-  .mt-cs__member-title {
-    color: var(--mt-cs-red);
-    font-size: 48px;
-    line-height: 52px;
+  .mt-cs__headline--member {
+    height: 121px;
+  }
+  .mt-cs__headline--member .mt-cs__pc {
+    top: -14.07px;
+    left: 1.38px;
+    width: 329.16px;
+    height: 126.65px;
+  }
+  .mt-cs__view--member .mt-cs__text {
+    margin-top: 39px;
+    font-size: 14px;
+    line-height: 20px;
   }
   .mt-cs__member-actions {
-    margin-top: 18px;
+    margin-top: 12px;
   }
   .mt-cs__link {
-    margin-top: 16px;
+    margin-top: 20px;
     color: var(--mt-cs-red);
     font-size: 11px;
+    line-height: 14.3px;
   }
-  .mt-cs__view--member .mt-cs__btn--ghost {
+  .mt-cs__member-actions .mt-cs__btn--ghost {
+    border-color: var(--mt-cs-red);
     color: var(--mt-cs-red);
   }
 

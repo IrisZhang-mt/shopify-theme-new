@@ -141,11 +141,14 @@
 
         {%- comment -%} Already subscribed (40003) {%- endcomment -%}
         <div class="mt-cs__view mt-cs__view--member" data-cs-only="member">
-          <h2 class="mt-cs__member-title">{{ 'christmas_spin.member_title' | t }}</h2>
-          <p class="mt-cs__text">{{ 'christmas_spin.member_text' | t }}</p>
+          <h2 class="mt-cs__headline mt-cs__headline--member">
+            <img class="mt-cs__pc" src="{{ 'christmas-spin-member-pc.svg' | asset_url }}" alt="{{ 'christmas_spin.member_title' | t | escape }}" width="330" height="127" loading="lazy">
+            <img class="mt-cs__mobile" src="{{ 'christmas-spin-member-mobile.svg' | asset_url }}" alt="{{ 'christmas_spin.member_title' | t | escape }}" width="207" height="79" loading="lazy">
+          </h2>
+          <p class="mt-cs__text">{{ 'christmas_spin.member_text_html' | t }}</p>
           <div class="mt-cs__member-actions">
             <button type="button" class="mt-cs__btn" data-cs-close data-cs-keep>{{ 'christmas_spin.keep_shopping' | t }}</button>
-            <button type="button" class="mt-cs__btn mt-cs__btn--ghost" data-cs-back>{{ 'christmas_spin.back_to_wheel' | t }}</button>
+            <button type="button" class="mt-cs__btn mt-cs__btn--ghost" data-cs-back>{{ 'christmas_spin.back_to_tree' | t }}</button>
             <a class="mt-cs__link" href="{{ login_url }}" data-cs-sign-in>{{ 'christmas_spin.sign_in' | t }}</a>
           </div>
         </div>

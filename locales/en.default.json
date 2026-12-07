@@ -500,9 +500,9 @@
     "adding": "Adding…",
     "add_failed": "Couldn’t add it just now. Try again",
     "member_title": "You’re already on the list",
-    "member_text": "The welcome spin is for new subscribers. Your member perks are waiting in your account.",
+    "member_text_html": "The welcome spin is for new subscribers. Your<br class=\"mt-cs__br-mobile\"> member perks are waiting in your account.",
     "keep_shopping": "Keep shopping",
-    "back_to_wheel": "Back to wheel",
+    "back_to_tree": "Back to the tree",
     "sign_in": "Sign in"
   }
 }
