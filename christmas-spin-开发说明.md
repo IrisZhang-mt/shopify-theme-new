@@ -259,6 +259,6 @@ section 设置（schema 的 label 和 info 用中文）：
 ### 待办
 
 - 后端提供 activityCode 后，在编辑器里填上，或者改 schema 的占位值。
-- 飞书 GA4 表 sheet3 补 `christmas_spin_*` 事件行。
+- ~~飞书 GA4 表 sheet3 补 `christmas_spin_*` 事件行~~：12-07 已补 No.103-108（第 111-116 行），仓库 `GA4-verification-checklist.md` 已加对应小节。
 - 用真实接口联调（dev 店或真实域名，App Proxy 在 127.0.0.1 上会 404）。
 - 用低端安卓真机测试性能。
