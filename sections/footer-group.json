@@ -20,6 +20,15 @@
         "activity_code": "welcome-spin-bf2026"
       }
     },
+    "christmas_spin": {
+      "type": "christmas-spin",
+      "name": "Christmas spin",
+      "settings": {
+        "proxy_prefix": "/apps/bf/station/welcome-spin",
+        "activity_code": "",
+        "shop_url": ""
+      }
+    },
     "footer": {
       "type": "footer",
       "blocks": {
@@ -124,6 +133,7 @@
   },
   "order": [
     "welcome_spin_8UDxUW",
+    "christmas_spin",
     "footer",
     "popup",
     "notice_popup_rLYMYy"

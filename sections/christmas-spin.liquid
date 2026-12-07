@@ -1,0 +1,237 @@
+{%- comment -%}
+  Christmas spin (new-subscriber popup, "shake the tree"). Site-wide, lives in the footer group;
+  the merchant enables either this or welcome-spin, not both.
+  - Business logic (API, 8s delay + shared 3-day frequency cap, errors, add to cart) is copied from
+    welcome-spin; see christmas-spin-开发说明.md in the repo root.
+  - Signed-in customers: nothing is rendered (no CSS / JS loaded).
+  - The tree / envelope animation is a WebGL + 2D canvas port of the designer's demo
+    (christmas-spin.js). Its images load only when the popup is about to open.
+  States (data-cs-state): form → result | member.
+{%- endcomment -%}
+{%- unless customer -%}
+  {%- liquid
+    assign proxy_prefix = section.settings.proxy_prefix | strip | default: '/apps/bf/station/welcome-spin'
+    assign last_char = proxy_prefix | slice: -1
+    if last_char == '/'
+      assign prefix_size = proxy_prefix.size | minus: 1
+      assign proxy_prefix = proxy_prefix | slice: 0, prefix_size
+    endif
+    assign activity_code = section.settings.activity_code | strip | default: 'christmas-spin-2026'
+    assign shop_path = section.settings.shop_url | default: '/pages/holiday-sale'
+
+    # Fixed, same as welcome-spin: legal links, login.
+    assign terms_url = '/pages/terms-of-service'
+    assign privacy_url = '/pages/privacy-policy02'
+    assign return_to = request.path | url_encode
+    assign login_url = '/customer_authentication/login?return_to=' | append: return_to
+  -%}
+
+  <link rel="stylesheet" href="{{ 'christmas-spin.css' | asset_url }}" media="print" onload="this.media='all'">
+  <noscript>{{ 'christmas-spin.css' | asset_url | stylesheet_tag }}</noscript>
+  <script src="{{ 'christmas-spin.js' | asset_url }}" defer></script>
+
+  <div
+    class="mt-cs"
+    hidden
+    data-cs
+    data-cs-state="form"
+    data-prefix="{{ proxy_prefix | escape }}"
+    data-activity="{{ activity_code | escape }}"
+    {% if request.design_mode %}data-design-mode{% endif %}
+  >
+    <div class="mt-cs__scrim" data-cs-close></div>
+    <div
+      class="mt-cs__panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="MtCsTitle"
+      tabindex="-1"
+      data-cs-panel
+    >
+      {%- comment -%} Left (PC) / top (mobile): the tree and the envelope, drawn by christmas-spin.js. {%- endcomment -%}
+      <div class="mt-cs__stage" aria-hidden="true" data-cs-stage>
+        <canvas class="mt-cs__canvas" width="1000" height="1280" data-cs-tree></canvas>
+        <span class="mt-cs__shade"></span>
+        <img class="mt-cs__every-drop" src="{{ 'christmas-spin-every-drop.svg' | asset_url }}" alt="" width="139" height="8" loading="lazy">
+        <img class="mt-cs__brand" src="{{ 'christmas-spin-brand.svg' | asset_url }}" alt="" width="279" height="46" loading="lazy">
+        <span class="mt-cs__side"></span>
+        <span class="mt-cs__fade"></span>
+        <canvas class="mt-cs__canvas" width="1000" height="1280" data-cs-fx></canvas>
+      </div>
+      <p class="mt-cs__visually-hidden" data-cs-card-text aria-live="polite"></p>
+
+      <button type="button" class="mt-cs__close" data-cs-close aria-label="{{ 'christmas_spin.close' | t | escape }}">
+        <svg viewBox="0 0 14 14" aria-hidden="true">
+          <path d="M0 0l14 14M14 0L0 14" stroke="currentColor" fill="none"/>
+        </svg>
+      </button>
+
+      <div class="mt-cs__content" data-cs-scroll>
+        <div class="mt-cs__logo">
+          {%- if settings.logo != blank -%}
+            {{ settings.logo | image_url: width: 444 | image_tag: loading: 'lazy', widths: '148, 296, 444', sizes: '148px', width: 148, height: 26, alt: shop.name }}
+          {%- else -%}
+            <span>{{ shop.name }}</span>
+          {%- endif -%}
+        </div>
+
+        {%- comment -%} Entry: email form {%- endcomment -%}
+        <div class="mt-cs__view mt-cs__view--form" data-cs-only="form">
+          <h2 class="mt-cs__headline mt-cs__headline--wish" id="MtCsTitle">
+            <img class="mt-cs__pc" src="{{ 'christmas-spin-wish-pc.svg' | asset_url }}" alt="{{ 'christmas_spin.title' | t | escape }}" width="272" height="145" loading="lazy">
+            <img class="mt-cs__mobile" src="{{ 'christmas-spin-wish-mobile.svg' | asset_url }}" alt="{{ 'christmas_spin.title' | t | escape }}" width="306" height="52" loading="lazy">
+          </h2>
+          <p class="mt-cs__text">{{ 'christmas_spin.intro' | t }}</p>
+          <form class="mt-cs__form" data-cs-form novalidate>
+            <label class="mt-cs__visually-hidden" for="MtCsEmail">{{ 'christmas_spin.email_label' | t }}</label>
+            <input
+              class="mt-cs__field"
+              id="MtCsEmail"
+              type="email"
+              name="email"
+              autocomplete="email"
+              inputmode="email"
+              placeholder="{{ 'christmas_spin.email_placeholder' | t | escape }}"
+              aria-describedby="MtCsEmailError"
+              data-cs-email
+            >
+            <p class="mt-cs__error" id="MtCsEmailError" role="alert" hidden data-cs-email-error></p>
+            <label class="mt-cs__consent">
+              <input type="checkbox" name="consent" aria-describedby="MtCsConsentError" data-cs-consent>
+              <span class="mt-cs__box" aria-hidden="true">
+                <svg viewBox="0 0 8 5.4" fill="none"><path d="M0.5 2.6L3 4.9L7.5 0.5" stroke="currentColor" stroke-width="1.5"/></svg>
+              </span>
+              <span>{{ 'christmas_spin.consent' | t }}</span>
+            </label>
+            <p class="mt-cs__error" id="MtCsConsentError" role="alert" hidden data-cs-consent-error>
+              {{- 'christmas_spin.error_consent' | t -}}
+            </p>
+            <button type="submit" class="mt-cs__btn mt-cs__btn--shake" data-cs-submit>{{ 'christmas_spin.shake' | t }}</button>
+          </form>
+          <p class="mt-cs__fine">
+            {{- 'christmas_spin.fine_print_html' | t: terms_url: terms_url, privacy_url: privacy_url -}}
+          </p>
+        </div>
+
+        {%- comment -%} Result: coupon / gift / grand {%- endcomment -%}
+        <div class="mt-cs__view mt-cs__view--result" data-cs-only="result">
+          <h2 class="mt-cs__headline mt-cs__headline--surprise">
+            <img class="mt-cs__pc" src="{{ 'christmas-spin-surprise-pc.svg' | asset_url }}" alt="{{ 'christmas_spin.won_title' | t | escape }}" width="355" height="140" loading="lazy">
+            <img class="mt-cs__mobile" src="{{ 'christmas-spin-surprise-mobile.svg' | asset_url }}" alt="{{ 'christmas_spin.won_title' | t | escape }}" width="223" height="87" loading="lazy">
+          </h2>
+          <p class="mt-cs__text" data-cs-text></p>
+          {%- comment -%} Links to the product's PDP when the API sends productHandle (href set in JS). {%- endcomment -%}
+          <a class="mt-cs__gift" data-cs-gift hidden>
+            <span class="mt-cs__gift-media">
+              <img class="mt-cs__gift-mark" src="{{ 'christmas-spin-tiger.png' | asset_url }}" alt="" width="20" height="20" loading="lazy" data-cs-gift-mark>
+              <img class="mt-cs__gift-img" alt="" width="36" height="36" hidden data-cs-gift-img>
+            </span>
+            <span class="mt-cs__gift-text">
+              <span class="mt-cs__gift-name" data-cs-gift-name></span>
+              <span class="mt-cs__gift-note" data-cs-gift-note></span>
+            </span>
+          </a>
+          <div class="mt-cs__code">
+            <span class="mt-cs__code-value" data-cs-code></span>
+            <button type="button" class="mt-cs__copy" data-cs-copy>{{ 'christmas_spin.copy' | t }}</button>
+          </div>
+          <a class="mt-cs__btn" href="{{ shop_path }}" data-cs-shop hidden>{{ 'christmas_spin.shop' | t }}</a>
+          <button type="button" class="mt-cs__btn" data-cs-add hidden>{{ 'christmas_spin.add_gift' | t }}</button>
+        </div>
+
+        {%- comment -%} Already subscribed (40003) {%- endcomment -%}
+        <div class="mt-cs__view mt-cs__view--member" data-cs-only="member">
+          <h2 class="mt-cs__member-title">{{ 'christmas_spin.member_title' | t }}</h2>
+          <p class="mt-cs__text">{{ 'christmas_spin.member_text' | t }}</p>
+          <div class="mt-cs__member-actions">
+            <button type="button" class="mt-cs__btn" data-cs-close data-cs-keep>{{ 'christmas_spin.keep_shopping' | t }}</button>
+            <button type="button" class="mt-cs__btn mt-cs__btn--ghost" data-cs-back>{{ 'christmas_spin.back_to_wheel' | t }}</button>
+            <a class="mt-cs__link" href="{{ login_url }}" data-cs-sign-in>{{ 'christmas_spin.sign_in' | t }}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="application/json" data-cs-config>
+      {
+        "shopPath": {{ shop_path | json }},
+        "assets": {
+          "tree": {{ 'christmas-spin-tree.jpg' | asset_url | json }},
+          "treeBase": {{ 'christmas-spin-tree-base.jpg' | asset_url | json }},
+          "treeMask": {{ 'christmas-spin-tree-mask.webp' | asset_url | json }},
+          "back": {{ 'christmas-spin-env-back.webp' | asset_url | json }},
+          "flapOpen": {{ 'christmas-spin-env-flap-open.webp' | asset_url | json }},
+          "flapClosed": {{ 'christmas-spin-env-flap-closed.webp' | asset_url | json }},
+          "pocket": {{ 'christmas-spin-env-pocket.webp' | asset_url | json }},
+          "seal": {{ 'christmas-spin-env-seal.webp' | asset_url | json }},
+          "card": {{ 'christmas-spin-env-card.webp' | asset_url | json }},
+          "cardText": [
+            {{ 'christmas-spin-card-0.svg' | asset_url | json }},
+            {{ 'christmas-spin-card-1.svg' | asset_url | json }},
+            {{ 'christmas-spin-card-2.svg' | asset_url | json }},
+            {{ 'christmas-spin-card-3.svg' | asset_url | json }},
+            {{ 'christmas-spin-card-4.svg' | asset_url | json }},
+            {{ 'christmas-spin-card-5.svg' | asset_url | json }}
+          ],
+          "cardTextGeneric": {{ 'christmas-spin-card.svg' | asset_url | json }}
+        },
+        "strings": {
+          "shake": {{ 'christmas_spin.shake' | t | json }},
+          "errorEmail": {{ 'christmas_spin.error_email' | t | json }},
+          "errorUsed": {{ 'christmas_spin.error_used' | t | json }},
+          "errorRate": {{ 'christmas_spin.error_rate' | t | json }},
+          "errorEnded": {{ 'christmas_spin.error_ended' | t | json }},
+          "errorGeneric": {{ 'christmas_spin.error_generic' | t | json }},
+          "couponText": {{ 'christmas_spin.coupon_text' | t | json }},
+          "giftText": {{ 'christmas_spin.gift_text' | t | json }},
+          "giftName": {{ 'christmas_spin.gift_name' | t | json }},
+          "giftNote": {{ 'christmas_spin.gift_note' | t | json }},
+          "grandText": {{ 'christmas_spin.grand_text' | t | json }},
+          "grandName": {{ 'christmas_spin.grand_name' | t | json }},
+          "grandNote": {{ 'christmas_spin.grand_note' | t | json }},
+          "cardText": {{ 'christmas_spin.card_text' | t | json }},
+          "addGift": {{ 'christmas_spin.add_gift' | t | json }},
+          "adding": {{ 'christmas_spin.adding' | t | json }},
+          "addFailed": {{ 'christmas_spin.add_failed' | t | json }},
+          "copied": {{ 'christmas_spin.copied' | t | json }}
+        }
+      }
+    </script>
+  </div>
+{%- endunless -%}
+
+{% schema %}
+{
+  "name": "Christmas spin",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "圣诞新客「摇树」弹窗（页面上不占位置）。仅未登录访客：进入页面 8 秒后弹出，与 Welcome spin 共用 3 天弹出频率；活动接口不可用时不弹。与 Welcome spin 二选一启用。"
+    },
+    {
+      "type": "text",
+      "id": "proxy_prefix",
+      "label": "Proxy prefix",
+      "default": "/apps/bf/station/welcome-spin",
+      "info": "App Proxy 接口前缀，与后端约定一致，一般不需要改"
+    },
+    {
+      "type": "text",
+      "id": "activity_code",
+      "label": "Activity code",
+      "info": "后端活动编号，换活动时由后端提供"
+    },
+    {
+      "type": "url",
+      "id": "shop_url",
+      "label": "Shop Christmas Picks 跳转",
+      "info": "优惠券中奖后按钮的跳转页面，会自动带上折扣码；不填默认 /pages/holiday-sale"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Christmas spin"
+    }
+  ]
+}
+{% endschema %}
