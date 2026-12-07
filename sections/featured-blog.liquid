@@ -12,13 +12,42 @@
 -%}
 
 {%- if article_count > 0 or request.design_mode -%}
-<section class="mt-fb">
-  {%- if section.settings.heading != blank or section.settings.cta_label != blank -%}
+{%- liquid
+  assign heading = section.settings.heading
+  assign heading_image = section.settings.heading_image
+  assign centered = false
+  if section.settings.heading_align == 'center'
+    assign centered = true
+  endif
+  assign has_cta = false
+  if section.settings.cta_label != blank and section.settings.cta_url != blank
+    assign has_cta = true
+  endif
+  assign show_intro = false
+  if heading != blank or heading_image != blank
+    assign show_intro = true
+  elsif has_cta and centered == false
+    assign show_intro = true
+  endif
+-%}
+{%- comment -%} Centered: the link drops below the cards (Figma 2193:2873 / 2193:3424); left: it sits beside the title. {%- endcomment -%}
+<section class="mt-fb{% if centered %} mt-fb--center{% endif %}">
+  {%- if show_intro -%}
     <div class="mt-fb__intro">
-      {%- if section.settings.heading != blank -%}
-        <h2 class="mt-fb__title" data-reveal>{{ section.settings.heading }}</h2>
+      {%- if heading_image != blank -%}
+        {%- liquid
+          assign pc_w = section.settings.heading_image_width_pc
+          assign mob_w = section.settings.heading_image_width_mobile
+          assign title_alt = heading | default: heading_image.alt
+          assign title_sizes = '(min-width: 750px) ' | append: pc_w | append: 'vw, ' | append: mob_w | append: 'vw'
+        -%}
+        <h2 class="mt-fb__title mt-fb__title--image" data-reveal style="--mt-fb-title-w: {{ mob_w }}vw; --mt-fb-title-w-pc: {{ pc_w }}vw">
+          {{- heading_image | image_url: width: 1600 | image_tag: loading: 'lazy', decoding: 'async', widths: '300, 450, 600, 900, 1200, 1600', sizes: title_sizes, alt: title_alt -}}
+        </h2>
+      {%- elsif heading != blank -%}
+        <h2 class="mt-fb__title" data-reveal>{{ heading }}</h2>
       {%- endif -%}
-      {%- if section.settings.cta_label != blank and section.settings.cta_url != blank -%}
+      {%- if has_cta and centered == false -%}
         <a class="mt-fb__cta" href="{{ section.settings.cta_url }}" data-reveal style="--mt-reveal-i: 1">{{ section.settings.cta_label }}</a>
       {%- endif -%}
     </div>
@@ -29,7 +58,7 @@
     data-at-start is server-rendered so the prev arrow is hidden from first paint; featured-blog.js keeps both edge flags in sync.
   {%- endcomment -%}
   <div class="mt-fb__stage" data-row-stage data-at-start>
-    <div class="mt-fb__row" data-fb-row data-autoplay="0" data-wheel-lock>
+    <div class="mt-fb__row" data-fb-row data-progress-row data-autoplay="0" data-wheel-lock>
       {%- assign shown = 0 -%}
       {%- for block in section.blocks -%}
         {%- if block.settings.article == blank -%}{%- continue -%}{%- endif -%}
@@ -48,7 +77,11 @@
         <img src="{{ 'arrow.svg' | asset_url }}" width="18" height="12" alt="">
       </button>
     {%- endif -%}
+    {% render 'row-progress' %}
   </div>
+  {%- if has_cta and centered -%}
+    <a class="mt-fb__cta mt-fb__cta--end" href="{{ section.settings.cta_url }}" data-reveal>{{ section.settings.cta_label }}</a>
+  {%- endif -%}
 </section>
 {%- endif -%}
 
@@ -62,6 +95,45 @@
       "id": "heading",
       "label": "Heading",
       "default": "From the Journal"
+    },
+    {
+      "type": "image_picker",
+      "id": "heading_image",
+      "label": "标题图片",
+      "info": "设置后替换文字标题，文字标题作为图片描述"
+    },
+    {
+      "type": "range",
+      "id": "heading_image_width_pc",
+      "label": "标题图片宽度（PC）",
+      "min": 10,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 30,
+      "info": "占屏幕宽度的百分比"
+    },
+    {
+      "type": "range",
+      "id": "heading_image_width_mobile",
+      "label": "标题图片宽度（手机）",
+      "min": 10,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 65,
+      "info": "占屏幕宽度的百分比"
+    },
+    {
+      "type": "select",
+      "id": "heading_align",
+      "label": "标题对齐",
+      "options": [
+        { "value": "left", "label": "居左" },
+        { "value": "center", "label": "居中" }
+      ],
+      "default": "left",
+      "info": "居中时链接显示在文章下方"
     },
     {
       "type": "text",

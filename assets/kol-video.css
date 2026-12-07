@@ -1,5 +1,6 @@
+/* Spacing per Figma 2193:3333 (mobile): top 28, title → row 24, row → bar 18, bar → bottom 20. */
 .mt-kol {
-  padding-bottom: 6.25rem;
+  padding-bottom: 1.25rem;
   background: var(--mt-paper);
   /* Bottom-of-page section: let the browser skip layout/paint until it nears
      the viewport. `auto` remembers the real height after the first render. */
@@ -7,8 +8,35 @@
   contain-intrinsic-size: auto 56rem;
 }
 
+/* Optional section title. Absent title = no top space, as before. */
+.mt-kol__title {
+  padding: 1.75rem 1rem 1.5rem;
+  font-size: 2rem;
+  line-height: 1.1;
+}
+.mt-kol__title--center {
+  text-align: center;
+}
+/* Image title: width is a share of the screen, set per breakpoint in the editor (inline vars). */
+.mt-kol__title--image {
+  line-height: 0;
+}
+.mt-kol__title--image img {
+  display: block;
+  width: var(--mt-kol-title-w);
+  max-width: 100%;
+  height: auto;
+}
+.mt-kol__title--center.mt-kol__title--image img {
+  margin-inline: auto;
+}
+
 .mt-kol__stage {
   position: relative;
+}
+/* Mobile-only scroll progress (Figma 2193:3375); hidden from 750 where the three cards sit side by side. */
+.mt-kol__stage .mt-progress {
+  margin: 1.125rem 1rem 0;
 }
 
 /* RTL: keep an LTR scroll axis so kol-video.js's scrollLeft/arrow math holds. */
@@ -178,12 +206,6 @@
 
 /* Arrows sit on the poster's vertical centre: poster height = card width * 4/3,
    card width = full viewport (no side gutters). */
-.mt-kol__nav {
-  top: calc(100vw * 2 / 3);
-}
-.mt-kol__nav[disabled] {
-  cursor: default;
-}
 
 @media (hover: hover) {
   .mt-kol__play:hover {
@@ -202,13 +224,24 @@
        the design values exactly at 1440; redefined with a canvas cap below. */
     --mt-kol-px: calc(100vw / 1440);
   }
+  /* Figma 2193:2786 (PC): top 47, title → cards 44, cards → bottom 32. */
+  .mt-kol {
+    padding-bottom: 2rem;
+  }
+  .mt-kol__title {
+    padding: 2.9375rem 2.375rem 2.75rem;
+    font-size: 3rem;
+  }
+  .mt-kol__stage .mt-progress {
+    display: none;
+  }
+  .mt-kol__title--image img {
+    width: var(--mt-kol-title-w-pc);
+  }
   .mt-kol__track {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     overflow: visible;
-  }
-  .mt-kol__nav {
-    display: none;
   }
   .mt-kol__copy {
     right: calc(24 * var(--mt-kol-px));

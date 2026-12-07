@@ -1,12 +1,13 @@
 /* Cards keep one 0.74 (w / h) ratio: 222 × 300 at a 375 mobile viewport (scales with width), a fixed 296 × 400 from 750px up. */
+/* Spacing per Figma 2193:3378 (mobile): side 16, top 26, title → row 24, row → bar 18, bar → bottom 20. */
 .mt-fk {
-  --mt-fk-pad: 0.9375rem;
+  --mt-fk-pad: 1rem;
   --mt-fk-gap: 0.75rem;
   --mt-fk-inset: 0.375rem;
   display: flex;
   flex-direction: column;
-  gap: 1.375rem;
-  padding: 1.875rem 0 3.75rem;
+  gap: 1.5rem;
+  padding: 1.625rem 0 1.25rem;
   background: var(--mt-paper);
 }
 
@@ -15,13 +16,29 @@
   font-size: 2rem;
   line-height: 1.1;
 }
+.mt-fk__title--center {
+  text-align: center;
+}
+/* Image title: width is a share of the screen, set per breakpoint in the editor (inline vars). */
+.mt-fk__title--image {
+  line-height: 0;
+}
+.mt-fk__title--image img {
+  display: block;
+  width: var(--mt-fk-title-w);
+  max-width: 100%;
+  height: auto;
+}
+.mt-fk__title--center.mt-fk__title--image img {
+  margin-inline: auto;
+}
 
 .mt-fk__stage {
   --mt-fk-card-w: calc(100cqw * 222 / 375);
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.9375rem;
+  gap: 1.125rem;
   container-type: inline-size;
 }
 /* Arrows are desktop-only; centred on the card image. */
@@ -185,16 +202,21 @@
 }
 
 @media screen and (min-width: 750px) {
+  /* Figma 2193:2827 (PC): side 39, top 43, title → cards 44, cards → bottom 37 (the kept progress bar sits
+     inside that: 24 gap + 3 bar + 10). */
   .mt-fk {
-    --mt-fk-pad: 2.375rem;
+    --mt-fk-pad: 2.4375rem;
     --mt-fk-gap: 1rem;
     --mt-fk-inset: 0.625rem;
-    gap: 2.5rem;
-    padding: 2.5rem 0 3.75rem;
+    gap: 2.75rem;
+    padding: 2.6875rem 0 0.625rem;
   }
 
   .mt-fk__title {
     font-size: 3rem;
+  }
+  .mt-fk__title--image img {
+    width: var(--mt-fk-title-w-pc);
   }
 
   .mt-fk__stage {
