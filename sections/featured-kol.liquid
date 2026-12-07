@@ -9,8 +9,25 @@
   assign fk_index = 0
 -%}
 <section class="mt-fk" data-currency="{{ cart.currency.iso_code }}">
-  {%- if section.settings.heading != blank -%}
-    <h2 class="mt-fk__title" data-reveal>{{ section.settings.heading }}</h2>
+  {%- liquid
+    assign heading_image = section.settings.heading_image
+    assign title_class = 'mt-fk__title'
+    if section.settings.heading_align == 'center'
+      assign title_class = title_class | append: ' mt-fk__title--center'
+    endif
+  -%}
+  {%- if heading_image != blank -%}
+    {%- liquid
+      assign pc_w = section.settings.heading_image_width_pc
+      assign mob_w = section.settings.heading_image_width_mobile
+      assign title_alt = section.settings.heading | default: heading_image.alt
+      assign title_sizes = '(min-width: 750px) ' | append: pc_w | append: 'vw, ' | append: mob_w | append: 'vw'
+    -%}
+    <h2 class="{{ title_class }} mt-fk__title--image" data-reveal style="--mt-fk-title-w: {{ mob_w }}vw; --mt-fk-title-w-pc: {{ pc_w }}vw">
+      {{- heading_image | image_url: width: 1600 | image_tag: loading: 'lazy', decoding: 'async', widths: '300, 450, 600, 900, 1200, 1600', sizes: title_sizes, alt: title_alt -}}
+    </h2>
+  {%- elsif section.settings.heading != blank -%}
+    <h2 class="{{ title_class }}" data-reveal>{{ section.settings.heading }}</h2>
   {%- endif -%}
 
   {%- comment -%}
@@ -136,6 +153,44 @@
       "id": "heading",
       "label": "Heading",
       "default": "Ready, set, play."
+    },
+    {
+      "type": "image_picker",
+      "id": "heading_image",
+      "label": "标题图片",
+      "info": "设置后替换文字标题，文字标题作为图片描述"
+    },
+    {
+      "type": "range",
+      "id": "heading_image_width_pc",
+      "label": "标题图片宽度（PC）",
+      "min": 10,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 30,
+      "info": "占屏幕宽度的百分比"
+    },
+    {
+      "type": "range",
+      "id": "heading_image_width_mobile",
+      "label": "标题图片宽度（手机）",
+      "min": 10,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 65,
+      "info": "占屏幕宽度的百分比"
+    },
+    {
+      "type": "select",
+      "id": "heading_align",
+      "label": "标题对齐",
+      "options": [
+        { "value": "left", "label": "居左" },
+        { "value": "center", "label": "居中" }
+      ],
+      "default": "left"
     }
   ],
   "blocks": [

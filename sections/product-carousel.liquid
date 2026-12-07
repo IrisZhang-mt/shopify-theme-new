@@ -27,6 +27,24 @@
     assign promo_offset = 1
   endif
   assign pc_more_url = pc_collection.url | default: routes.collections_url
+  assign title_pc = section.settings.heading_image_pc | default: section.settings.heading_image_mb
+  assign title_mb = section.settings.heading_image_mb | default: section.settings.heading_image_pc
+  assign pc_center = false
+  if section.settings.heading_align == 'center'
+    assign pc_center = true
+  endif
+  # Colour overrides are scoped to this section via custom properties (product-carousel.css); blank keeps the defaults.
+  capture pc_style
+    if section.settings.button_color != blank
+      echo '--mt-pcar-btn: ' | append: section.settings.button_color | append: ';'
+    endif
+    if section.settings.badge_bg != blank
+      echo '--mt-pcar-badge-bg: ' | append: section.settings.badge_bg | append: ';'
+    endif
+    if section.settings.badge_color != blank
+      echo '--mt-pcar-badge-color: ' | append: section.settings.badge_color | append: ';'
+    endif
+  endcapture
 -%}
 
 {%- capture pc_tabs -%}
@@ -67,7 +85,8 @@
 
 {%- if has_products or pc_collection == blank -%}
   <section
-    class="mt-pcar"
+    class="mt-pcar{% if pc_center %} mt-pcar--center{% endif %}{% if section.settings.tab_style == 'square' %} mt-pcar--tabs-square{% endif %}"
+    {% if pc_style != blank %}style="{{ pc_style }}"{% endif %}
     {% if section.settings.anchor_id != blank %}id="{{ section.settings.anchor_id | handleize }}"{% endif %}
     data-pcar
     data-currency="{{ cart.currency.iso_code }}"
@@ -77,9 +96,42 @@
     data-sizes="{{ pc_sizes }}"
     {%- if section.settings.show_points %} data-show-points{% endif %}
   >
-    {%- if section.settings.heading != blank or pc_tabs != blank -%}
+    {%- if title_mb != blank -%}
+      {%- comment -%}
+        Image title (lettering or a full-width poster): PC / mobile images, each width a share of the screen.
+        It sits outside __head so a 100% width can run edge to edge (the --full-* classes drop the side gutter).
+      {%- endcomment -%}
+      {%- liquid
+        assign title_w_pc = section.settings.heading_image_width_pc
+        assign title_w_mb = section.settings.heading_image_width_mobile
+        assign title_alt = section.settings.heading | default: title_mb.alt
+        assign title_sizes_mb = title_w_mb | append: 'vw'
+      -%}
+      <h2
+        class="mt-pcar__title mt-pcar__title--image{% if title_w_mb == 100 %} mt-pcar__title--full-mb{% endif %}{% if title_w_pc == 100 %} mt-pcar__title--full-pc{% endif %}"
+        style="--mt-pcar-title-w: {{ title_w_mb }}vw; --mt-pcar-title-w-pc: {{ title_w_pc }}vw"
+      >
+        <picture>
+          <source
+            media="(min-width: 750px)"
+            srcset="{% render 'image-srcset', image: title_pc, widths: '480,720,960,1440,1920,2560' %}"
+            sizes="{{ title_w_pc }}vw"
+          >
+          {%- capture title_widths %}{% render 'image-srcset', image: title_mb, widths: '375,560,750,1125', output: 'widths' %}{% endcapture -%}
+          {{ title_mb | image_url: width: 750 | image_tag: loading: 'lazy', decoding: 'async', widths: title_widths, sizes: title_sizes_mb, alt: title_alt }}
+        </picture>
+      </h2>
+    {%- endif -%}
+
+    {%- liquid
+      assign show_text_title = false
+      if section.settings.heading != blank and title_mb == blank
+        assign show_text_title = true
+      endif
+    -%}
+    {%- if show_text_title or pc_tabs != blank -%}
       <div class="mt-pcar__head">
-        {%- if section.settings.heading != blank -%}
+        {%- if show_text_title -%}
           <h2 class="mt-pcar__title">{{ section.settings.heading | escape }}</h2>
         {%- endif -%}
         {%- if pc_tabs != blank -%}
@@ -202,6 +254,78 @@
       "id": "heading",
       "label": "Title",
       "default": "Best Sellers"
+    },
+    {
+      "type": "image_picker",
+      "id": "heading_image_pc",
+      "label": "标题图片（PC）",
+      "info": "设置后替换文字标题，文字标题作为图片描述；留空时用手机端图片"
+    },
+    {
+      "type": "image_picker",
+      "id": "heading_image_mb",
+      "label": "标题图片（手机）",
+      "info": "留空时用 PC 端图片"
+    },
+    {
+      "type": "range",
+      "id": "heading_image_width_pc",
+      "label": "标题图片宽度（PC）",
+      "min": 10,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 30,
+      "info": "占屏幕宽度的百分比，100% 为通栏"
+    },
+    {
+      "type": "range",
+      "id": "heading_image_width_mobile",
+      "label": "标题图片宽度（手机）",
+      "min": 10,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 65,
+      "info": "占屏幕宽度的百分比，100% 为通栏"
+    },
+    {
+      "type": "select",
+      "id": "heading_align",
+      "label": "标题和 tab 对齐",
+      "options": [
+        { "value": "left", "label": "居左" },
+        { "value": "center", "label": "居中" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "tab_style",
+      "label": "Tab 样式",
+      "options": [
+        { "value": "rounded", "label": "圆角" },
+        { "value": "square", "label": "直角线框" }
+      ],
+      "default": "rounded"
+    },
+    {
+      "type": "color",
+      "id": "button_color",
+      "label": "按钮颜色",
+      "info": "应用于 QUICK SHOP 背景、SHOP MORE 文字和边框、商品现价和积分文字；留空为默认"
+    },
+    {
+      "type": "color",
+      "id": "badge_bg",
+      "label": "角标背景色",
+      "info": "应用于所有商品角标；留空为默认"
+    },
+    {
+      "type": "color",
+      "id": "badge_color",
+      "label": "角标文字颜色",
+      "info": "应用于所有商品角标；留空为默认"
     },
     {
       "type": "text",

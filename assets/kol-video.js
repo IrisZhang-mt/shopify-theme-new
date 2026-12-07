@@ -169,21 +169,6 @@ if (!window.mtKolVideoInit) {
     root.addEventListener('shopify:block:select', (event) => {
       if (!desktopMq.matches) event.target.scrollIntoView({ block: 'nearest', inline: 'start' });
     });
-
-    const prevBtn = root.querySelector('[data-kol-arrow="prev"]');
-    const nextBtn = root.querySelector('[data-kol-arrow="next"]');
-    if (!prevBtn || !nextBtn) return;
-
-    const step = () => cards[0].offsetWidth + (parseFloat(getComputedStyle(track).columnGap) || 0);
-    const syncArrows = () => {
-      prevBtn.disabled = track.scrollLeft <= 1;
-      nextBtn.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 1;
-    };
-
-    prevBtn.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
-    nextBtn.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
-    track.addEventListener('scroll', syncArrows, { passive: true });
-    syncArrows();
   };
 
   const initAll = (scope) => {

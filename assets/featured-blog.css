@@ -1,10 +1,11 @@
+/* Spacing per Figma 2193:3424 (mobile): side 16, top 31, title → row 24, row → bar 18, bar → link 36, bottom 24. */
 .mt-fb {
-  --mt-fb-pad: 0.9375rem;
+  --mt-fb-pad: 1rem;
   --mt-fb-gap: 0.75rem;
   display: flex;
   flex-direction: column;
-  gap: 1.5625rem;
-  padding: 1.875rem 0 3.75rem;
+  gap: 1.5rem;
+  padding: 1.9375rem 0 1.5rem;
   background: var(--mt-paper);
 }
 
@@ -19,6 +20,27 @@
 .mt-fb__title {
   font-size: 2rem;
   line-height: 1.1;
+}
+/* Image title: width is a share of the screen, set per breakpoint in the editor (inline vars). */
+.mt-fb__title--image {
+  width: var(--mt-fb-title-w);
+  max-width: 100%;
+  line-height: 0;
+}
+.mt-fb__title--image img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Centered: title centred over the row, the link moves below the cards (Figma 2193:3424: bar → link 36px = section gap 24 + 12). */
+.mt-fb--center .mt-fb__intro {
+  align-items: center;
+  text-align: center;
+}
+.mt-fb__cta--end {
+  align-self: center;
+  margin-top: 0.75rem;
 }
 
 .mt-fb__cta {
@@ -73,6 +95,10 @@
 .mt-fb__row::-webkit-scrollbar {
   display: none;
 }
+/* Mobile-only scroll progress (Figma 2193:3439: cards → bar 18px). */
+.mt-fb__stage .mt-progress {
+  margin: 1.125rem var(--mt-fb-pad) 0;
+}
 .mt-fb__item {
   flex: 0 0 84%;
   min-width: 0;
@@ -99,11 +125,12 @@
 }
 
 @media screen and (min-width: 750px) {
+  /* Figma 2193:2873 (PC): side 37, top 51, title → cards 44, cards → link 61, bottom 48. */
   .mt-fb {
-    --mt-fb-pad: 2.375rem;
+    --mt-fb-pad: 2.3125rem;
     --mt-fb-gap: 1.25rem;
-    gap: 1.75rem;
-    padding: 2.5rem 0 8.75rem;
+    gap: 2.75rem;
+    padding: 3.1875rem 0 3rem;
   }
 
   .mt-fb__intro {
@@ -115,6 +142,23 @@
   .mt-fb__title {
     font-size: var(--mt-h-l-size);
     line-height: var(--mt-h-l-leading);
+  }
+  .mt-fb__title--image {
+    width: var(--mt-fb-title-w-pc);
+    line-height: 0;
+  }
+
+  .mt-fb--center .mt-fb__intro {
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  /* Figma 2193:2873: cards → link 61px = section gap 44 + 17. */
+  .mt-fb__cta--end {
+    margin-top: 1.0625rem;
+  }
+
+  .mt-fb__stage .mt-progress {
+    display: none;
   }
 
   .mt-fb__cta {
