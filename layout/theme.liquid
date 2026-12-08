@@ -68,8 +68,12 @@
       window.dataLayer.push({
         {% if customer %}'user_id': "{{ customer.id }}",{% endif %}
         'login_status': {{ login_status | json }},
-        'content_group': {{ content_group | json }}
+        'content_group': {{ content_group | json }},
+        'theme_id': "{{ theme.id }}",
+        'theme_role': "{{ theme.role }}"
       });
+      {% # A/B（Rollouts）分组标识：结账页的 Custom Pixel 不经过主题，靠这个 cookie 读到「主题 ID:角色」 -%}
+      document.cookie = 'mt_theme={{ theme.id }}:{{ theme.role }}; path=/; max-age=2592000; SameSite=Lax';
       (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
       new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
       j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
