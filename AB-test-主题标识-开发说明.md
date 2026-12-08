@@ -80,8 +80,11 @@ document.cookie = 'mt_theme={{ theme.id }}:{{ theme.role }}; path=/; max-age=259
 位置：Shopify 后台 → 设置 → 客户事件（Customer events）→ 现有的
 "GA4 Checkout Events" Custom Pixel。
 
-> 现行 Pixel 代码只存在于 Shopify 后台（仓库里没有备份），改之前先把
-> 后台的代码**完整复制一份**存档，再按下面的方式修改。
+> 后台代码已复制到仓库根目录 `custom_pixel.js` 并按本节修改完成
+> （2026-12-08）。实际实现是在统一的推送函数 `pushGa4Event` 里等待
+> cookie 读取完成，效果与下面"每个回调包一层"相同；另加了 try/catch
+> 兜底，`browser.cookie` 异常时不影响 purchase 等事件。部署时把整个
+> 文件内容粘贴到后台覆盖原代码。下面保留原始思路说明。
 
 修改思路：Pixel 初始化时读取 cookie，**先把 `theme_id` 推进 Pixel 自己
 的 dataLayer，再发各个事件**。因为 `browser.cookie.get` 是异步的，各事件
