@@ -6,9 +6,9 @@
   if (window.mtChristmasSpinInit) return;
   window.mtChristmasSpinInit = true;
 
-  // TEMP TEST (2026-12-07, user request): open on every page load — no 8s delay, no 3-day check,
-  // and mt-welcome-spin-shown is NOT written. MUST be set back to false before going live.
-  const TEST_ALWAYS_OPEN = true;
+  // Test switch: true = open on every page load (no 8s delay, no 3-day check, mt-welcome-spin-shown
+  // NOT written). Must stay false in production (turned off for launch 2026-12-09).
+  const TEST_ALWAYS_OPEN = false;
   // Shared with welcome-spin on purpose: one 3-day cap across both popups (2026-12-07).
   const STORAGE_KEY = 'mt-welcome-spin-shown';
   const DELAY_MS = 8000;
