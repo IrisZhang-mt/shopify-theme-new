@@ -1,0 +1,111 @@
+{%- comment -%}
+  PDP Similar Styles (飞书「PDP 改版 · 开发说明」§4: https://moodytiger.feishu.cn/wiki/D8bXw8uyTiaEEZkTUircaIIAnzb), rendered under the Add to Cart buttons.
+  Shown only when
+    1. the main product has any sold-out variant (any color — decided once, server side), and
+    2. merchants filled custom.similar_styles (list.product_reference); no fallback otherwise.
+  Each configured product is kept in order unless it is the main product, can't be bought, or
+  more than half of all its variants are sold out (exactly 50% stays). Up to 6; nothing left →
+  nothing rendered. Every click on a card (image, name, QUICK SHOP) opens quick shop in the
+  card's colour (data-quick-url carries ?variant=; quick shop never preselects a size);
+  quick-shop.js reads data-quick-url and the GA4 data off the card.
+  Param: product — the main product.
+{%- endcomment -%}
+{%- liquid
+  assign similar_list = product.metafields.custom.similar_styles.value
+  assign main_has_gap = false
+  if similar_list != blank
+    for variant in product.variants
+      unless variant.available
+        assign main_has_gap = true
+        break
+      endunless
+    endfor
+  endif
+-%}
+{%- if main_has_gap -%}
+  {%- assign similar_shown = 0 -%}
+  {%- capture similar_cards -%}
+    {%- for item in similar_list -%}
+      {%- if similar_shown >= 6 -%}{%- break -%}{%- endif -%}
+      {%- if item == blank or item.id == product.id or item.available == false -%}{%- continue -%}{%- endif -%}
+      {%- assign sold_out = 0 -%}
+      {%- for variant in item.variants -%}
+        {%- unless variant.available -%}{%- assign sold_out = sold_out | plus: 1 -%}{%- endunless -%}
+      {%- endfor -%}
+      {%- assign sold_out_twice = sold_out | times: 2 -%}
+      {%- if sold_out_twice > item.variants.size -%}{%- continue -%}{%- endif -%}
+      {%- assign similar_shown = similar_shown | plus: 1 -%}
+      {%- comment -%} Same default colour as product-card (snippets/card-variant): image, price, compare and GA4 share one variant. {%- endcomment -%}
+      {%- capture sim_pick -%}{% render 'card-variant', product: item %}{%- endcapture -%}
+      {%- assign sim_pick = sim_pick | strip | split: ',' -%}
+      {%- assign sim_i = sim_pick[0] | plus: 0 -%}
+      {%- assign pick = item.variants[sim_i] -%}
+      {%- assign media = item.featured_image -%}
+      {%- if sim_pick[1] == '1' -%}{%- assign media = pick.featured_image -%}{%- endif -%}
+      {%- assign pick_color = '' -%}
+      {%- for option in item.options_with_values -%}
+        {%- if option.name == 'Color' or option.name == 'Colour' -%}
+          {%- assign pick_color = pick.options[forloop.index0] -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- capture sim_ga4_variant -%}{% render 'item-variant-ga4', item: pick %}{%- endcapture -%}
+      {%- assign sim_ga4_variant = sim_ga4_variant | strip -%}
+      <article
+        class="mt-sim__card"
+        data-sim-card
+        data-quick-url="{{ pick.url }}"
+        data-item-list-id="pdp_similar_styles"
+        data-item-list-name="Similar Styles"
+        data-item-id="{{ pick.sku }}"
+        data-item-name="{{ item.title | escape }}"
+        data-item-brand="{{ item.vendor | escape }}"
+        {% if item.type != blank %}data-item-category="{{ item.type | escape }}"{% endif %}
+        {% if sim_ga4_variant != blank %}data-item-variant="{{ sim_ga4_variant | escape }}"{% endif %}
+        data-item-price="{{ pick.price | divided_by: 100.0 }}"
+        data-item-discount="{% if pick.compare_at_price > pick.price %}{{ pick.compare_at_price | minus: pick.price | divided_by: 100.0 }}{% else %}0{% endif %}"
+        data-item-index="{{ similar_shown }}"
+      >
+        <button class="mt-sim__image" type="button" data-qs-open tabindex="-1" aria-hidden="true">
+          {%- if media -%}
+            {{ media | image_url: width: 240 | image_tag: decoding: 'async', loading: 'lazy', sizes: '80px', alt: '' }}
+          {%- endif -%}
+        </button>
+        <div class="mt-sim__info">
+          <button class="mt-sim__name" type="button" data-qs-open tabindex="-1" aria-hidden="true">{{ item.title }}</button>
+          {%- if pick_color != blank -%}
+            <p class="mt-sim__color">{{ pick_color }}</p>
+          {%- endif -%}
+          <p class="mt-sim__price">
+            <span>{{ pick.price | money_without_trailing_zeros }}</span>
+            {%- if pick.compare_at_price > pick.price %} <s class="mt-sim__compare">{{ pick.compare_at_price | money_without_trailing_zeros }}</s>{% endif -%}
+          </p>
+          <button class="mt-sim__quick" type="button" data-qs-open aria-label="{{ 'products.quick_shop' | t }}: {{ item.title | escape }}">
+            <span>{{ 'products.quick_shop' | t }}</span>
+            <img src="{{ 'arrow.svg' | asset_url }}" width="10" height="7" alt="" aria-hidden="true">
+          </button>
+        </div>
+      </article>
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- if similar_shown > 0 -%}
+    {{ 'pdp-similar-styles.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'pdp-similar-styles.js' | asset_url }}" defer></script>
+    <div class="mt-sim{% if similar_shown == 1 %} mt-sim--single{% endif %}" data-sim>
+      <div class="mt-sim__top">
+        <div class="mt-sim__head">
+          <h2 class="mt-sim__title">{{ 'products.similar_styles_title' | t }}</h2>
+          <p class="mt-sim__subtitle">{{ 'products.similar_styles_subtitle' | t }}</p>
+        </div>
+        {%- comment -%} PC only (12-02); hidden while every card fits. {%- endcomment -%}
+        <div class="mt-sim__arrows" data-sim-arrows hidden>
+          <button class="mt-sim__arrow mt-sim__arrow--prev" type="button" data-sim-prev aria-label="{{ 'products.previous_image' | t | escape }}" disabled><img src="{{ 'arrow.svg' | asset_url }}" width="14" height="10" alt=""></button>
+          <button class="mt-sim__arrow" type="button" data-sim-next aria-label="{{ 'products.next_image' | t | escape }}"><img src="{{ 'arrow.svg' | asset_url }}" width="14" height="10" alt=""></button>
+        </div>
+      </div>
+      <div class="mt-sim__stage" data-row-stage>
+        <div class="mt-sim__list" data-progress-row>{{ similar_cards }}</div>
+        {% render 'row-progress' %}
+      </div>
+    </div>
+  {%- endif -%}
+{%- endif -%}

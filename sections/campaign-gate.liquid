@@ -15,13 +15,8 @@
 
   assign status_url = section.settings.status_url | strip
   if status_url == blank
-    assign status_url = settings.spin_proxy_prefix | strip | default: '/apps/bf/spin'
-    assign last_char = status_url | slice: -1
-    if last_char == '/'
-      assign status_size = status_url.size | minus: 1
-      assign status_url = status_url | slice: 0, status_size
-    endif
-    assign status_url = status_url | append: '/status'
+    assign proxy_subpath = settings.app_proxy_subpath | default: 'bf'
+    assign status_url = '/apps/' | append: proxy_subpath | append: '/spin/status'
   endif
 
   assign login_path = section.settings.login_path | strip | default: '/customer_authentication/login'
@@ -99,7 +94,7 @@
       "type": "text",
       "id": "status_url",
       "label": "Status API path",
-      "info": "留空时使用主题设置 Spin & Win 的 App Proxy 前缀 + /status"
+      "info": "留空时使用 /apps/{环境}/spin/status，环境取主题设置 → Backend → 所连接的后端环境"
     },
     {
       "type": "text",

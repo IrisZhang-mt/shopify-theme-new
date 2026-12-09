@@ -158,6 +158,8 @@ if (!window.mtCartInit) {
     try {
       cart = await (await fetch('/cart.js')).json();
       window.mtCartCount(cart.item_count);
+      // Latest cart for modules that mirror it (PDP Complete the Look ✓ state).
+      document.dispatchEvent(new CustomEvent('mt:cart-updated', { detail: { cart } }));
     } catch {}
     // Fresh [data-cart-content] is in — modules drawing into it redraw (cart-discount.js;
     // cart is null if /cart.js failed).
@@ -365,6 +367,7 @@ if (!window.mtCartInit) {
     else closeTimer = setTimeout(finish, 450);
     trigger?.focus({ preventScroll: true });
     trigger = null;
+    document.dispatchEvent(new CustomEvent('mt:cart-closed'));
   };
 
   // Swipe the panel back toward the edge it slid in from (right in LTR,

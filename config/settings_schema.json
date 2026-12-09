@@ -161,14 +161,18 @@
     ]
   },
   {
-    "name": "Spin & Win",
+    "name": "Backend",
     "settings": [
       {
-        "type": "text",
-        "id": "spin_proxy_prefix",
-        "label": "App Proxy prefix",
-        "default": "/apps/bf/spin",
-        "info": "与 Shopify 后台 App Proxy 设置保持一致，结尾不带 /"
+        "type": "select",
+        "id": "app_proxy_subpath",
+        "label": "所连接的后端环境",
+        "info": "全站统一的 App Proxy 环境",
+        "options": [
+          { "value": "station-dev", "label": "测试环境" },
+          { "value": "bf", "label": "生产环境" }
+        ],
+        "default": "bf"
       }
     ]
   }

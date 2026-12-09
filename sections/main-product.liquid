@@ -2,8 +2,6 @@
 <script src="{{ 'pdp.js' | asset_url }}" type="module"></script>
 
 {%- assign current = product.selected_or_first_available_variant -%}
-{%- capture pdp_ga4_variant -%}{% render 'item-variant-ga4', item: current %}{%- endcapture -%}
-{%- assign pdp_ga4_variant = pdp_ga4_variant | strip -%}
 
 {%- assign color_index = -1 -%}
 {%- for option in product.options_with_values -%}
@@ -11,37 +9,52 @@
     {%- assign color_index = forloop.index0 -%}
   {%- endif -%}
 {%- endfor -%}
-{%- comment -%}
-  No Color option (e.g. gift card "Amount"): group the gallery by whichever option
-  has values named in image alt **markers**, so the option name itself doesn't matter.
-{%- endcomment -%}
+{%- comment -%} No Color option (e.g. gift card "Amount"): group the gallery by the option named in image alt markers. {%- endcomment -%}
 {%- if color_index < 0 -%}
-  {%- assign alt_markers = '|' -%}
-  {%- for media in product.media -%}
-    {%- if media.alt contains '**' -%}
-      {%- assign alt_marker_parts = media.alt | split: '**' -%}
-      {%- if alt_marker_parts.size >= 2 -%}
-        {%- assign alt_marker = alt_marker_parts[1] | strip | downcase -%}
-        {%- assign alt_markers = alt_markers | append: alt_marker | append: '|' -%}
+  {%- capture gallery_index -%}{% render 'pdp-gallery-option', product: product %}{%- endcapture -%}
+  {%- assign color_index = gallery_index | strip | plus: 0 -%}
+{%- endif -%}
+
+{%- comment -%}
+  The default-color metafield applies only without ?variant=. Resolving it here (not in JS)
+  keeps price, gallery and the view_item event on the color the shopper actually sees.
+{%- endcomment -%}
+{%- assign default_color = product.metafields.custom.default_color.value -%}
+{%- if product.selected_variant == nil and default_color != blank and color_index >= 0 -%}
+  {%- assign default_pick = nil -%}
+  {%- for variant in product.variants -%}
+    {%- if variant.options[color_index] == default_color -%}
+      {%- if variant.available -%}
+        {%- assign default_pick = variant -%}
+        {%- break -%}
+      {%- endif -%}
+      {%- if default_pick == nil -%}
+        {%- assign default_pick = variant -%}
       {%- endif -%}
     {%- endif -%}
   {%- endfor -%}
-  {%- if alt_markers != '|' -%}
-    {%- for option in product.options_with_values -%}
-      {%- for value in option.values -%}
-        {%- assign value_key = value | strip | downcase | prepend: '|' | append: '|' -%}
-        {%- if alt_markers contains value_key -%}
-          {%- assign color_index = forloop.parentloop.index0 -%}
-          {%- break -%}
-        {%- endif -%}
-      {%- endfor -%}
-      {%- if color_index >= 0 -%}{%- break -%}{%- endif -%}
-    {%- endfor -%}
+  {%- if default_pick -%}
+    {%- assign current = default_pick -%}
   {%- endif -%}
 {%- endif -%}
+
+{%- capture pdp_ga4_variant -%}{% render 'item-variant-ga4', item: current %}{%- endcapture -%}
+{%- assign pdp_ga4_variant = pdp_ga4_variant | strip -%}
+
 {%- assign current_color = '' -%}
+{%- assign available_colors = '|' -%}
+{%- assign current_in_stock = product.available -%}
 {%- if color_index >= 0 -%}
   {%- assign current_color = current.options[color_index] -%}
+  {%- for variant in product.variants -%}
+    {%- if variant.available -%}
+      {%- assign available_colors = available_colors | append: variant.options[color_index] | append: '|' -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- assign current_color_key = '|' | append: current_color | append: '|' -%}
+  {%- unless available_colors contains current_color_key -%}
+    {%- assign current_in_stock = false -%}
+  {%- endunless -%}
 {%- endif -%}
 
 <section
@@ -52,7 +65,7 @@
   data-item-brand="{{ product.vendor | escape }}"
   {% if product.type != blank %}data-item-category="{{ product.type | escape }}"{% endif %}
   {% if color_index >= 0 %} data-pdp-color-opt="{{ color_index }}"{% endif %}
-  {% if product.selected_variant == nil and product.metafields.custom.default_color != blank %} data-pdp-default-color="{{ product.metafields.custom.default_color | escape }}"{% endif %}
+  {% if product.selected_variant %} data-pdp-selected-variant="{{ product.selected_variant.id }}"{% endif %}
 >
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -149,7 +162,7 @@
                 <s class="mt-pdp__compare" data-pdp-compare{% unless current.compare_at_price > current.price %} hidden{% endunless %}>{% if current.compare_at_price > current.price %}{{ current.compare_at_price | money_without_trailing_zeros }}{% endif %}</s>
               </p>
             </div>
-            <p class="mt-pdp__sku" data-pdp-sku{% if current.sku == blank %} hidden{% endif %}>{{ 'products.sku' | t }}: <span data-pdp-sku-value>{{ current.sku }}</span></p>
+            <p class="mt-pdp__sku" data-pdp-sku hidden>{{ 'products.sku' | t }}: <span data-pdp-sku-value></span></p>
             {%- assign features = product.metafields.custom.features.value -%}
             {%- if features -%}
               <div class="mt-pdp__tags">
@@ -181,11 +194,15 @@
                   {%- assign main_colors_title = product.metafields.custom.main_color_promotion_title.value -%}
                   <div class="mt-pdp__option">
                     {%- if main_colors != blank -%}
-                      <p class="mt-pdp__label" aria-live="polite">{{ main_colors_title }}: <span>{{ option.selected_value }}</span></p>
+                      <p class="mt-pdp__label" aria-live="polite">{{ main_colors_title }}: <span>{{ current_color }}</span></p>
                     {%- else -%}
-                      <p class="mt-pdp__label" aria-live="polite">{{ option.name }}: <span>{{ option.selected_value }}</span></p>
+                      <p class="mt-pdp__label" aria-live="polite">{{ option.name }}: <span>{{ current_color }}</span></p>
                     {%- endif -%}
                     <div class="mt-pdp__tiles" data-pdp-tiles>
+                      {%- comment -%}
+                        Colors with no size left are hidden, except the shown color and when the whole
+                        product is sold out (then every color stays, marked sold out).
+                      {%- endcomment -%}
                       {%- for value in option.values -%}
                         {%- assign is_main_color = true -%}
                         {%- if main_colors != blank -%}
@@ -197,30 +214,9 @@
                             {%- endif -%}
                           {%- endfor -%}
                         {%- endif -%}
+                        {%- assign color_key = '|' | append: value | append: '|' -%}
                         {%- if is_main_color -%}
-                          {%- capture swatch_value -%}{%- render 'color-swatch', value: value, custom_color_keys: custom_color_keys, custom_color_values: custom_color_values -%}{%- endcapture -%}
-                          <button
-                            class="mt-pdp__tile mt-swatch"
-                            type="button"
-                            style="--mt-swatch: {{ swatch_value | strip_newlines }}"
-                            data-pdp-value="{{ value | escape }}"
-                            data-pdp-opt="{{ forloop.parentloop.index0 }}"
-                            aria-label="{{ option.name }} {{ value | escape }}"
-                            aria-pressed="{% if value.selected %}true{% else %}false{% endif %}"
-                          ></button>
-                        {%- endif -%}
-                      {%- endfor -%}
-                      {%- if main_colors != blank -%}
-                        <p class="mt-pdp__group-label">{{ option.name }}</p>
-                        {%- for value in option.values -%}
-                          {%- assign is_main_color = false -%}
-                          {%- for item in main_colors -%}
-                            {%- if value == item or value contains item -%}
-                              {%- assign is_main_color = true -%}
-                              {%- break -%}
-                            {%- endif -%}
-                          {%- endfor -%}
-                          {%- unless is_main_color -%}
+                          {%- if product.available == false or value == current_color or available_colors contains color_key -%}
                             {%- capture swatch_value -%}{%- render 'color-swatch', value: value, custom_color_keys: custom_color_keys, custom_color_values: custom_color_values -%}{%- endcapture -%}
                             <button
                               class="mt-pdp__tile mt-swatch"
@@ -229,10 +225,42 @@
                               data-pdp-value="{{ value | escape }}"
                               data-pdp-opt="{{ forloop.parentloop.index0 }}"
                               aria-label="{{ option.name }} {{ value | escape }}"
-                              aria-pressed="{% if value.selected %}true{% else %}false{% endif %}"
+                              aria-pressed="{% if value == current_color %}true{% else %}false{% endif %}"
                             ></button>
-                          {%- endunless -%}
-                        {%- endfor -%}
+                          {%- endif -%}
+                        {%- endif -%}
+                      {%- endfor -%}
+                      {%- if main_colors != blank -%}
+                        {%- capture other_tiles -%}
+                          {%- for value in option.values -%}
+                            {%- assign is_main_color = false -%}
+                            {%- for item in main_colors -%}
+                              {%- if value == item or value contains item -%}
+                                {%- assign is_main_color = true -%}
+                                {%- break -%}
+                              {%- endif -%}
+                            {%- endfor -%}
+                            {%- assign color_key = '|' | append: value | append: '|' -%}
+                            {%- unless is_main_color -%}
+                              {%- if product.available == false or value == current_color or available_colors contains color_key -%}
+                                {%- capture swatch_value -%}{%- render 'color-swatch', value: value, custom_color_keys: custom_color_keys, custom_color_values: custom_color_values -%}{%- endcapture -%}
+                                <button
+                                  class="mt-pdp__tile mt-swatch"
+                                  type="button"
+                                  style="--mt-swatch: {{ swatch_value | strip_newlines }}"
+                                  data-pdp-value="{{ value | escape }}"
+                                  data-pdp-opt="{{ forloop.parentloop.index0 }}"
+                                  aria-label="{{ option.name }} {{ value | escape }}"
+                                  aria-pressed="{% if value == current_color %}true{% else %}false{% endif %}"
+                                ></button>
+                              {%- endif -%}
+                            {%- endunless -%}
+                          {%- endfor -%}
+                        {%- endcapture -%}
+                        {%- if other_tiles != blank -%}
+                          <p class="mt-pdp__group-label">{{ option.name }}</p>
+                          {{ other_tiles }}
+                        {%- endif -%}
                       {%- endif -%}
                     </div>
                     <button class="mt-pdp__tiles-toggle" type="button" data-pdp-tiles-toggle hidden aria-expanded="false">
@@ -241,16 +269,29 @@
                     </button>
                   </div>
                 {%- else -%}
+                  {%- comment -%}
+                    Sizes are never preselected here; pdp.js restores the shopper's pick only for
+                    links carrying size=selected (cart lines, this page's own URL write-back).
+                    The option grouping the gallery (gift card amount, see color_index) is
+                    preselected like a color instead.
+                  {%- endcomment -%}
+                  {%- assign gallery_opt = false -%}
+                  {%- if forloop.index0 == color_index -%}
+                    {%- assign gallery_opt = true -%}
+                  {%- endif -%}
                   <div class="mt-pdp__option">
+                    {%- unless gallery_opt -%}
+                      <p class="mt-pdp__hint" data-pdp-hint="{{ forloop.index0 }}" role="alert" hidden>{{ 'products.select_size' | t }}</p>
+                    {%- endunless -%}
                     <div class="mt-pdp__option-head">
-                      <p class="mt-pdp__label" aria-live="polite">{{ option.name }}: <span>{{ option.selected_value }}</span></p>
+                      <p class="mt-pdp__label" aria-live="polite">{{ option.name }}: <span>{% if gallery_opt %}{{ current_color }}{% endif %}</span></p>
                       {%- if option.name == 'Size' -%}
                         {% render 'size-chart', product: product, button_class: 'mt-pdp__chart' %}
                       {%- endif -%}
                     </div>
                     <div class="mt-pdp__pills">
                       {%- for value in option.values -%}
-                        <button class="mt-pdp__pill" type="button" data-pdp-value="{{ value | escape }}" data-pdp-opt="{{ forloop.parentloop.index0 }}" aria-pressed="{% if value.selected %}true{% else %}false{% endif %}">{{ value }}</button>
+                        <button class="mt-pdp__pill" type="button" data-pdp-value="{{ value | escape }}" data-pdp-opt="{{ forloop.parentloop.index0 }}" aria-pressed="{% if gallery_opt and value == current_color %}true{% else %}false{% endif %}">{{ value }}</button>
                       {%- endfor -%}
                     </div>
                   </div>
@@ -307,24 +348,10 @@
 
           <div class="mt-pdp__perks" data-reveal style="--mt-reveal-i: 2">
             {%- if section.settings.delivery_title != blank -%}
-              {% render 'pdp-perk',
-                icon: 'icon-delivery.svg',
-                title: section.settings.delivery_title,
-                copy: section.settings.delivery_copy,
-                more: section.settings.delivery_text,
-                panel_id: section.id,
-                key: 'delivery'
-              %}
+              {% render 'pdp-perk', icon: 'icon-delivery.svg', title: section.settings.delivery_title %}
             {%- endif -%}
             {%- if section.settings.returns_title != blank -%}
-              {% render 'pdp-perk',
-                icon: 'icon-returns.svg',
-                title: section.settings.returns_title,
-                copy: section.settings.returns_copy,
-                more: section.settings.returns_text,
-                panel_id: section.id,
-                key: 'returns'
-              %}
+              {% render 'pdp-perk', icon: 'icon-returns.svg', title: section.settings.returns_title %}
             {%- endif -%}
           </div>
         </div>
@@ -346,11 +373,13 @@
             <span data-pdp-qty aria-live="polite">1</span>
             <button class="mt-pdp__qty-btn" type="button" data-pdp-plus aria-label="{{ 'products.increase_quantity' | t }}">+</button>
           </div>
-          <button class="mt-pdp__add" type="button" data-pdp-add data-pdp-variant="{{ current.id }}"{% unless current.available %} disabled{% endunless %}>
-            <span data-pdp-add-label>{%- if current.available %}{{ 'products.add_to_cart' | t }}{% else %}{{ 'products.sold_out' | t }}{% endif -%}</span>
+          <button class="mt-pdp__add" type="button" data-pdp-add{% unless current_in_stock %} disabled{% endunless %}>
+            <span data-pdp-add-label>{%- if current_in_stock %}{{ 'products.add_to_cart' | t }}{% else %}{{ 'products.sold_out' | t }}{% endif -%}</span>
             <span class="mt-pdp__add-price" data-pdp-add-price>{{ current.price | money_without_trailing_zeros }}</span>
           </button>
         </div>
+
+        {% render 'pdp-similar-styles', product: product %}
       </div>
 
       <div class="mt-pdp__lower">
@@ -390,20 +419,40 @@
           {%- assign show_pairs = false -%}
         {%- endif -%}
         {%- if show_pairs -%}
-          <div class="mt-pdp__pairs" data-pdp-pairs data-url="{{ routes.product_recommendations_url }}?section_id=product-pairs&product_id={{ product.id }}&limit=2&intent=complementary" hidden>
-            <h2 class="mt-pdp__pairs-title">{{ section.settings.pairs_heading }}</h2>
-            <div data-pdp-pairs-items></div>
-            {%- assign pairs_source = product.collections.first -%}
-            {%- if pairs_source -%}
-              <div data-pdp-pairs-fallback hidden>
-                {%- assign pair_i = 0 -%}
-                {%- for item in pairs_source.products limit: 5 -%}
-                  {%- if item.id == product.id -%}{%- continue -%}{%- endif -%}
-                  {% render 'pdp-pair', item: item, index: pair_i, item_list_id: 'pdp_pairs', item_list_name: section.settings.pairs_heading %}
-                  {%- assign pair_i = pair_i | plus: 1 -%}
-                {%- endfor -%}
-              </div>
-            {%- endif -%}
+          {%- comment -%}
+            Complete the Look: pdp-complete-look.js requests the backend recs once after load
+            (App Proxy environment from theme settings → Backend), falls back to Shopify complementary
+            recommendations, drops products already in the cart and shows up to 3 cards
+            rendered by sections/pdp-complete-look.liquid. Stays hidden when nothing is left.
+          {%- endcomment -%}
+          {%- assign ctl_proxy = settings.app_proxy_subpath | default: 'bf' -%}
+          {{ 'pdp-complete-look.css' | asset_url | stylesheet_tag }}
+          <script src="{{ 'pdp-complete-look.js' | asset_url }}" defer></script>
+          <div
+            class="mt-ctl"
+            data-ctl
+            data-product-id="{{ product.id }}"
+            data-root="{{ routes.root_url }}"
+            {% if ctl_proxy != blank %}data-recs-url="/apps/{{ ctl_proxy }}/recs/complete-the-look?product_id={{ product.id }}"{% endif %}
+            data-fallback-url="{{ routes.product_recommendations_url }}?section_id=pdp-complete-look&product_id={{ product.id }}&limit=10&intent=complementary"
+            data-text-one="{{ 'products.ctl_added_one' | t: title: '[title]', variant: '[variant]' | escape }}"
+            data-text-one-short="{{ 'products.ctl_added_one_short' | t: variant: '[variant]' | escape }}"
+            data-text-many="{{ 'products.ctl_added_many' | t | escape }}"
+            data-label-add="{{ 'products.ctl_quick_add' | t: title: '[title]' | escape }}"
+            data-label-added="{{ 'products.ctl_added_label' | t: title: '[title]' | escape }}"
+            hidden
+          >
+            <h2 class="mt-ctl__title">{{ section.settings.pairs_heading }}</h2>
+            <div class="mt-ctl__rail">
+              <div class="mt-ctl__list" data-ctl-list></div>
+              <button class="mt-ctl__arrow mt-ctl__arrow--prev" type="button" data-ctl-prev aria-label="{{ 'products.previous_image' | t | escape }}" disabled><img src="{{ 'arrow.svg' | asset_url }}" width="14" height="10" alt=""></button>
+              <button class="mt-ctl__arrow" type="button" data-ctl-next aria-label="{{ 'products.next_image' | t | escape }}"><img src="{{ 'arrow.svg' | asset_url }}" width="14" height="10" alt=""></button>
+            </div>
+            <div class="mt-ctl__toast" data-ctl-toast role="status" hidden>
+              <svg class="mt-ctl__toast-icon" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1 6l3 3 7-6.5" stroke="currentColor" stroke-width="1.3"/></svg>
+              <p class="mt-ctl__toast-text"><span class="mt-ctl__toast-long" data-ctl-toast-long></span><span class="mt-ctl__toast-short" data-ctl-toast-short></span></p>
+              <button class="mt-ctl__toast-cart" type="button" data-cart-open>{{ 'cart.view' | t }}</button>
+            </div>
           </div>
         {%- endif -%}
       </div>
@@ -426,8 +475,8 @@
   {%- endif -%}
 
   <div class="mt-pdp__sticky-cta" data-pdp-sticky-cta>
-    <button class="mt-pdp__add mt-pdp__sticky-add" type="button" data-pdp-add data-pdp-variant="{{ current.id }}"{% unless current.available %} disabled{% endunless %}>
-      <span data-pdp-add-label>{%- if current.available %}{{ 'products.add_to_cart' | t }}{% else %}{{ 'products.sold_out' | t }}{% endif -%}</span>
+    <button class="mt-pdp__add mt-pdp__sticky-add" type="button" data-pdp-add{% unless current_in_stock %} disabled{% endunless %}>
+      <span data-pdp-add-label>{%- if current_in_stock %}{{ 'products.add_to_cart' | t }}{% else %}{{ 'products.sold_out' | t }}{% endif -%}</span>
       <span class="mt-pdp__add-price" data-pdp-add-price>{{ current.price | money_without_trailing_zeros }}</span>
     </button>
   </div>
@@ -451,12 +500,14 @@
       "type": "text",
       "id": "delivery_copy",
       "label": "Delivery copy",
+      "info": "Not shown since the 2026-12 PDP redesign (perks show the title only).",
       "default": "All orders are processed within 1-2 business days."
     },
     {
       "type": "richtext",
       "id": "delivery_text",
       "label": "Delivery details",
+      "info": "Not shown since the 2026-12 PDP redesign (perks show the title only).",
       "default": "<p>Orders are processed within 1-2 business days and shipped with tracking, so you can follow your parcel from our door to yours.</p>"
     },
     {
@@ -469,12 +520,14 @@
       "type": "text",
       "id": "returns_copy",
       "label": "Returns copy",
+      "info": "Not shown since the 2026-12 PDP redesign (perks show the title only).",
       "default": "Shop with confidence with our 30-day free returns policy."
     },
     {
       "type": "richtext",
       "id": "returns_text",
       "label": "Returns details",
+      "info": "Not shown since the 2026-12 PDP redesign (perks show the title only).",
       "default": "<p>Anything not quite right can go back within 30 days of delivery, unworn and with its tags on. Reach out through the contact page and we will sort the rest.</p>"
     },
     {
@@ -514,13 +567,13 @@
     {
       "type": "text",
       "id": "pairs_heading",
-      "label": "Pairs heading",
-      "default": "Pairs well with"
+      "label": "Complete the Look heading",
+      "default": "Complete the Look"
     },
     {
       "type": "checkbox",
       "id": "show_pairs",
-      "label": "Show Pairs well with",
+      "label": "Show Complete the Look",
       "info": "Turn off per product with a custom.hide_pairs product metafield set to true.",
       "default": true
     }

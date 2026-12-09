@@ -1,5 +1,10 @@
 {%- capture ga4_variant -%}{% render 'item-variant-ga4', item: item %}{%- endcapture -%}
 {%- assign ga4_variant = ga4_variant | strip -%}
+{%- comment -%} size=selected makes the PDP keep the size the shopper added (pdp.js); other ?variant= links only set the color. {%- endcomment -%}
+{%- assign line_url = item.url -%}
+{%- if line_url contains 'variant=' -%}
+  {%- assign line_url = line_url | append: '&size=selected' -%}
+{%- endif -%}
 {%- comment -%}
   Gift added by cart.js (free gift offer): quantity locked at 1, still removable.
   "Free gift" tag follows the price, not the property: only a gift-style line the discount
@@ -31,7 +36,7 @@
   data-product-id="{{ item.product_id }}"
   {% if is_auto_gift %}data-auto-gift data-gift-key="{{ item.key }}"{% endif %}
 >
-  <a class="mt-cart__media" href="{{ item.url }}" aria-label="{{ item.product.title | escape }}">
+  <a class="mt-cart__media" href="{{ line_url }}" aria-label="{{ item.product.title | escape }}">
     {%- if item.image -%}
       {{ item.image | image_url: width: 400 | image_tag: decoding: 'async', loading: 'lazy', sizes: '(min-width: 750px) 140px, 100px', alt: item.product.title | escape }}
     {%- endif -%}
@@ -39,7 +44,7 @@
   <div class="mt-cart__text">
     <div class="mt-cart__info">
       {%- if show_gift_tag -%}<span class="mt-cart-gift__tag">{{ 'cart.free_gift' | t }}</span>{%- endif -%}
-      <a class="mt-cart__name" href="{{ item.url }}">{{ item.product.title }}</a>
+      <a class="mt-cart__name" href="{{ line_url }}">{{ item.product.title }}</a>
       {%- unless item.product.has_only_default_variant -%}
         {%- for option in item.options_with_values -%}
           <p class="mt-cart__opt">{{ option.name }}: {{ option.value }}</p>

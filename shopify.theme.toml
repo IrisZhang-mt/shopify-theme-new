@@ -21,3 +21,24 @@ theme = "169508012278"
 [environments.dev]
 store = "moodytiger-us-dev.myshopify.com"
 theme = "167518339158"
+
+# 拉取线上（当前已发布）主题的「运营配置」到本地，只读用途：
+#   shopify theme pull -e prdconfig
+# 快捷命令（定义在 PowerShell $PROFILE，任意目录可用，额外参数会透传）：
+#   pull-prdconfig            # 例：pull-prdconfig --force
+# 拉之前确认目标主题：shopify theme list --role live
+# 运营配置 = 主题编辑器里改出来的 JSON：settings_data.json、模板 JSON、
+# section group JSON。代码文件（liquid/assets/schema/locales）不在范围内。
+# `live = true` 跟随当前发布的主题，不写死 id（线上主题经常切换）。
+# `nodelete = true`：本地有、线上没有的模板（如开发中的新模板）不会被删。
+# ⚠️ 只用于 pull。不要执行 `shopify theme push -e prdconfig`——那会写线上主题。
+[environments.prdconfig]
+store = "moody-tiger-athletics.myshopify.com"
+live = true
+nodelete = true
+only = [
+  "config/settings_data.json",
+  "templates/*.json",
+  "templates/customers/*.json",
+  "sections/*.json",
+]

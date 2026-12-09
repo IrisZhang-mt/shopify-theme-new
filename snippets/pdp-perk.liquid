@@ -1,21 +1,9 @@
-<div class="mt-pdp__perk">
-  <div class="mt-pdp__perk-main">
-    <p class="mt-pdp__perk-title">
-      <img src="{{ icon | asset_url }}" width="20" height="20" alt="">
-      {{ title }}
-    </p>
-    {%- if copy != blank -%}
-      <p class="mt-pdp__perk-copy">{{ copy }}</p>
-    {%- endif -%}
-    {%- if more != blank -%}
-      <div class="mt-pdp__perk-panel" id="PdpPerk-{{ panel_id }}-{{ key }}">
-        <div class="mt-pdp__perk-more">{{ more }}</div>
-      </div>
-    {%- endif -%}
-  </div>
-  {%- if more != blank -%}
-    <button class="mt-pdp__toggle" type="button" data-pdp-toggle data-content-name="{{ title | escape }}" aria-expanded="false" aria-controls="PdpPerk-{{ panel_id }}-{{ key }}" aria-label="{{ 'products.more_about' | t: title: title | escape }}">
-      <img src="{{ 'plus.svg' | asset_url }}" width="12" height="12" alt="">
-    </button>
-  {%- endif -%}
-</div>
+{%- comment -%}
+  PDP perk (Free shipping / 30-day returns): icon + title only, shown side by side under the
+  promo — no copy line, no "+" expand panel (redesign 2026-12-02, Figma 1861:8945 / 1861:8054).
+  Params: icon (asset filename), title.
+{%- endcomment -%}
+<p class="mt-pdp__perk">
+  <img src="{{ icon | asset_url }}" width="20" height="20" alt="">
+  <span>{{ title }}</span>
+</p>
