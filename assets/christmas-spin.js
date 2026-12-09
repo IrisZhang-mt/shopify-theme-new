@@ -1,5 +1,5 @@
 // Christmas spin popup ("shake the tree") — markup in sections/christmas-spin.liquid,
-// spec in christmas-spin-开发说明.md (repo root). The API, frequency cap, errors and add-to-cart
+// spec: https://moodytiger.feishu.cn/wiki/UQClwB0qkinLNTkBYwWcpwptnM7 . The API, frequency cap, errors and add-to-cart
 // are welcome-spin's (assets/welcome-spin.js); the tree / envelope animation is a port of the
 // designer's demo (Miaoda app_17kaatuqj38) with its timings and constants kept as-is.
 (() => {
