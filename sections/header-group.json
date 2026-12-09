@@ -25,7 +25,7 @@
         "message_UEMr8p": {
           "type": "message",
           "settings": {
-            "text": "Free shipping on orders over $79",
+            "text": "Free shipping on orders over USD$79",
             "link": ""
           }
         },
@@ -51,7 +51,7 @@
         "message_ydTEHw"
       ],
       "settings": {
-        "bg_color": "#A4161A",
+        "bg_color": "#a4161a",
         "text_color": "#fafbf9",
         "rotate": 5
       }
@@ -71,7 +71,7 @@
     "cart-drawer": {
       "type": "cart-drawer",
       "settings": {
-        "miles_text": "Earn moody miles points on this order. Gift cards and promotional codes applied at checkout.",
+        "miles_text": "Earn moody miles points on this order. Gift cards applied at checkout.",
         "recs_heading": "Picked for you",
         "notice_text": "Buy 4, Get a Free Tote Bag\nBuy 7, Get a Free Fleece Beanie"
       }

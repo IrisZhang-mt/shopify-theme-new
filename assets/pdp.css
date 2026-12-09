@@ -297,6 +297,12 @@ html.mt-pdp-zoom-lock body {
   text-transform: uppercase;
   color: var(--mt-moss);
 }
+/* Until a full variant is picked the SKU is hidden but keeps its line, so
+   picking a size doesn't push the content below it down. */
+.mt-pdp__sku[hidden] {
+  display: block !important;
+  visibility: hidden;
+}
 
 .mt-pdp__tags {
   display: flex;

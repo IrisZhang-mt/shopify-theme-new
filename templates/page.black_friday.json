@@ -244,20 +244,20 @@
     "product_carousel_VKRjJE": {
       "type": "product-carousel",
       "blocks": {
-        "tab_DywJ7e": {
-          "type": "tab",
-          "settings": {
-            "image": "shopify://shop_images/Tops_b15cb3dd-f9c1-4451-afbd-afe33aad80b5.png",
-            "label": "Top",
-            "tag_name": "top"
-          }
-        },
         "tab_BrMbnW": {
           "type": "tab",
           "settings": {
             "image": "shopify://shop_images/Bottoms_86559f51-d57c-47e2-9243-7f509965c4e5.png",
             "label": "Bottoms",
             "tag_name": "Bottom"
+          }
+        },
+        "tab_DywJ7e": {
+          "type": "tab",
+          "settings": {
+            "image": "shopify://shop_images/Tops_b15cb3dd-f9c1-4451-afbd-afe33aad80b5.png",
+            "label": "Top",
+            "tag_name": "top"
           }
         },
         "tab_VRtqTQ": {
@@ -278,8 +278,8 @@
         }
       },
       "block_order": [
-        "tab_DywJ7e",
         "tab_BrMbnW",
+        "tab_DywJ7e",
         "tab_VRtqTQ",
         "tab_63VJhc"
       ],
@@ -288,16 +288,25 @@
         "collection": "best-sellers",
         "tab_filter": "tag",
         "heading": "Best Sellers",
+        "heading_image_pc": "shopify://shop_images/title_best_sellers_1000x236_ab42c1c0-def6-4c6d-b179-7ea865683fd9.png",
+        "heading_image_mb": "shopify://shop_images/title_best_sellers_1000x236_ab42c1c0-def6-4c6d-b179-7ea865683fd9.png",
+        "heading_image_width_pc": 30,
+        "heading_image_width_mobile": 65,
+        "heading_align": "center",
+        "tab_style": "square",
+        "button_color": "#a4161a",
+        "badge_bg": "#fafbf9",
+        "badge_color": "#a4161a",
         "more_label": "SHOP MORE",
         "show_points": false,
         "anchor_id": "Best_Sellers",
-        "promo_image_pc": "shopify://shop_images/03-Best_Sellers.jpg",
-        "promo_image_mb": "shopify://shop_images/03-Best_Sellers_633674b3-c821-49ab-a4e6-73896a490523.jpg",
+        "promo_image_pc": "shopify://shop_images/PC_04_card_best_sellers_20off_604x1022_e24d5306-cb83-42df-8bbf-b8ddf238ab32.jpg",
+        "promo_image_mb": "shopify://shop_images/APP_04_card_best_sellers_20off_276x524_6adcc8af-4be4-4709-b312-3cf5eb9d08d0.jpg",
         "promo_color": "#ffffff",
         "promo_eyebrow": "Best Sellers",
         "promo_kicker": "",
-        "promo_headline": "20%",
-        "promo_suffix": "OFF",
+        "promo_headline": "",
+        "promo_suffix": "",
         "promo_text": ""
       }
     },
@@ -308,6 +317,8 @@
       "settings": {
         "heading": "",
         "eager_load": false,
+        "pc_image": "shopify://shop_images/PC_03_holiday_edit_2880x1312_cc65e9e3-bad8-4c7f-8d66-23cea728ee80.jpg",
+        "mob_image": "shopify://shop_images/APP_03_holiday_edit_750x986_e9de1aba-d51b-4df4-96fc-5a351b5ba3a2.jpg",
         "title": "",
         "title_tag": "h2",
         "title_hidden": false,
@@ -331,10 +342,11 @@
     },
     "featured_collection_TCtwrr": {
       "type": "featured-collection",
+      "disabled": true,
       "name": "Featured collection",
       "settings": {
         "collection": "new-arrival",
-        "heading": "New Season, New Look",
+        "heading": "",
         "layout": "row",
         "count": 8,
         "columns": 4,
@@ -342,6 +354,55 @@
         "autoplay": false,
         "cta_label": "Shop  More",
         "cta_url": "shopify://collections/new-arrival"
+      }
+    },
+    "product_carousel_gbbnHb": {
+      "type": "product-carousel",
+      "blocks": {
+        "tab_cFmVxE": {
+          "type": "tab",
+          "disabled": true,
+          "settings": {
+            "label": "Shoes",
+            "tag_name": "Shoes"
+          }
+        },
+        "tab_n6YViC": {
+          "type": "tab",
+          "disabled": true,
+          "settings": {
+            "label": "Top",
+            "tag_name": "Top"
+          }
+        }
+      },
+      "block_order": [
+        "tab_cFmVxE",
+        "tab_n6YViC"
+      ],
+      "name": "Product carousel",
+      "settings": {
+        "collection": "holiday-edit",
+        "tab_filter": "tag",
+        "heading": "",
+        "heading_image_pc": "shopify://shop_images/JC.jpg",
+        "heading_image_mb": "shopify://shop_images/Holiday_Edit_A_Claude.jpg",
+        "heading_image_width_pc": 100,
+        "heading_image_width_mobile": 100,
+        "heading_align": "center",
+        "tab_style": "square",
+        "button_color": "#a4161a",
+        "badge_bg": "#fafbf9",
+        "badge_color": "#a4161a",
+        "more_label": "SHOP MORE",
+        "show_points": false,
+        "anchor_id": "Best_Sellers",
+        "promo_color": "#ffffff",
+        "promo_eyebrow": "Double Points",
+        "promo_kicker": "EARN",
+        "promo_headline": "2X POINTS",
+        "promo_suffix": "",
+        "promo_text": "on these picks."
       }
     },
     "product_carousel_RKCxga": {
@@ -372,18 +433,78 @@
       "settings": {
         "collection": "double-points",
         "tab_filter": "tag",
-        "heading": "Double Points",
+        "heading": "",
+        "heading_image_pc": "shopify://shop_images/title_double_points_1000x236_3130ebc1-f2c4-46bb-bcc7-0129c5094995.png",
+        "heading_image_mb": "shopify://shop_images/title_double_points_1000x236_3130ebc1-f2c4-46bb-bcc7-0129c5094995.png",
+        "heading_image_width_pc": 30,
+        "heading_image_width_mobile": 65,
+        "heading_align": "center",
+        "tab_style": "square",
+        "button_color": "#a4161a",
+        "badge_bg": "#fafbf9",
+        "badge_color": "#a4161a",
         "more_label": "SHOP MORE",
         "show_points": true,
         "anchor_id": "Best_Sellers",
-        "promo_image_pc": "shopify://shop_images/02-Double_Points_3517d73d-cb75-4c0f-b04f-ff2660ddd4fd.jpg",
-        "promo_image_mb": "shopify://shop_images/02-Double_Points_40602715-0383-4001-b5b4-e593baf94aae.jpg",
+        "promo_image_pc": "shopify://shop_images/PC_06_card_double_points_2x_points_604x1022_e6bd24bf-3d3d-4071-b1f2-2a303feff1e0.jpg",
+        "promo_image_mb": "shopify://shop_images/APP_06_card_double_points_2x_points_276x524_8df072ea-6c1b-4206-a793-237e26c55771.jpg",
         "promo_color": "#ffffff",
         "promo_eyebrow": "Double Points",
-        "promo_kicker": "EARN",
-        "promo_headline": "2X POINTS",
+        "promo_kicker": "",
+        "promo_headline": "",
         "promo_suffix": "",
-        "promo_text": "on these picks."
+        "promo_text": ""
+      }
+    },
+    "product_carousel_TB4W4w": {
+      "type": "product-carousel",
+      "blocks": {
+        "tab_LJqHgr": {
+          "type": "tab",
+          "disabled": true,
+          "settings": {
+            "label": "Shoes",
+            "tag_name": "Shoes"
+          }
+        },
+        "tab_A6aRnq": {
+          "type": "tab",
+          "disabled": true,
+          "settings": {
+            "label": "Top",
+            "tag_name": "Top"
+          }
+        }
+      },
+      "block_order": [
+        "tab_LJqHgr",
+        "tab_A6aRnq"
+      ],
+      "name": "Product carousel",
+      "settings": {
+        "collection": "new-arrival",
+        "tab_filter": "tag",
+        "heading": "",
+        "heading_image_pc": "shopify://shop_images/title_new_arrivals_1000x236_d0fb2c38-44ac-4612-b197-1ebdafa6bd8e.png",
+        "heading_image_mb": "shopify://shop_images/title_new_arrivals_1000x236_d0fb2c38-44ac-4612-b197-1ebdafa6bd8e.png",
+        "heading_image_width_pc": 30,
+        "heading_image_width_mobile": 65,
+        "heading_align": "center",
+        "tab_style": "square",
+        "button_color": "#a4161a",
+        "badge_bg": "#fafbf9",
+        "badge_color": "#a4161a",
+        "more_label": "SHOP MORE",
+        "show_points": false,
+        "anchor_id": "",
+        "promo_image_pc": "shopify://shop_images/PC_05_card_new_arrivals_free_gift_604x1022_2febfc4a-70e9-4517-9f87-dbed31d2f314.jpg",
+        "promo_image_mb": "shopify://shop_images/APP_05_card_new_arrivals_free_gift_276x524_27f2d1a8-0c02-4dcd-bb54-1b44a678b353.jpg",
+        "promo_color": "#ffffff",
+        "promo_eyebrow": "New Arrivals",
+        "promo_kicker": "",
+        "promo_headline": "",
+        "promo_suffix": "",
+        "promo_text": ""
       }
     },
     "product_carousel_bTXLFE": {
@@ -434,6 +555,13 @@
         "collection": "new-arrival",
         "tab_filter": "tag",
         "heading": "New  Arrivals",
+        "heading_image_width_pc": 30,
+        "heading_image_width_mobile": 65,
+        "heading_align": "left",
+        "tab_style": "rounded",
+        "button_color": "",
+        "badge_bg": "",
+        "badge_color": "",
         "more_label": "SHOP MORE",
         "show_points": false,
         "anchor_id": "New_Arrivals",
@@ -455,6 +583,13 @@
         "collection": "flash-sale",
         "tab_filter": "discount",
         "heading": "SALE",
+        "heading_image_width_pc": 30,
+        "heading_image_width_mobile": 65,
+        "heading_align": "left",
+        "tab_style": "rounded",
+        "button_color": "",
+        "badge_bg": "",
+        "badge_color": "",
         "more_label": "SHOP MORE",
         "show_points": false,
         "anchor_id": "Sale",
@@ -673,61 +808,12 @@
         "card_TdMqJ7"
       ],
       "name": "KOL video",
-      "settings": {}
-    },
-    "featured_blog_pKgTJt": {
-      "type": "featured-blog",
-      "blocks": {
-        "article_A3P6c4": {
-          "type": "article",
-          "settings": {
-            "article": "journal/moody-miles-club-guide"
-          }
-        },
-        "article_zTFcxx": {
-          "type": "article",
-          "settings": {
-            "article": "journal/black-friday-kids-sizing-guide"
-          }
-        },
-        "article_rp978w": {
-          "type": "article",
-          "settings": {
-            "article": "journal/kids-winter-shoes"
-          }
-        },
-        "article_nk3JT4": {
-          "type": "article",
-          "settings": {
-            "article": "journal/black-friday-shipping-returns-faq"
-          }
-        },
-        "article_Bw4bwC": {
-          "type": "article",
-          "settings": {
-            "article": "journal/black-friday-kids-stock-up-list"
-          }
-        },
-        "article_UCcx7j": {
-          "type": "article",
-          "settings": {
-            "article": "journal/kids-winter-activewear-checklist"
-          }
-        }
-      },
-      "block_order": [
-        "article_A3P6c4",
-        "article_zTFcxx",
-        "article_rp978w",
-        "article_nk3JT4",
-        "article_Bw4bwC",
-        "article_UCcx7j"
-      ],
-      "name": "Featured blog",
       "settings": {
-        "heading": "From the Journal",
-        "cta_label": "Read all stories",
-        "cta_url": "shopify://blogs/journal"
+        "heading": "",
+        "heading_image": "shopify://shop_images/title_snow_mode_1000x236_9681c55e-40f6-4c3f-8417-66dab5b67784.png",
+        "heading_image_width_pc": 30,
+        "heading_image_width_mobile": 65,
+        "heading_align": "center"
       }
     },
     "featured_kol_gfnCem": {
@@ -798,7 +884,70 @@
       ],
       "name": "Featured KOL",
       "settings": {
-        "heading": "Ready, set, play."
+        "heading": "",
+        "heading_image": "shopify://shop_images/title_ready_set_play_1000x236_8d176814-ca03-4154-b715-6290bfe709cb.png",
+        "heading_image_width_pc": 30,
+        "heading_image_width_mobile": 65,
+        "heading_align": "center"
+      }
+    },
+    "featured_blog_pKgTJt": {
+      "type": "featured-blog",
+      "blocks": {
+        "article_A3P6c4": {
+          "type": "article",
+          "settings": {
+            "article": "journal/moody-miles-club-guide"
+          }
+        },
+        "article_zTFcxx": {
+          "type": "article",
+          "settings": {
+            "article": "journal/black-friday-kids-sizing-guide"
+          }
+        },
+        "article_rp978w": {
+          "type": "article",
+          "settings": {
+            "article": "journal/kids-winter-shoes"
+          }
+        },
+        "article_nk3JT4": {
+          "type": "article",
+          "settings": {
+            "article": "journal/black-friday-shipping-returns-faq"
+          }
+        },
+        "article_Bw4bwC": {
+          "type": "article",
+          "settings": {
+            "article": "journal/black-friday-kids-stock-up-list"
+          }
+        },
+        "article_UCcx7j": {
+          "type": "article",
+          "settings": {
+            "article": "journal/kids-winter-activewear-checklist"
+          }
+        }
+      },
+      "block_order": [
+        "article_A3P6c4",
+        "article_zTFcxx",
+        "article_rp978w",
+        "article_nk3JT4",
+        "article_Bw4bwC",
+        "article_UCcx7j"
+      ],
+      "name": "Featured blog",
+      "settings": {
+        "heading": "",
+        "heading_image": "shopify://shop_images/title_from_the_journal_1000x236_a7d604fc-9f6c-4348-9ddb-5e32c4be979c.png",
+        "heading_image_width_pc": 30,
+        "heading_image_width_mobile": 65,
+        "heading_align": "center",
+        "cta_label": "Read all stories",
+        "cta_url": "shopify://blogs/journal"
       }
     },
     "spin_wheel_JzVFQQ": {
@@ -823,7 +972,9 @@
     "product_carousel_VKRjJE",
     "full_image_9mrkMK",
     "featured_collection_TCtwrr",
+    "product_carousel_gbbnHb",
     "product_carousel_RKCxga",
+    "product_carousel_TB4W4w",
     "product_carousel_bTXLFE",
     "product_carousel_zRppcD",
     "product_grid_T7KaXf",
@@ -832,8 +983,8 @@
     "full_image_PDgb8g",
     "product_grid_j9hWQD",
     "kol_video_eAFxaE",
-    "featured_blog_pKgTJt",
     "featured_kol_gfnCem",
+    "featured_blog_pKgTJt",
     "spin_wheel_JzVFQQ"
   ]
 }

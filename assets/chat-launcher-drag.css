@@ -1,0 +1,182 @@
+/*
+  Shopify Inbox 聊天按钮拖动 + 吸边 + 收起（× 角标 / 贴边标签）。只能通过 Inbox 暴露的 part 控制：
+  - ::part(activator) 悬浮按钮；::part(dialog) 聊天面板
+  - 位移用 position:relative + left/top，不用 transform / translate：
+    Inbox 入场动画占用 translate（launcher-arrival-rise）和 scale（.6 → 1），而 transform 合成在 scale 内层，
+    会被一起缩放 —— 实测刷新后按钮从屏幕 60% 处滑到右侧。relative 偏移不参与 transform 合成，入场动画照常
+  - left 里的 100% 是包含块 .activator-nudge 的宽度（fit-content = 按钮宽）
+  - 40px = 按钮距两侧各 20px（与 Inbox 的 --private-spacing-xl 一致）
+  - --mt-chat-y / --mt-chat-x 由 chat-launcher-drag.js 写在 <html> 上
+  - 宽度用 cqw（<shopify-chat> 自身宽度）：它 fixed inset:0，和 documentElement.clientWidth 不一定相等
+    （本站实测 1440 vs 1425），按宿主宽度算才能和 Inbox 自己的 20px 边距对齐
+*/
+shopify-chat {
+  container-type: inline-size;
+}
+
+shopify-chat::part(activator) {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  position: relative;
+  left: var(--mt-chat-x, 0px);
+  top: var(--mt-chat-y, 0px);
+}
+
+/* 吸边后的水平位移：100% 是按钮自身宽度，不依赖按钮文字长度 */
+html[data-mt-chat-shift='right'] shopify-chat::part(activator) {
+  --mt-chat-x: calc(100cqw - 100% - 40px);
+}
+
+html[data-mt-chat-shift='left'] shopify-chat::part(activator) {
+  --mt-chat-x: calc(100% + 40px - 100cqw);
+}
+
+html[data-mt-chat-dragging] shopify-chat::part(activator) {
+  cursor: grabbing;
+}
+
+html[data-mt-chat-snapping] shopify-chat::part(activator) {
+  transition:
+    left 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+    top 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-mt-chat-snapping] shopify-chat::part(activator) {
+    transition: none;
+  }
+}
+
+/* ---- 收起：隐藏 Inbox 按钮，改显示贴边标签 ---- */
+html[data-mt-chat-collapsed] shopify-chat::part(activator) {
+  display: none;
+}
+
+/* 右上角 × 角标：样式与 Rewards（Smile）关闭按钮统一（smile-launcher-close.css），改动时两处同步。
+   fixed，位置由 JS 按按钮实际位置写 left/top（按钮外侧间隔 2px、顶部齐平；吸右时在按钮左侧）；
+   可见圆 20px，点击区域 32px，inset 6px 与 chat-launcher-drag.js 的 BADGE_INSET 一致 */
+.mt-chat-hide {
+  position: fixed;
+  z-index: 2147483001; /* 高于 <shopify-chat> 的 2147483000 */
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fd8204;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: mt-chat-fade-in 0.15s ease-out;
+}
+
+.mt-chat-hide[hidden] {
+  display: none;
+}
+
+.mt-chat-hide::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+}
+
+.mt-chat-hide svg {
+  position: relative;
+  width: 12px;
+  height: 12px;
+}
+
+.mt-chat-hide:focus-visible::before {
+  outline: 2px solid #fd8204;
+  outline-offset: 2px;
+}
+
+/* 半露贴边标签：与按钮同侧、垂直中心与按钮对齐（按钮高 46、默认离底 20 → 中心离底 43） */
+.mt-chat-tab {
+  position: fixed;
+  z-index: 2147483001;
+  right: 0;
+  bottom: calc(21px - var(--mt-chat-y, 0px));
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 44px;
+  padding: 0 0 0 4px;
+  border: 0;
+  border-radius: 22px 0 0 22px;
+  background-color: var(--mt-chat-tab-bg, rgba(255, 255, 255, 0.7));
+  color: var(--mt-chat-tab-fg, #000);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow:
+    0 4px 8px -2px rgba(0, 0, 0, 0.05),
+    0 5px 16px -2.5px rgba(0, 0, 0, 0.05),
+    0 0 0 1px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: mt-chat-fade-in 0.2s ease-out;
+}
+
+html[data-mt-chat-side='left'] .mt-chat-tab {
+  right: auto;
+  left: 0;
+  padding: 0 4px 0 0;
+  border-radius: 0 22px 22px 0;
+}
+
+/* 只在 Inbox 已加载（ready）、处于收起、且聊天未打开时显示 */
+html[data-mt-chat-ready][data-mt-chat-collapsed]:not([data-mt-chat-open]) .mt-chat-tab {
+  display: flex;
+}
+
+.mt-chat-tab svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+}
+
+.mt-chat-tab:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
+@keyframes mt-chat-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-chat-hide,
+  .mt-chat-tab {
+    animation: none;
+  }
+}
+
+/* PC（≥768px，Inbox 的 desktop-layout 断点）：面板跟随按钮所在侧弹出，始终贴底；移动端是底部抽屉，不处理 */
+@media (min-width: 768px) {
+  html[data-mt-chat-side='right'] shopify-chat::part(dialog) {
+    left: auto;
+    right: 20px;
+    margin: 0;
+    transform-origin: right bottom;
+  }
+
+  html[data-mt-chat-side='left'] shopify-chat::part(dialog) {
+    left: 20px;
+    right: auto;
+    margin: 0;
+    transform-origin: left bottom;
+  }
+}

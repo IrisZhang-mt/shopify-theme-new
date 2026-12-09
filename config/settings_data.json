@@ -92,6 +92,16 @@
         "disabled": false,
         "settings": {}
       },
+      "586499443465369881": {
+        "type": "shopify://apps/hiko-social-login-plus/blocks/hiko-signin/019e9fcb-f2f8-7054-bd9a-28c2218b0e9f",
+        "disabled": false,
+        "settings": {}
+      },
+      "14364600057676515291": {
+        "type": "shopify://apps/attribuly/blocks/app-embed/cf8e8f22-4c4c-4d92-a8ed-8b49c1c9a9f7",
+        "disabled": false,
+        "settings": {}
+      },
       "15683396631634586217": {
         "type": "shopify://apps/inbox/blocks/chat/841fc607-4181-4ad1-842d-e24d7f8bad6b",
         "disabled": false,
@@ -99,26 +109,21 @@
           "greeting_message": "",
           "show_featured_products": true,
           "featured_products": [],
-          "background_color": "#FFFFFF",
-          "font_color": "#000000",
+          "background_color": "#000000",
+          "font_color": "#FFFFFF",
           "agent_invert_activator_colors": true,
           "button_color": "#000000",
           "launcher_style": "button",
           "button_icon": "chat_bubble",
-          "button_text": "live_chat",
-          "button_horizontal_position": "bottom_right",
+          "button_text": "chat_with_us",
+          "button_horizontal_position": "bottom_left",
           "button_vertical_position": "lowest",
           "agent_inherit_fonts": true,
           "agent_font": "system_ui_n4",
           "agent_font_size": 14,
-          "agent_activator_font_size": 16,
-          "agent_border_radius": 16
+          "agent_activator_font_size": 13,
+          "agent_border_radius": 15
         }
-      },
-      "586499443465369881": {
-        "type": "shopify://apps/hiko-social-login-plus/blocks/hiko-signin/019e9fcb-f2f8-7054-bd9a-28c2218b0e9f",
-        "disabled": false,
-        "settings": {}
       }
     }
   },

@@ -1,0 +1,30 @@
+{%- comment -%}
+  Shopify Inbox 聊天按钮（app embed，<shopify-chat> 的 Shadow DOM 渲染）可拖动 + 可收起：
+  - 拖动：松手自动吸到最近的左/右边，垂直停在松手处
+  - 收起：按钮右上角 × → 按钮隐藏，同侧同高度贴边显示半露标签；点标签恢复按钮（不打开聊天）
+  - 位置和收起状态都写 localStorage（mt_chat_launcher_pos：{ side, home, y, collapsed }）
+  内联脚本在 Inbox 渲染 <shopify-chat> 之前同步执行，把已保存的状态写到 <html> 的
+  data 属性 / CSS 变量上，按钮出现时直接在保存的位置（或直接是收起状态），不闪现、不滑动。
+  详细结构说明见 chat-launcher-drag.js 顶部注释。
+{%- endcomment -%}
+<script>
+  try {
+    (function () {
+      var pos = JSON.parse(localStorage.getItem('mt_chat_launcher_pos') || 'null');
+      if (!pos || (pos.side !== 'left' && pos.side !== 'right') || (pos.home !== 'left' && pos.home !== 'right')) return;
+      var root = document.documentElement;
+      root.setAttribute('data-mt-chat-side', pos.side);
+      root.setAttribute('data-mt-chat-shift', pos.side === pos.home ? 'none' : pos.side);
+      root.style.setProperty('--mt-chat-y', Math.min(0, Number(pos.y) || 0) + 'px');
+      if (pos.collapsed === true) root.setAttribute('data-mt-chat-collapsed', '');
+    })();
+  } catch (e) {}
+</script>
+<button type="button" class="mt-chat-hide" aria-label="{{ 'chat_launcher.hide' | t }}" hidden data-chat-hide>
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 16.1515L16.1088 4.04272" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="M15.957 16.1085L3.84828 3.99975" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+</button>
+<button type="button" class="mt-chat-tab" aria-label="{{ 'chat_launcher.show' | t }}" data-chat-tab>
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M5 3.125H11C12.3117 3.125 13.375 4.18832 13.375 5.5V9.09863C13.375 10.3794 12.3591 11.4298 11.0791 11.4727L10.9795 11.4756C10.1532 11.5033 9.38829 11.9188 8.91504 12.5967L8.11621 13.7402C8.06582 13.8125 7.959 13.8116 7.91016 13.7383L7.10352 12.5283C6.62309 11.8078 5.81427 11.375 4.94824 11.375C3.66521 11.375 2.625 10.3348 2.625 9.05176V5.5C2.625 4.18832 3.68832 3.125 5 3.125Z" stroke-width="1.25"/></svg>
+</button>
+{{ 'chat-launcher-drag.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'chat-launcher-drag.js' | asset_url }}" defer></script>

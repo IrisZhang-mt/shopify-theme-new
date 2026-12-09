@@ -513,5 +513,9 @@
     "keep_shopping": "Keep shopping",
     "back_to_tree": "Back to the tree",
     "sign_in": "Sign in"
+  },
+  "chat_launcher": {
+    "hide": "Hide chat button",
+    "show": "Show chat button"
   }
 }
