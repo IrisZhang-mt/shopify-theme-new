@@ -184,7 +184,7 @@ PC 左栏是 500×640 的区域，画布按 2 倍分辨率绘制，也就是 100
 动画代码先写在 `christmas-spin.js` 里面。如果写完后发现文件太大，再考虑拆分，届时另行确认。
 
 section 设置（schema 的 label 和 info 用中文）：
-- `proxy_prefix`：接口前缀，默认 `/apps/bf/station/welcome-spin`
+- 接口前缀不做成 section 设置：`/apps/{环境}/station/welcome-spin`，环境取主题设置 → Backend（与 welcome-spin 一致，2026-12-09 改）
 - `activity_code`：活动编号，默认值等后端给出
 - `shop_url`：「Shop Christmas Picks」的跳转地址，默认 `/pages/holiday-sale`
 

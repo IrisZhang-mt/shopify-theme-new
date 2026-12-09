@@ -23,7 +23,6 @@
       "type": "christmas-spin",
       "name": "Christmas spin",
       "settings": {
-        "proxy_prefix": "/apps/bf/station/welcome-spin",
         "activity_code": "",
         "shop_url": ""
       }

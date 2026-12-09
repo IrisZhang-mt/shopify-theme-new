@@ -3,6 +3,7 @@
   the merchant enables either this or welcome-spin, not both.
   - Business logic (API, 8s delay + shared 3-day frequency cap, errors, add to cart) is copied from
     welcome-spin; see christmas-spin-开发说明.md in the repo root.
+  - App Proxy environment comes from theme settings → Backend.
   - Signed-in customers: nothing is rendered (no CSS / JS loaded).
   - The tree / envelope animation is a WebGL + 2D canvas port of the designer's demo
     (christmas-spin.js). Its images load only when the popup is about to open.
@@ -10,12 +11,10 @@
 {%- endcomment -%}
 {%- unless customer -%}
   {%- liquid
-    assign proxy_prefix = section.settings.proxy_prefix | strip | default: '/apps/bf/station/welcome-spin'
-    assign last_char = proxy_prefix | slice: -1
-    if last_char == '/'
-      assign prefix_size = proxy_prefix.size | minus: 1
-      assign proxy_prefix = proxy_prefix | slice: 0, prefix_size
-    endif
+    # App Proxy environment from theme settings → Backend (bf / station-dev).
+    # Same endpoint as welcome-spin; the activity code tells the campaigns apart.
+    assign proxy_subpath = settings.app_proxy_subpath | default: 'bf'
+    assign proxy_prefix = '/apps/' | append: proxy_subpath | append: '/station/welcome-spin'
     assign activity_code = section.settings.activity_code | strip | default: 'christmas-spin-2026'
     assign shop_path = section.settings.shop_url | default: '/pages/holiday-sale'
 
@@ -210,13 +209,6 @@
     {
       "type": "paragraph",
       "content": "圣诞新客「摇树」弹窗（页面上不占位置）。仅未登录访客：进入页面 8 秒后弹出，与 Welcome spin 共用 3 天弹出频率；活动接口不可用时不弹。与 Welcome spin 二选一启用。"
-    },
-    {
-      "type": "text",
-      "id": "proxy_prefix",
-      "label": "Proxy prefix",
-      "default": "/apps/bf/station/welcome-spin",
-      "info": "App Proxy 接口前缀，与后端约定一致，一般不需要改"
     },
     {
       "type": "text",
