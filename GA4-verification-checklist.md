@@ -1201,3 +1201,36 @@ event_parameters:{module_name:'Black Friday Perks', content_name:'Free Outfit'}}
 - `layout/theme.liquid`：`</body>` 前 `{% render 'smile-launcher-close' %}`
 
 本地验证（无头 Chrome，PC 1440 / 移动 390；Smile 在自动化浏览器里不渲染按钮，按线上 DOM 模拟了按钮框）：定位、面板打开时隐藏、按钮宽度变化后重新定位、点击后隐藏 + sessionStorage + 事件、跨页保持隐藏、新标签页恢复均通过。真实 Smile 下需要按上面清单在预览主题上确认。
+
+
+## 验证清单：圣诞新客弹窗 Christmas spin（新组件，在线表 No.103-108，2026-12-07）
+
+在线表 sheet3 第 111-116 行（C 列"通用组件"、D 列"Christmas Spin 弹窗"各自合并）。规范里没有对应行，事件名统一 `christmas_spin_` 前缀（用户 12-07 定，与黑五新客 welcome-spin 分开统计），O 列已注明"新增；参照 No.86-92…待确认"。**邮箱、优惠码一律不上报。**
+
+| No. | 事件 | 触发 | 参数 |
+|---|---|---|---|
+| 103 | `christmas_spin_view` | 弹窗打开（未登录访客 8 秒后自动弹出） | 无 |
+| 104 | `christmas_spin_submit` | 点 SHAKE THE TREE 且邮箱、勾选校验通过 | 无 |
+| 105 | `christmas_spin_win` | 抽奖接口返回中奖（不等信封动画） | `prize_type` coupon / gift / grand；`prize_name`（接口 title，如 8% off） |
+| 106 | `christmas_spin_error` | 校验未通过或接口报错 | `error_type` invalid_email / no_consent / invalid_request / ended / already_spun / rate_limited / already_member / network / failed_{code} |
+| 107 | `christmas_spin_click` | COPY CODE / SHOP CHRISTMAS PICKS / ADD TO CART / 礼品卡片 / KEEP SHOPPING / BACK TO THE TREE / SIGN IN | `button_name`（按钮文字；礼品卡片为商品名）、`module_name` result / member、`prize_type`（仅中奖视图） |
+| 108 | `christmas_spin_close` | 点 ×、遮罩或按 Esc | `module_name` form / result / member |
+
+验证（预览主题 168332689654；控制台运行 `dataLayer.filter(e => e.event === 'ga4Event' && /^christmas_spin_/.test(e.event_name))` 查看）：
+- [ ] 弹窗弹出：`christmas_spin_view`
+- [ ] 不填邮箱直接点 SHAKE THE TREE：`christmas_spin_error`（invalid_email）；填邮箱不勾选：`christmas_spin_error`（no_consent）
+- [ ] 正常提交：`christmas_spin_submit` → `christmas_spin_win`（prize_type / prize_name 与信纸上的奖项一致）
+- [ ] 中奖后点 COPY CODE、SHOP CHRISTMAS PICKS / ADD TO CART、礼品卡片：`christmas_spin_click`（module_name result，带 prize_type）；参数里没有券码
+- [ ] 已订阅邮箱：`christmas_spin_error`（already_member），点 KEEP SHOPPING / BACK TO THE TREE / SIGN IN：`christmas_spin_click`（module_name member）
+- [ ] 已抽过的邮箱：`christmas_spin_error`（already_spun）
+- [ ] 在填写页、中奖页分别点 × / 遮罩 / Esc：`christmas_spin_close` 的 module_name 为 form / result
+- [ ] 每条事件前都有一条 `{ event_parameters: null }`
+
+代码改动：
+- `assets/christmas-spin.js`（新增）：`track()` 与 welcome-spin 同构；各事件位置见上表；SHOP / SIGN IN 链接先推再 250ms 跳转（修饰键点击不拦截）
+
+本地验证（无头 Chrome，在预览链接上拦截 App Proxy 返回模拟数据，读 dataLayer）：
+- 8% 中奖 → COPY CODE → 关闭：view、submit、win（coupon / 8% off）、click（Copy code / result / coupon）、close（result）
+- 40003：view、submit、error（already_member）、click（Keep shopping / member）
+- 40004：view、submit、error（already_spun）
+- 三个流程中，每条事件前都有重置推送。礼品 / 大奖加购、SHOP 跳转、Esc 关闭未单独实测，按上面清单确认。

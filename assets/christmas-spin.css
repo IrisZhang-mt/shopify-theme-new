@@ -1,0 +1,835 @@
+/*
+  Christmas spin popup (Figma 2278:879 "圣诞新客弹窗 · 实景预览"; motion from the designer's demo).
+  Desktop (≥ 1024px): 1000×640 dialog, left 500 = tree stage, right 500 = content; px as drawn.
+  Mobile (< 1024px): 375-wide bottom sheet, every value "design px × --u" (--u = sheet / 375,
+  the sheet stops growing at 560px). The stage is the desktop's 500×640 panel drawn at 0.6
+  (--s = one desktop stage px), centred, as in the demo.
+  Headlines and the card text are outlined SVGs exported from Figma (no web fonts).
+*/
+
+@media (hover: hover) {
+  html.mt-cs-lock,
+  html.mt-cs-lock body {
+    overflow: hidden;
+  }
+}
+
+.mt-cs {
+  --u: calc(min(100vw, 560px) / 375);
+  --s: calc(0.6 * var(--u));
+  --mt-cs-red: #a4161a;
+  --mt-cs-green: #11241a;
+  --mt-cs-cream: #f6efe4;
+  --mt-cs-error: #f4a59f;
+  --mt-cs-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  color: var(--mt-ink);
+}
+.mt-cs[hidden] {
+  display: none;
+}
+
+/* Phones: never taller than the screen (landscape), so the entry sheet (609 design px) fits. */
+@supports (height: 100dvh) {
+  .mt-cs {
+    --u: calc(min(100vw, 560px, 100dvh * 375 / 609) / 375);
+  }
+}
+/* 768–1023 (tablets): still the bottom sheet, sized by height — the entry state is 85% of the
+   screen, everything inside scales with --u (2026-12-07). */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .mt-cs {
+    --u: calc(min(100vw, 85vh * 375 / 609) / 375);
+  }
+  @supports (height: 100dvh) {
+    .mt-cs {
+      --u: calc(min(100vw, 85dvh * 375 / 609) / 375);
+    }
+  }
+}
+.mt-cs [hidden] {
+  display: none !important;
+}
+
+.mt-cs__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(var(--mt-ink-rgb), 0.4);
+  opacity: 0;
+  transition: opacity 300ms var(--mt-ease);
+}
+
+.mt-cs__panel {
+  position: relative;
+  width: calc(375 * var(--u));
+  max-height: 100vh;
+  max-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none; /* still scrollable in edge cases (long error text), never a visible bar */
+  background: var(--mt-cs-green);
+  transform: translateY(100%);
+  transition: transform 350ms var(--mt-ease);
+}
+.mt-cs__panel::-webkit-scrollbar {
+  display: none;
+}
+.mt-cs__panel.is-resizing {
+  overflow: hidden;
+  transition: transform 350ms var(--mt-ease), height 700ms var(--mt-cs-ease);
+}
+.mt-cs__panel:focus {
+  outline: none;
+}
+.mt-cs--open .mt-cs__scrim {
+  opacity: 1;
+}
+.mt-cs--open .mt-cs__panel {
+  transform: none;
+}
+
+.mt-cs__visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- stage: tree + envelope ---------- */
+
+.mt-cs__stage {
+  position: absolute;
+  top: 0;
+  left: calc(37.5 * var(--u));
+  width: calc(500 * var(--s));
+  height: calc(640 * var(--s));
+  overflow: hidden;
+  /* Mobile: the sheet's green, not black — the lifted stage's bottom edge lands on a sub-pixel and
+     its anti-aliased row would otherwise show as a dark hairline under the headline. */
+  background: var(--mt-cs-green);
+  transition: transform 800ms var(--mt-cs-ease);
+}
+.mt-cs.is-lift .mt-cs__stage {
+  transform: translateY(calc(-40.87 * var(--u)));
+}
+
+.mt-cs__canvas,
+.mt-cs__shade,
+.mt-cs__side {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Bottom darkening behind "EVERY DROP WINS" (desktop only, like the text). */
+.mt-cs__shade {
+  display: none;
+  background: linear-gradient(rgba(18, 15, 13, 0) 78%, rgba(18, 15, 13, 0.45));
+}
+
+.mt-cs__every-drop {
+  position: absolute;
+  top: calc(603.01 * var(--s));
+  left: calc(180.52 * var(--s));
+  display: none;
+  width: calc(139.47 * var(--s));
+  height: calc(8.16 * var(--s));
+}
+
+.mt-cs__brand {
+  position: absolute;
+  top: calc(27.51 * var(--s));
+  left: calc(101.78 * var(--s));
+  display: block;
+  width: calc(278.54 * var(--s));
+  height: calc(45.41 * var(--s));
+  transition: opacity 450ms ease;
+}
+.mt-cs.is-lift .mt-cs__brand {
+  opacity: 0;
+}
+
+/* Mobile: the tree fades into the sheet's green at both sides and under its foot. */
+.mt-cs__side {
+  background: linear-gradient(
+    to right,
+    var(--mt-cs-green),
+    rgba(17, 36, 26, 0) calc(53.33 * var(--s)),
+    rgba(17, 36, 26, 0) calc(446.67 * var(--s)),
+    var(--mt-cs-green)
+  );
+}
+.mt-cs__fade {
+  position: absolute;
+  top: calc(363.41 * var(--s));
+  left: 0;
+  width: 100%;
+  height: calc(400 * var(--s));
+  background: linear-gradient(rgba(11, 35, 23, 0), var(--mt-cs-green) calc(133.33 * var(--s)), var(--mt-cs-green));
+  transition: top 800ms var(--mt-cs-ease);
+}
+.mt-cs.is-lift .mt-cs__fade {
+  top: calc(431.52 * var(--s));
+}
+.mt-cs.is-won .mt-cs__fade {
+  top: calc(449.28 * var(--s));
+}
+
+/* ---------- close ---------- */
+
+.mt-cs__close {
+  position: absolute;
+  top: calc(6 * var(--u));
+  left: calc(336 * var(--u));
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(34 * var(--u));
+  height: calc(34 * var(--u));
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+}
+.mt-cs__close svg {
+  display: block;
+  width: calc(14 * var(--u));
+  height: calc(14 * var(--u));
+  overflow: visible;
+  stroke-width: 1.25;
+}
+
+/* ---------- content ---------- */
+
+.mt-cs__content {
+  position: relative;
+  z-index: 2;
+  color: #fff;
+}
+
+.mt-cs__logo {
+  display: none;
+}
+
+/* Views stack; the active one is in flow, the others fade out on top of it (result fades in
+   over the form as the envelope opens, 0.6s as in the demo). Inactive views are clipped to the
+   active view's box (bottom: 0 + overflow hidden) so a taller hidden view (the 609px form behind
+   a 531px coupon result) can't leave blank space / a scrollbar under the sheet. */
+.mt-cs__view {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  padding: 0 calc(20 * var(--u)) calc(22 * var(--u));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 450ms ease, visibility 0s linear 600ms;
+}
+.mt-cs[data-cs-state='form'] .mt-cs__view--form,
+.mt-cs[data-cs-state='result'] .mt-cs__view--result,
+.mt-cs[data-cs-state='member'] .mt-cs__view--member {
+  position: relative;
+  overflow: visible;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 600ms ease;
+}
+
+.mt-cs__view--form {
+  padding-top: calc(320 * var(--u));
+}
+.mt-cs__view--member {
+  padding-top: calc(306 * var(--u));
+  padding-bottom: calc(29 * var(--u));
+}
+.mt-cs__view--result {
+  padding-top: calc(282.7 * var(--u));
+  padding-bottom: calc(22.3 * var(--u));
+}
+
+.mt-cs__headline {
+  position: relative;
+  margin: 0;
+}
+.mt-cs__headline img {
+  position: absolute;
+  display: block;
+  max-width: none;
+}
+.mt-cs__pc {
+  display: none !important;
+}
+.mt-cs__headline--wish {
+  height: calc(45 * var(--u));
+}
+.mt-cs__headline--wish .mt-cs__mobile {
+  top: calc(-11.06 * var(--u));
+  left: calc(13.48 * var(--u));
+  width: calc(305.46 * var(--u));
+  height: calc(51.59 * var(--u));
+}
+.mt-cs__headline--surprise {
+  height: calc(76 * var(--u));
+}
+.mt-cs__headline--surprise .mt-cs__mobile {
+  top: calc(-8.43 * var(--u));
+  left: calc(56.17 * var(--u));
+  width: calc(222.42 * var(--u));
+  height: calc(86.63 * var(--u));
+}
+
+.mt-cs__text {
+  margin: calc(12 * var(--u)) 0 0;
+  font-family: var(--mt-font-body);
+  font-size: calc(13 * var(--u));
+  line-height: calc(20 * var(--u));
+}
+.mt-cs__view--result .mt-cs__text {
+  font-size: calc(14 * var(--u));
+}
+
+/* ---------- form ---------- */
+
+.mt-cs__form {
+  margin: 0;
+}
+
+.mt-cs__field {
+  display: block;
+  width: 100%;
+  height: calc(46 * var(--u));
+  margin: calc(12 * var(--u)) 0 0;
+  padding: 0 calc(16 * var(--u));
+  border: 1px solid #d9dcd5;
+  border-radius: 2px;
+  background: #fff;
+  color: var(--mt-ink);
+  font-family: var(--mt-font-body);
+  font-size: max(16px, calc(14 * var(--u)));
+  line-height: calc(17.9 * var(--u));
+  box-shadow: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.mt-cs__field::placeholder {
+  color: #818a7d;
+  opacity: 1;
+}
+.mt-cs__field:focus {
+  outline: none;
+  border-color: #818a7d;
+}
+.mt-cs__field.is-invalid {
+  border-color: var(--mt-cs-red);
+}
+
+.mt-cs__error {
+  margin: calc(6 * var(--u)) 0 0;
+  color: var(--mt-cs-error);
+  font-family: var(--mt-font-body);
+  font-size: calc(12 * var(--u));
+  line-height: calc(16 * var(--u));
+}
+
+.mt-cs__consent {
+  position: relative;
+  display: flex;
+  gap: calc(8 * var(--u));
+  margin: calc(12 * var(--u)) 0 0;
+  font-family: var(--mt-font-body);
+  font-size: calc(11 * var(--u));
+  line-height: calc(16 * var(--u));
+  cursor: pointer;
+}
+.mt-cs__consent input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.mt-cs__box {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: calc(14 * var(--u));
+  height: calc(14 * var(--u));
+  margin-top: calc(1 * var(--u));
+  border: 1px solid #818a7d;
+  border-radius: 2px;
+  background: #fff;
+  color: var(--mt-ink);
+}
+.mt-cs__box svg {
+  width: calc(8 * var(--u));
+  height: calc(5.4 * var(--u));
+  opacity: 0;
+}
+.mt-cs__consent input:checked + .mt-cs__box svg {
+  opacity: 1;
+}
+.mt-cs__consent input:focus-visible + .mt-cs__box {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.mt-cs__consent.is-invalid .mt-cs__box {
+  border-color: var(--mt-cs-red);
+}
+
+.mt-cs__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: calc(46 * var(--u));
+  margin: calc(10 * var(--u)) 0 0;
+  padding: 0;
+  border: 1px solid var(--mt-cs-red);
+  border-radius: 0;
+  background: var(--mt-cs-red);
+  color: var(--mt-cs-cream);
+  font-family: var(--mt-font-mono);
+  font-size: calc(13 * var(--u));
+  line-height: calc(16.9 * var(--u));
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+.mt-cs__btn:disabled {
+  cursor: default;
+}
+.mt-cs__btn--shake {
+  margin-top: calc(14 * var(--u));
+}
+.mt-cs__btn--ghost {
+  border-color: currentColor;
+  background: transparent;
+  color: inherit;
+}
+
+.mt-cs__fine {
+  margin: calc(12 * var(--u)) 0 0;
+  font-family: var(--mt-font-body);
+  font-size: calc(11 * var(--u));
+  line-height: calc(16 * var(--u));
+}
+.mt-cs__fine a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+/* Line breaks as drawn: mobile after "See", desktop after "and". */
+.mt-cs__br-pc {
+  display: none;
+}
+
+/* ---------- result ---------- */
+
+.mt-cs__gift {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  height: calc(56 * var(--u));
+  margin: calc(16 * var(--u)) 0 0;
+  padding: 0 calc(10 * var(--u));
+  border: 1px solid #e2ded6;
+  border-radius: 2px;
+  background: #fff;
+  color: var(--mt-ink);
+  text-decoration: none;
+}
+.mt-cs__gift-media {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: calc(36 * var(--u));
+  height: calc(36 * var(--u));
+  overflow: hidden;
+  border-radius: 2px;
+  background: #f3eee4;
+}
+.mt-cs__gift-mark {
+  display: block;
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
+}
+.mt-cs__gift-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mt-cs__gift-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.mt-cs__gift-name {
+  font-family: var(--mt-font-body);
+  font-size: calc(13 * var(--u));
+  line-height: calc(18 * var(--u));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mt-cs__gift-note {
+  margin-top: calc(1 * var(--u));
+  color: #7a7d77;
+  font-family: var(--mt-font-body);
+  font-size: calc(11 * var(--u));
+  line-height: calc(16 * var(--u));
+}
+
+.mt-cs__code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(46 * var(--u));
+  margin: calc(16 * var(--u)) 0 0;
+  padding: 0 calc(16 * var(--u));
+  border: 1px dashed var(--mt-cs-red);
+  border-radius: 2px;
+  background: #fff;
+}
+.mt-cs__gift:not([hidden]) + .mt-cs__code {
+  margin-top: calc(12 * var(--u));
+}
+.mt-cs__code-value {
+  color: var(--mt-ink);
+  font-family: var(--mt-font-mono);
+  font-size: calc(14 * var(--u));
+  line-height: calc(18.2 * var(--u));
+  letter-spacing: 1.5px;
+}
+.mt-cs__copy {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mt-cs-red);
+  font-family: var(--mt-font-mono);
+  font-size: calc(11 * var(--u));
+  line-height: calc(14.3 * var(--u));
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* ---------- already subscribed (Figma 2326:30 / 2326:165) ---------- */
+
+.mt-cs__headline--member {
+  height: calc(76 * var(--u));
+}
+.mt-cs__headline--member .mt-cs__mobile {
+  top: calc(-8.43 * var(--u));
+  left: calc(64.9 * var(--u));
+  width: calc(206.37 * var(--u));
+  height: calc(78.79 * var(--u));
+}
+.mt-cs__view--member .mt-cs__text {
+  margin-top: calc(10 * var(--u));
+  font-size: calc(14 * var(--u));
+}
+.mt-cs__member-actions {
+  display: flex;
+  flex-direction: column;
+  margin-top: calc(6 * var(--u));
+}
+.mt-cs__member-actions .mt-cs__btn--ghost {
+  border-color: #fff;
+  color: #fff;
+}
+.mt-cs__link {
+  align-self: center;
+  margin-top: calc(16 * var(--u));
+  color: inherit;
+  font-family: var(--mt-font-mono);
+  font-size: calc(11 * var(--u));
+  line-height: calc(14.3 * var(--u));
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .mt-cs__btn:not(:disabled):hover {
+    opacity: 0.9;
+  }
+  .mt-cs__copy:hover,
+  .mt-cs__link:hover {
+    text-decoration: none;
+  }
+}
+
+/* ================= desktop ================= */
+
+@media (min-width: 1024px) {
+  .mt-cs {
+    --s: 1px;
+    --mt-cs-error: var(--mt-cs-red);
+    align-items: center;
+  }
+
+  .mt-cs__panel {
+    width: 1000px;
+    height: 640px;
+    max-height: none;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--mt-paper);
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 300ms var(--mt-ease), transform 350ms var(--mt-ease);
+  }
+
+  .mt-cs__stage {
+    left: 0;
+    background: #000;
+  }
+  .mt-cs.is-lift .mt-cs__stage {
+    transform: none;
+  }
+  .mt-cs__shade,
+  .mt-cs__every-drop {
+    display: block;
+  }
+  .mt-cs__side,
+  .mt-cs__fade {
+    display: none;
+  }
+
+  .mt-cs__close {
+    top: 10px;
+    left: 956px;
+    width: 34px;
+    height: 34px;
+    color: var(--mt-ink);
+  }
+  .mt-cs__close svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .mt-cs__content {
+    position: absolute;
+    top: 0;
+    left: 500px;
+    width: 500px;
+    height: 640px;
+    color: #4a4d48;
+  }
+
+  .mt-cs__logo {
+    position: absolute;
+    top: 59px;
+    left: 176px;
+    display: flex;
+    justify-content: center;
+    width: 148px;
+    height: 26px;
+    color: var(--mt-ink);
+  }
+  .mt-cs__logo img {
+    display: block;
+    width: 148px;
+    height: auto;
+  }
+
+  .mt-cs__view {
+    padding: 0 48px;
+  }
+  .mt-cs__view--form {
+    padding-top: 178px;
+  }
+  .mt-cs__view--result,
+  .mt-cs__view--member {
+    padding: 172px 48px 0 84px;
+  }
+  .mt-cs__view--member {
+    padding-top: 178px;
+  }
+
+  .mt-cs__pc {
+    display: block !important;
+  }
+  .mt-cs__mobile {
+    display: none !important;
+  }
+  .mt-cs__headline--wish {
+    height: 137px;
+  }
+  .mt-cs__headline--wish .mt-cs__pc {
+    top: -16.37px;
+    left: 65.2px;
+    width: 271.68px;
+    height: 144.09px;
+  }
+  .mt-cs__headline--surprise {
+    height: 121px;
+  }
+  .mt-cs__headline--surprise .mt-cs__pc {
+    top: -14.07px;
+    left: 1.38px;
+    width: 354.76px;
+    height: 139.15px;
+  }
+
+  .mt-cs__text {
+    margin-top: 30px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .mt-cs__view--result .mt-cs__text {
+    margin-top: 39px;
+    font-size: 14px;
+  }
+
+  .mt-cs__field {
+    height: 48px;
+    margin-top: 15px;
+    padding: 0 16px;
+    font-size: 14px;
+    line-height: 17.9px;
+  }
+  .mt-cs__error {
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .mt-cs__consent {
+    gap: 8px;
+    margin-top: 12px;
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .mt-cs__box {
+    width: 14px;
+    height: 14px;
+    margin-top: 1px;
+  }
+  .mt-cs__box svg {
+    width: 8px;
+    height: 5.4px;
+  }
+
+  .mt-cs__btn {
+    height: 49px;
+    margin-top: 12px;
+    font-size: 13px;
+    line-height: 16.9px;
+  }
+  .mt-cs__btn--shake {
+    height: 48px;
+    margin-top: 16px;
+  }
+
+  .mt-cs__fine {
+    margin-top: 12px;
+    color: #818a7d;
+    font-size: 11px;
+    line-height: 16px;
+  }
+  .mt-cs__br-pc {
+    display: inline;
+  }
+  .mt-cs__br-mobile {
+    display: none;
+  }
+
+  .mt-cs__gift {
+    gap: 12px;
+    height: 56px;
+    margin-top: 20px;
+    padding: 0 10px;
+  }
+  .mt-cs__gift-media {
+    width: 36px;
+    height: 36px;
+  }
+  .mt-cs__gift-mark {
+    width: 20px;
+    height: 20px;
+  }
+  .mt-cs__gift-name {
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .mt-cs__gift-note {
+    margin-top: 1px;
+    font-size: 11px;
+    line-height: 16px;
+  }
+
+  .mt-cs__code {
+    height: 49px;
+    margin-top: 26px;
+    padding: 0 16px;
+  }
+  .mt-cs__gift:not([hidden]) + .mt-cs__code {
+    margin-top: 12px;
+  }
+  .mt-cs__code-value {
+    font-size: 14px;
+    line-height: 18.2px;
+  }
+  .mt-cs__copy {
+    font-size: 11px;
+    line-height: 14.3px;
+  }
+
+  .mt-cs__headline--member {
+    height: 121px;
+  }
+  .mt-cs__headline--member .mt-cs__pc {
+    top: -14.07px;
+    left: 1.38px;
+    width: 329.16px;
+    height: 126.65px;
+  }
+  .mt-cs__view--member .mt-cs__text {
+    margin-top: 39px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .mt-cs__member-actions {
+    margin-top: 12px;
+  }
+  .mt-cs__link {
+    margin-top: 20px;
+    color: var(--mt-cs-red);
+    font-size: 11px;
+    line-height: 14.3px;
+  }
+  .mt-cs__member-actions .mt-cs__btn--ghost {
+    border-color: var(--mt-cs-red);
+    color: var(--mt-cs-red);
+  }
+
+  .mt-cs--open .mt-cs__panel {
+    opacity: 1;
+    transform: none;
+  }
+}
