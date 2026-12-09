@@ -186,6 +186,7 @@ if (!window.mtMotionInit) {
   document.addEventListener('scroll', onScroll, { capture: true, passive: true });
   window.addEventListener('resize', onScroll);
 
+  const AUTO_MIN_SPAN = 48;
   const autoState = new WeakMap();
   let autoRows = [];
 
@@ -272,7 +273,9 @@ if (!window.mtMotionInit) {
       const state = autoState.get(row);
       if (!state || !state.visible || row.hidden || !row.isConnected || state.max <= 0) return;
       // data-autoplay="0": arrow-only row — tweens on arrow clicks, never drifts on its own.
-      const speed = row.dataset.autoplay === '0' ? 0 : Number(row.dataset.autoplay) || 30;
+      // A row that overflows by only a few px would ping-pong between 0 and max every
+      // fraction of a second and read as jitter, so it doesn't drift either (arrows still work).
+      const speed = row.dataset.autoplay === '0' || state.max < AUTO_MIN_SPAN ? 0 : Number(row.dataset.autoplay) || 30;
       if (!speed && !state.tween) return;
       live = true;
       if (state.tween) {

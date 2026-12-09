@@ -1,9 +1,12 @@
 /*
   Christmas spin popup (Figma 2278:879 "圣诞新客弹窗 · 实景预览"; motion from the designer's demo).
-  Desktop (≥ 1024px): 1000×640 dialog, left 500 = tree stage, right 500 = content; px as drawn.
-  Mobile (< 1024px): 375-wide bottom sheet, every value "design px × --u" (--u = sheet / 375,
-  the sheet stops growing at 560px). The stage is the desktop's 500×640 panel drawn at 0.6
-  (--s = one desktop stage px), centred, as in the demo.
+  Desktop (≥ 1024px): fixed 915×586 dialog (Figma 2026-12-09: the 1000×640 drawing × 0.915),
+  left half = tree stage, right half = content; every value "1000×640 design px × --d".
+  Phones (< 768px): full-width bottom sheet, every value "design px × --u". --u is 1 from 375px
+  up (iPhone 16 393 drawing: nothing grows, the fields/buttons just get wider, the tree and the
+  headlines stay centred); below 375px wide or on short screens --u shrinks so nothing scrolls.
+  Tablets (768–1023): 375 × --u wide sheet sized by height (85%), unchanged.
+  The stage is the desktop's 500×640 panel drawn at 0.6 (--s = one desktop stage px), centred.
   Headlines and the card text are outlined SVGs exported from Figma (no web fonts).
 */
 
@@ -15,7 +18,7 @@
 }
 
 .mt-cs {
-  --u: calc(min(100vw, 560px) / 375);
+  --u: calc(min(100vw, 375px) / 375);
   --s: calc(0.6 * var(--u));
   --mt-cs-red: #a4161a;
   --mt-cs-green: #11241a;
@@ -34,10 +37,11 @@
   display: none;
 }
 
-/* Phones: never taller than the screen (landscape), so the entry sheet (609 design px) fits. */
+/* Phones: never taller than the screen (short phones / landscape), so the entry sheet (609
+   design px) fits. */
 @supports (height: 100dvh) {
   .mt-cs {
-    --u: calc(min(100vw, 560px, 100dvh * 375 / 609) / 375);
+    --u: calc(min(100vw, 375px, 100dvh * 375 / 609) / 375);
   }
 }
 /* 768–1023 (tablets): still the bottom sheet, sized by height — the entry state is 85% of the
@@ -66,7 +70,7 @@
 
 .mt-cs__panel {
   position: relative;
-  width: calc(375 * var(--u));
+  width: 100%;
   max-height: 100vh;
   max-height: 100dvh;
   overflow-x: hidden;
@@ -79,6 +83,12 @@
 }
 .mt-cs__panel::-webkit-scrollbar {
   display: none;
+}
+/* Tablets keep the 375-wide sheet, scaled by height (see --u above). */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .mt-cs__panel {
+    width: calc(375 * var(--u));
+  }
 }
 .mt-cs__panel.is-resizing {
   overflow: hidden;
@@ -108,7 +118,7 @@
 .mt-cs__stage {
   position: absolute;
   top: 0;
-  left: calc(37.5 * var(--u));
+  left: calc(50% - 250 * var(--s));
   width: calc(500 * var(--s));
   height: calc(640 * var(--s));
   overflow: hidden;
@@ -191,7 +201,7 @@
 .mt-cs__close {
   position: absolute;
   top: calc(6 * var(--u));
-  left: calc(336 * var(--u));
+  right: calc(5 * var(--u));
   z-index: 3;
   display: flex;
   align-items: center;
@@ -281,7 +291,7 @@
 }
 .mt-cs__headline--wish .mt-cs__mobile {
   top: calc(-11.06 * var(--u));
-  left: calc(13.48 * var(--u));
+  left: calc(50% - 154.02 * var(--u)); /* 13.48 in the 335 content box, kept centred */
   width: calc(305.46 * var(--u));
   height: calc(51.59 * var(--u));
 }
@@ -290,7 +300,7 @@
 }
 .mt-cs__headline--surprise .mt-cs__mobile {
   top: calc(-8.43 * var(--u));
-  left: calc(56.17 * var(--u));
+  left: calc(50% - 111.33 * var(--u)); /* 56.17 in the 335 content box */
   width: calc(222.42 * var(--u));
   height: calc(86.63 * var(--u));
 }
@@ -544,7 +554,7 @@
 }
 .mt-cs__headline--member .mt-cs__mobile {
   top: calc(-8.43 * var(--u));
-  left: calc(64.9 * var(--u));
+  left: calc(50% - 102.6 * var(--u)); /* 64.9 in the 335 content box */
   width: calc(206.37 * var(--u));
   height: calc(78.79 * var(--u));
 }
@@ -588,14 +598,15 @@
 
 @media (min-width: 1024px) {
   .mt-cs {
-    --s: 1px;
+    --d: 0.915px; /* one 1000×640 design px in the 915×586 dialog */
+    --s: var(--d);
     --mt-cs-error: var(--mt-cs-red);
     align-items: center;
   }
 
   .mt-cs__panel {
-    width: 1000px;
-    height: 640px;
+    width: calc(1000 * var(--d));
+    height: calc(640 * var(--d));
     max-height: none;
     overflow: hidden;
     border-radius: 4px;
@@ -622,54 +633,54 @@
   }
 
   .mt-cs__close {
-    top: 10px;
-    left: 956px;
-    width: 34px;
-    height: 34px;
+    top: calc(10 * var(--d));
+    right: calc(10 * var(--d));
+    width: calc(34 * var(--d));
+    height: calc(34 * var(--d));
     color: var(--mt-ink);
   }
   .mt-cs__close svg {
-    width: 14px;
-    height: 14px;
+    width: calc(14 * var(--d));
+    height: calc(14 * var(--d));
   }
 
   .mt-cs__content {
     position: absolute;
     top: 0;
-    left: 500px;
-    width: 500px;
-    height: 640px;
+    left: calc(500 * var(--d));
+    width: calc(500 * var(--d));
+    height: calc(640 * var(--d));
     color: #4a4d48;
   }
 
   .mt-cs__logo {
     position: absolute;
-    top: 59px;
-    left: 176px;
+    top: calc(59 * var(--d));
+    left: calc(176 * var(--d));
     display: flex;
     justify-content: center;
-    width: 148px;
-    height: 26px;
+    width: calc(148 * var(--d));
+    height: calc(26 * var(--d));
     color: var(--mt-ink);
   }
   .mt-cs__logo img {
     display: block;
-    width: 148px;
+    width: calc(148 * var(--d));
     height: auto;
   }
 
   .mt-cs__view {
-    padding: 0 48px;
+    padding: 0 calc(48 * var(--d));
   }
   .mt-cs__view--form {
-    padding-top: 178px;
+    padding-top: calc(178 * var(--d));
   }
   .mt-cs__view--result,
   .mt-cs__view--member {
-    padding: 172px 48px 0 84px;
+    padding: calc(172 * var(--d)) calc(48 * var(--d)) 0 calc(84 * var(--d));
   }
   .mt-cs__view--member {
-    padding-top: 178px;
+    padding-top: calc(178 * var(--d));
   }
 
   .mt-cs__pc {
@@ -679,78 +690,78 @@
     display: none !important;
   }
   .mt-cs__headline--wish {
-    height: 137px;
+    height: calc(137 * var(--d));
   }
   .mt-cs__headline--wish .mt-cs__pc {
-    top: -16.37px;
-    left: 65.2px;
-    width: 271.68px;
-    height: 144.09px;
+    top: calc(-16.37 * var(--d));
+    left: calc(65.2 * var(--d));
+    width: calc(271.68 * var(--d));
+    height: calc(144.09 * var(--d));
   }
   .mt-cs__headline--surprise {
-    height: 121px;
+    height: calc(121 * var(--d));
   }
   .mt-cs__headline--surprise .mt-cs__pc {
-    top: -14.07px;
-    left: 1.38px;
-    width: 354.76px;
-    height: 139.15px;
+    top: calc(-14.07 * var(--d));
+    left: calc(1.38 * var(--d));
+    width: calc(354.76 * var(--d));
+    height: calc(139.15 * var(--d));
   }
 
   .mt-cs__text {
-    margin-top: 30px;
-    font-size: 14px;
-    line-height: 20px;
+    margin-top: calc(30 * var(--d));
+    font-size: calc(14 * var(--d));
+    line-height: calc(20 * var(--d));
   }
   .mt-cs__view--result .mt-cs__text {
-    margin-top: 39px;
-    font-size: 14px;
+    margin-top: calc(39 * var(--d));
+    font-size: calc(14 * var(--d));
   }
 
   .mt-cs__field {
-    height: 48px;
-    margin-top: 15px;
-    padding: 0 16px;
-    font-size: 14px;
-    line-height: 17.9px;
+    height: calc(48 * var(--d));
+    margin-top: calc(15 * var(--d));
+    padding: 0 calc(16 * var(--d));
+    font-size: calc(14 * var(--d));
+    line-height: calc(17.9 * var(--d));
   }
   .mt-cs__error {
-    margin-top: 6px;
-    font-size: 12px;
-    line-height: 16px;
+    margin-top: calc(6 * var(--d));
+    font-size: calc(12 * var(--d));
+    line-height: calc(16 * var(--d));
   }
   .mt-cs__consent {
-    gap: 8px;
-    margin-top: 12px;
-    font-size: 12px;
-    line-height: 16px;
+    gap: calc(8 * var(--d));
+    margin-top: calc(12 * var(--d));
+    font-size: calc(12 * var(--d));
+    line-height: calc(16 * var(--d));
   }
   .mt-cs__box {
-    width: 14px;
-    height: 14px;
-    margin-top: 1px;
+    width: calc(14 * var(--d));
+    height: calc(14 * var(--d));
+    margin-top: calc(1 * var(--d));
   }
   .mt-cs__box svg {
-    width: 8px;
-    height: 5.4px;
+    width: calc(8 * var(--d));
+    height: calc(5.4 * var(--d));
   }
 
   .mt-cs__btn {
-    height: 49px;
-    margin-top: 12px;
-    font-size: 13px;
-    line-height: 16.9px;
+    height: calc(49 * var(--d));
+    margin-top: calc(12 * var(--d));
+    font-size: calc(13 * var(--d));
+    line-height: calc(16.9 * var(--d));
   }
   .mt-cs__btn--shake {
-    height: 48px;
-    margin-top: 16px;
+    height: calc(48 * var(--d));
+    margin-top: calc(16 * var(--d));
   }
 
   .mt-cs__fine {
-    margin-top: 12px;
+    margin-top: calc(12 * var(--d));
     color: #818a7d;
-    font-size: 11px;
-    line-height: 16px;
+    font-size: calc(11 * var(--d));
+    line-height: calc(16 * var(--d));
   }
   .mt-cs__br-pc {
     display: inline;
@@ -760,68 +771,68 @@
   }
 
   .mt-cs__gift {
-    gap: 12px;
-    height: 56px;
-    margin-top: 20px;
-    padding: 0 10px;
+    gap: calc(12 * var(--d));
+    height: calc(56 * var(--d));
+    margin-top: calc(20 * var(--d));
+    padding: 0 calc(10 * var(--d));
   }
   .mt-cs__gift-media {
-    width: 36px;
-    height: 36px;
+    width: calc(36 * var(--d));
+    height: calc(36 * var(--d));
   }
   .mt-cs__gift-mark {
-    width: 20px;
-    height: 20px;
+    width: calc(20 * var(--d));
+    height: calc(20 * var(--d));
   }
   .mt-cs__gift-name {
-    font-size: 13px;
-    line-height: 18px;
+    font-size: calc(13 * var(--d));
+    line-height: calc(18 * var(--d));
   }
   .mt-cs__gift-note {
-    margin-top: 1px;
-    font-size: 11px;
-    line-height: 16px;
+    margin-top: calc(1 * var(--d));
+    font-size: calc(11 * var(--d));
+    line-height: calc(16 * var(--d));
   }
 
   .mt-cs__code {
-    height: 49px;
-    margin-top: 26px;
-    padding: 0 16px;
+    height: calc(49 * var(--d));
+    margin-top: calc(26 * var(--d));
+    padding: 0 calc(16 * var(--d));
   }
   .mt-cs__gift:not([hidden]) + .mt-cs__code {
-    margin-top: 12px;
+    margin-top: calc(12 * var(--d));
   }
   .mt-cs__code-value {
-    font-size: 14px;
-    line-height: 18.2px;
+    font-size: calc(14 * var(--d));
+    line-height: calc(18.2 * var(--d));
   }
   .mt-cs__copy {
-    font-size: 11px;
-    line-height: 14.3px;
+    font-size: calc(11 * var(--d));
+    line-height: calc(14.3 * var(--d));
   }
 
   .mt-cs__headline--member {
-    height: 121px;
+    height: calc(121 * var(--d));
   }
   .mt-cs__headline--member .mt-cs__pc {
-    top: -14.07px;
-    left: 1.38px;
-    width: 329.16px;
-    height: 126.65px;
+    top: calc(-14.07 * var(--d));
+    left: calc(1.38 * var(--d));
+    width: calc(329.16 * var(--d));
+    height: calc(126.65 * var(--d));
   }
   .mt-cs__view--member .mt-cs__text {
-    margin-top: 39px;
-    font-size: 14px;
-    line-height: 20px;
+    margin-top: calc(39 * var(--d));
+    font-size: calc(14 * var(--d));
+    line-height: calc(20 * var(--d));
   }
   .mt-cs__member-actions {
-    margin-top: 12px;
+    margin-top: calc(12 * var(--d));
   }
   .mt-cs__link {
-    margin-top: 20px;
+    margin-top: calc(20 * var(--d));
     color: var(--mt-cs-red);
-    font-size: 11px;
-    line-height: 14.3px;
+    font-size: calc(11 * var(--d));
+    line-height: calc(14.3 * var(--d));
   }
   .mt-cs__member-actions .mt-cs__btn--ghost {
     border-color: var(--mt-cs-red);
