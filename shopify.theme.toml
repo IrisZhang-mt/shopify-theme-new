@@ -1,37 +1,15 @@
-# Default store/theme for this project. Applied automatically by the Shopify
-# CLI when no -e/--environment flag is passed, so `shopify theme dev` /
-# `shopify theme push` no longer need --store/--theme typed out each time.
-#
-# `theme` is pinned to "新主题-开发环境-Iris" (#161580155126), a dedicated
-# unpublished theme for the shopify-theme-new rebuild. This is deliberate:
-# leaving `theme` unset makes `shopify theme dev` create a fresh temporary
-# theme by duplicating whatever theme is currently LIVE on the store (the
-# old shopify-theme-old codebase) as its base, then overlaying local files
-# on top — silently pulling in the old theme's leftover templates and
-# settings_data.json. Pinning to this theme keeps local dev fully isolated
-# from the live/old theme.
+# US 店铺本地开发命令行：shopify theme dev  ，指定的开发主题 id = 161580155126
 [environments.default]
 store = "moody-tiger-athletics.myshopify.com"
-theme = "169681486070"
+theme = "161580155126"
 
-# Dev store for BF Spin & Win backend integration (Lily's App Proxy, test
-# orders). Use explicitly: `shopify theme dev -e dev` / `shopify theme push -e dev`.
-# `theme` is pinned to "BF Spin 开发" (#167518339158, unpublished) so
-# `theme dev -e dev` never spawns a fresh duplicate.
+# dev 店铺本地开发命令行：shopify theme dev -e dev  ，指定的开发主题 id = 167518339158
 [environments.dev]
 store = "moodytiger-us-dev.myshopify.com"
 theme = "167518339158"
 
-# 拉取线上（当前已发布）主题的「运营配置」到本地，只读用途：
-#   shopify theme pull -e prdconfig
-# 快捷命令（定义在 PowerShell $PROFILE，任意目录可用，额外参数会透传）：
-#   pull-prdconfig            # 例：pull-prdconfig --force
-# 拉之前确认目标主题：shopify theme list --role live
-# 运营配置 = 主题编辑器里改出来的 JSON：settings_data.json、模板 JSON、
-# section group JSON。代码文件（liquid/assets/schema/locales）不在范围内。
-# `live = true` 跟随当前发布的主题，不写死 id（线上主题经常切换）。
-# `nodelete = true`：本地有、线上没有的模板（如开发中的新模板）不会被删。
-# ⚠️ 只用于 pull。不要执行 `shopify theme push -e prdconfig`——那会写线上主题。
+# 拉取线上（当前已发布）主题的「运营配置」到本地的命令行：shopify theme pull -e prdconfig（或快捷命令 pull-prdconfig）
+# ⚠️ 只用于 pull，不要 push -e prdconfig（会写线上主题）
 [environments.prdconfig]
 store = "moody-tiger-athletics.myshopify.com"
 live = true
