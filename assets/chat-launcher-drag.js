@@ -18,7 +18,8 @@
 // 由 Inbox shadow 内的 DOM 变化（MutationObserver）、拖动/吸边结束、视口变化触发。全程事件驱动，没有轮询。
 (() => {
   const KEY = 'mt_chat_launcher_pos';
-  const EDGE = 20; // 与 Inbox 按钮默认边距一致
+  const EDGE = 20; // 与 Inbox 按钮默认边距一致（垂直方向的上边距也用它）
+  const SIDE_EDGE = 12; // 拖动/吸边时左右的边距，与 CSS 的 --mt-chat-gap 一致
   const THRESHOLD = 5; // 移动超过此距离才算拖动，否则是点击
   const DEFAULT_H = 46; // 按钮还未渲染时用于垂直范围估算的高度
   // × 摆放与 Rewards（Smile）关闭按钮一致（smile-launcher-close.js）：可见圆在按钮外侧、间隔 GAP、顶部与按钮齐平。
@@ -128,6 +129,7 @@
     const btn = findButton();
     if (
       !btn ||
+      !root.hasAttribute('data-mt-chat-styled') ||
       drag ||
       isCollapsed() ||
       isChatOpen() ||
@@ -172,6 +174,39 @@
     });
   };
 
+  // ---- 按钮外观：只留图标（圆形）、图标放大 ----
+  // .activator__label / .activator__icon 在 Inbox shadow 内且没有 part，外部 ::part 选不到 → 往 shadowRoot 注入样式。
+  // 文字用视觉隐藏而非 display:none：布局效果相同（绝对定位不占网格位），但保留按钮的无障碍名称。
+  // 圆形规则照搬 Inbox 自带的「label[hidden] 时变圆」规则（宽 = 高、去左右内边距、居中）。
+  const SHADOW_CSS = `
+    .activator__label {
+      position: absolute !important;
+      width: 1px; height: 1px; overflow: hidden;
+      clip-path: inset(50%); white-space: nowrap;
+    }
+    .activator:not(.activator--search, .activator--working) {
+      width: var(--private-activator-height);
+      padding-inline: 0;
+      justify-content: center;
+    }
+    .activator .activator__icon { width: 28px; height: 28px; color: rgba(0, 0, 0, 0.7); }
+  `;
+  let shadowSheet = null;
+  const styled = new WeakSet();
+  const injectStyle = (shadow) => {
+    if (!shadow || styled.has(shadow)) return;
+    styled.add(shadow);
+    try {
+      shadowSheet = shadowSheet || new CSSStyleSheet();
+      if (!shadowSheet.cssRules.length) shadowSheet.replaceSync(SHADOW_CSS);
+      shadow.adoptedStyleSheets = [...shadow.adoptedStyleSheets, shadowSheet];
+    } catch (e) {
+      const style = document.createElement('style');
+      style.textContent = SHADOW_CSS;
+      shadow.appendChild(style);
+    }
+  };
+
   let syncFrame = 0;
   const observed = new WeakSet();
   const observer = new MutationObserver(() => schedule());
@@ -186,9 +221,21 @@
     if (!host) return;
     root.setAttribute('data-mt-chat-ready', '');
     observe(host.shadowRoot, ['open', 'hidden']);
+    injectStyle(host.shadowRoot);
     if (host.shadowRoot) {
       // 首次点开后出现的 runtime 有自己的 shadow（按钮在里面）
-      host.shadowRoot.querySelectorAll('shopify-agent-runtime').forEach((el) => observe(el.shadowRoot, ['open', 'hidden']));
+      host.shadowRoot.querySelectorAll('shopify-agent-runtime').forEach((el) => {
+        observe(el.shadowRoot, ['open', 'hidden']);
+        injectStyle(el.shadowRoot);
+      });
+    }
+    // 按钮所在的 shadow 已注入样式 → 解除 CSS 里的防闪隐藏（打上后不再撤）
+    // 按钮若在其他嵌套 shadow 里，也直接往它所在的 shadow 注入，避免永远停在隐藏状态
+    const btn = findButton();
+    if (btn) {
+      const btnRoot = btn.getRootNode();
+      if (btnRoot instanceof ShadowRoot) injectStyle(btnRoot);
+      if (styled.has(btnRoot)) root.setAttribute('data-mt-chat-styled', '');
     }
     root.toggleAttribute('data-mt-chat-open', isChatOpen());
     placeBadge();
@@ -265,7 +312,7 @@
       root.setAttribute('data-mt-chat-shift', 'none'); // 拖动中改用 --mt-chat-x 的像素位移
     }
     e.preventDefault();
-    const x = Math.min(Math.max(drag.tx + dx, EDGE - drag.homeLeft), viewW() - EDGE - drag.w - drag.homeLeft);
+    const x = Math.min(Math.max(drag.tx + dx, SIDE_EDGE - drag.homeLeft), viewW() - SIDE_EDGE - drag.w - drag.homeLeft);
     const y = Math.min(Math.max(drag.ty + dy, EDGE - drag.homeTop), viewH() - EDGE - drag.h - drag.homeTop);
     drag.x = x;
     drag.y = y;

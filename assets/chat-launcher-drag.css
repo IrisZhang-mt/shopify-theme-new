@@ -5,7 +5,7 @@
     Inbox 入场动画占用 translate（launcher-arrival-rise）和 scale（.6 → 1），而 transform 合成在 scale 内层，
     会被一起缩放 —— 实测刷新后按钮从屏幕 60% 处滑到右侧。relative 偏移不参与 transform 合成，入场动画照常
   - left 里的 100% 是包含块 .activator-nudge 的宽度（fit-content = 按钮宽）
-  - 40px = 按钮距两侧各 20px（与 Inbox 的 --private-spacing-xl 一致）
+  - 20px = Inbox 原始位置距一侧的边距（--private-spacing-xl）；吸边后的边距是 --mt-chat-gap
   - --mt-chat-y / --mt-chat-x 由 chat-launcher-drag.js 写在 <html> 上
   - 宽度用 cqw（<shopify-chat> 自身宽度）：它 fixed inset:0，和 documentElement.clientWidth 不一定相等
     （本站实测 1440 vs 1425），按宿主宽度算才能和 Inbox 自己的 20px 边距对齐
@@ -22,15 +22,37 @@ shopify-chat::part(activator) {
   position: relative;
   left: var(--mt-chat-x, 0px);
   top: var(--mt-chat-y, 0px);
+  --mt-chat-gap: 12px;
+  /* 配色写死，不跟 Inbox 后台颜色配置走：覆盖 Inbox 按钮的前景/背景变量（含 --inverted-colors 的对调）；
+     图标颜色在 shadow 内另写（Inbox 图标用 fg 70% 混合，会叠加透明度），见 chat-launcher-drag.js 的 SHADOW_CSS */
+  --activator-bg: rgba(255, 255, 255, 0.7);
+  --activator-fg: rgba(0, 0, 0, 0.7);
 }
 
-/* 吸边后的水平位移：100% 是按钮自身宽度，不依赖按钮文字长度 */
+/* 防闪：Inbox 先按原样渲染（带 CHAT 文字、后台配色），等 JS 把样式注入它的 shadow 后才打 data-mt-chat-styled，
+   之前先隐藏按钮。只隐藏不改布局，入场动画照常在后台跑完 */
+html:not([data-mt-chat-styled]) shopify-chat::part(activator) {
+  visibility: hidden;
+}
+
+/* 吸边后的水平位移：100% 是按钮自身宽度，不依赖按钮文字长度。
+   吸边距离 --mt-chat-gap（12px，与 chat-launcher-drag.js 的 SIDE_EDGE 一致），比 Inbox 原始的 20px 更贴边；
+   home 是 Inbox 原始位置（距自身一侧 20px），所以同侧也要位移 20 - gap。
+   未拖过（无 data-mt-chat-side）时保持 Inbox 默认 20px，不动 */
+html:not([data-mt-chat-dragging])[data-mt-chat-shift='none'][data-mt-chat-side='right'] shopify-chat::part(activator) {
+  --mt-chat-x: calc(20px - var(--mt-chat-gap));
+}
+
+html:not([data-mt-chat-dragging])[data-mt-chat-shift='none'][data-mt-chat-side='left'] shopify-chat::part(activator) {
+  --mt-chat-x: calc(var(--mt-chat-gap) - 20px);
+}
+
 html[data-mt-chat-shift='right'] shopify-chat::part(activator) {
-  --mt-chat-x: calc(100cqw - 100% - 40px);
+  --mt-chat-x: calc(100cqw - 100% - 20px - var(--mt-chat-gap));
 }
 
 html[data-mt-chat-shift='left'] shopify-chat::part(activator) {
-  --mt-chat-x: calc(100% + 40px - 100cqw);
+  --mt-chat-x: calc(100% + 20px + var(--mt-chat-gap) - 100cqw);
 }
 
 html[data-mt-chat-dragging] shopify-chat::part(activator) {
@@ -54,7 +76,8 @@ html[data-mt-chat-collapsed] shopify-chat::part(activator) {
   display: none;
 }
 
-/* 右上角 × 角标：样式与 Rewards（Smile）关闭按钮统一（smile-launcher-close.css），改动时两处同步。
+/* 右上角 × 角标：样式与 Rewards（Smile）关闭按钮统一（smile-launcher-close.css），改动时两处同步；
+   例外：× 颜色按聊天按钮配色用黑 70%（Smile 是品牌橙）。
    fixed，位置由 JS 按按钮实际位置写 left/top（按钮外侧间隔 2px、顶部齐平；吸右时在按钮左侧）；
    可见圆 20px，点击区域 32px，inset 6px 与 chat-launcher-drag.js 的 BADGE_INSET 一致 */
 .mt-chat-hide {
@@ -70,7 +93,7 @@ html[data-mt-chat-collapsed] shopify-chat::part(activator) {
   padding: 0;
   border: 0;
   background: transparent;
-  color: #fd8204;
+  color: rgba(0, 0, 0, 0.7);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   animation: mt-chat-fade-in 0.15s ease-out;
