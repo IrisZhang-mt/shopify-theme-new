@@ -180,6 +180,26 @@ a.mt-plp__tile:focus-visible {
   line-height: var(--mt-p-leading);
 }
 
+/* Mobile: the title and the type tabs stick instead of the bar. The title's top padding scrolls away (negative
+   top), so only the heading stays; the tabs stick right under it. --mt-plp-title-h is the title's height from
+   plp.js, the fallback assumes a one-line heading. */
+@media screen and (max-width: 749px) {
+  .mt-plp__title {
+    position: sticky;
+    top: calc(var(--mt-header-h) - 3.125rem);
+    background: var(--mt-paper);
+  }
+  .mt-plp__tabs-stage {
+    position: sticky;
+    top: calc(var(--mt-header-h) + var(--mt-plp-title-h, var(--mt-h-s-size) * var(--mt-h-s-leading) + 3.75rem) - 3.125rem);
+    z-index: 4;
+    background: var(--mt-paper);
+  }
+  .mt-plp__bar {
+    position: static;
+  }
+}
+
 .mt-plp__toggle {
   padding: 0;
   border: 0;

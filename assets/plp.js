@@ -334,7 +334,16 @@ if (!window.mtPlpInit) {
     row.scrollLeft += tabBox.left - rowBox.left - (rowBox.width - tabBox.width) / 2;
   };
 
+  // Mobile sticky offset for the tab stage (plp.css): the title's height, kept current as it wraps or resizes.
+  const titleResize = new ResizeObserver((entries) =>
+    entries.forEach((entry) => {
+      if (!entry.target.isConnected) return titleResize.unobserve(entry.target);
+      entry.target.closest('[data-plp]')?.style.setProperty('--mt-plp-title-h', `${entry.target.offsetHeight}px`);
+    })
+  );
+
   const bindTabRows = (root) => {
+    root.querySelectorAll('[data-plp] > .mt-plp__title').forEach((title) => titleResize.observe(title));
     root.querySelectorAll('[data-plp-tabs]').forEach((row) => {
       if (row.dataset.plpTabsBound) return;
       row.dataset.plpTabsBound = 'true';
