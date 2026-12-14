@@ -211,9 +211,10 @@
       "one": "{{ count }} review",
       "other": "{{ count }} reviews"
     },
-    "photos_title": "Customer photos ({{ count }})",
+    "photos_title": "Customer photos",
     "photos_word": "Photos",
     "photo_label": "Open photo {{ index }} of {{ count }}",
+    "wall_photo_label": "Open customer photo {{ index }}",
     "view_all": "View all",
     "showing_star": "Showing {{ star }}-star reviews ({{ count }})",
     "showing_photos": "Showing reviews with photos ({{ count }})",

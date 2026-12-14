@@ -6,6 +6,9 @@ if (!window.mtRevInit) {
   const SWAP_DELAY = 250;
   const LB_CLOSE_DELAY = 300;
   const PER_PAGE = 5;
+  const WALL_PER_PAGE = 20;
+  const WALL_TILES = 8;
+  const WALL_PREFETCH = 3;
   const CARD_PHOTOS = 4;
   const THUMB_WIDTH = 240;
   const FULL_WIDTH = 1024;
@@ -162,6 +165,9 @@ if (!window.mtRevInit) {
       loaded: 0,
       counts: null,
       wall: [],
+      wallPage: 0,
+      wallDone: false,
+      wallLoading: null,
       ready: false,
       token: 0,
       loading: false,
@@ -196,11 +202,11 @@ if (!window.mtRevInit) {
 
     const stars = (rating) => window.mtStars(rating, 'mt-rev', ratingLabel(rating), 12);
 
-    const tile = (picture, index, count, extra, className) => {
+    const tile = (picture, index, label, extra, className) => {
       const button = node('button', className);
       button.type = 'button';
       button.dataset.revPhoto = index;
-      button.setAttribute('aria-label', fill(labels.revPhotoLabel, { index: index + 1, count }));
+      button.setAttribute('aria-label', label);
       const image = new Image(THUMB_WIDTH, THUMB_WIDTH);
       image.src = picture.thumb;
       image.alt = '';
@@ -244,7 +250,8 @@ if (!window.mtRevInit) {
         const row = node('div', `mt-rev__pics${count === 1 ? ' mt-rev__pics--single' : ''}`);
         review.pictures.slice(0, CARD_PHOTOS).forEach((picture, index) => {
           const extra = count > CARD_PHOTOS && index === CARD_PHOTOS - 1 ? count - index : 0;
-          row.append(tile(picture, index, count, extra, 'mt-rev__pic'));
+          const label = fill(labels.revPhotoLabel, { index: index + 1, count });
+          row.append(tile(picture, index, label, extra, 'mt-rev__pic'));
         });
         comment.append(row);
       }
@@ -294,18 +301,60 @@ if (!window.mtRevInit) {
       });
     };
 
-    const paintWall = (reviews) => {
-      state.wall = reviews.flatMap((review) => review.pictures.map((picture) => ({ picture, review })));
-      const count = state.wall.length;
-      photos.hidden = !count;
-      if (!count) return;
-      $('[data-rev-photos-count]').textContent = fill(labels.revPhotosTitle, { count });
-      wall.replaceChildren(
-        ...state.wall.map(({ picture }, index) => {
-          const extra = count > 8 && index === 7 ? count - index : 0;
-          return tile(picture, index, count, extra, 'mt-rev__wall-tile');
-        })
+    /* ---------- Photo wall: every review photo, fetched 20 photo reviews at a time ---------- */
+
+    // Mobile scrolls the strip: loading the next page starts when the last tile nears the right edge.
+    // PC tiles past the 8th are display:none, so they never intersect; the lightbox pages instead.
+    const wallObserver =
+      'IntersectionObserver' in window
+        ? new IntersectionObserver(
+            (entries) => {
+              if (entries.some((entry) => entry.isIntersecting)) loadWall();
+            },
+            { root: wall, rootMargin: '0px 100% 0px 0px' }
+          )
+        : null;
+
+    const appendWall = (items) => {
+      const offset = state.wall.length;
+      state.wall.push(...items);
+      wall.append(
+        ...items.map(({ picture }, index) =>
+          tile(picture, offset + index, fill(labels.revWallLabel, { index: offset + index + 1 }), 0, 'mt-rev__wall-tile')
+        )
       );
+      // The total is unknown until the last page, so the 8th tile says "View all" without a count.
+      const last = wall.children[WALL_TILES - 1];
+      if (last && !last.querySelector('.mt-rev__tile-more') && (state.wall.length > WALL_TILES || !state.wallDone)) {
+        const overlay = node('span', 'mt-rev__tile-more');
+        overlay.append(node('span', 'mt-rev__tile-more-word', labels.revViewAll));
+        last.append(overlay);
+      }
+      wallObserver?.disconnect();
+      if (!state.wallDone) wallObserver?.observe(wall.lastElementChild);
+    };
+
+    const loadWall = () => {
+      if (state.wallDone) return Promise.resolve();
+      if (state.wallLoading) return state.wallLoading;
+      const page = state.wallPage + 1;
+      state.wallLoading = fetchPage(state, { sort: 'photos', star: 0, page, perPage: WALL_PER_PAGE })
+        .then(({ reviews, total }) => {
+          if (!list.isConnected) return;
+          state.wallPage = page;
+          state.wallDone = reviews.length < WALL_PER_PAGE || page * WALL_PER_PAGE >= total;
+          appendWall(reviews.flatMap((review) => review.pictures.map((picture) => ({ picture, review }))));
+          photos.hidden = !state.wall.length;
+        })
+        .catch(() => {
+          // Stop paging on failure: the wall keeps what it has, or stays hidden if the first page failed.
+          state.wallDone = true;
+          wallObserver?.disconnect();
+        })
+        .finally(() => {
+          state.wallLoading = null;
+        });
+      return state.wallLoading;
     };
 
     const filterText = (prefix) => {
@@ -366,7 +415,6 @@ if (!window.mtRevInit) {
       if (settledTimes.length) window.mtReviewStore.drop(settledTimes);
     };
 
-    // First load: the default sort's first page doubles as the photo wall, so the wall never refetches.
     const start = async () => {
       setView('loading');
       state.loading = true;
@@ -401,9 +449,10 @@ if (!window.mtRevInit) {
       state.counts = counts;
       setView('ready');
       paintSummary();
-      paintWall(first.reviews);
       paintControls();
       paintList(first.reviews, true);
+      // After the list and counts, so the wall's request doesn't join the first burst to judge.me.
+      if (first.total) loadWall();
     };
 
     const load = async (replace) => {
@@ -461,11 +510,13 @@ if (!window.mtRevInit) {
       const { picture, review } = items[index];
       lbImage.src = picture.full;
       lbImage.alt = review.reviewer_name || '';
-      lb.querySelector('[data-rev-lb-count]').textContent = fill(labels.revLbCounter, {
-        index: index + 1,
-        count: items.length,
-      });
-      lb.querySelector('[data-rev-lb-arrows]').hidden = items.length < 2;
+      const isWall = items === state.wall;
+      // The wall's total is unknown until its last page, so its lightbox shows arrows without "n of N".
+      const counter = lb.querySelector('[data-rev-lb-count]');
+      counter.hidden = isWall;
+      counter.textContent = isWall ? '' : fill(labels.revLbCounter, { index: index + 1, count: items.length });
+      lb.querySelector('[data-rev-lb-arrows]').hidden = items.length < 2 && !(isWall && !state.wallDone);
+      if (isWall && index >= items.length - WALL_PREFETCH) loadWall();
       const meta = [];
       if (review.rating) meta.push(stars(review.rating));
       meta.push(node('p', 'mt-rev-lb__name', review.reviewer_name));
@@ -506,10 +557,23 @@ if (!window.mtRevInit) {
       trigger?.focus({ preventScroll: true });
     };
 
-    const stepLightbox = (delta) => {
-      if (!state.lb || state.lb.items.length < 2) return;
-      const count = state.lb.items.length;
-      state.lb.index = (state.lb.index + delta + count) % count;
+    const stepLightbox = async (delta) => {
+      const current = state.lb;
+      if (!current) return;
+      const { items } = current;
+      if (items === state.wall && !state.wallDone && current.index + delta < 0) return;
+      // Wall at its loaded edge with pages left: fetch before moving, and only wrap once everything is in.
+      if (items === state.wall && !state.wallDone && current.index + delta >= items.length) {
+        await loadWall();
+        if (state.lb !== current) return;
+        if (current.index + delta < items.length) {
+          current.index += delta;
+          paintLightbox();
+          return;
+        }
+      }
+      if (items.length < 2) return;
+      current.index = (current.index + delta + items.length) % items.length;
       paintLightbox();
     };
 

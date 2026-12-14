@@ -659,6 +659,7 @@ html.mt-rev-lock body {
 .mt-rev-lb__arrows {
   display: flex;
   gap: 0.5rem;
+  margin-left: auto;
 }
 .mt-rev-lb__arrow {
   display: flex;
