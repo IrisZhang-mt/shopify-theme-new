@@ -73,6 +73,99 @@ a.mt-plp__tile:focus-visible {
   outline-offset: -2px;
 }
 
+/* ---- Type tabs: product-carousel's square style in one row that scrolls sideways edge to edge, with the
+   row-progress bar below (12.6 on mobile, 14 on PC); PC adds arrows. Edge flags come from plp.js. ---- */
+.mt-plp__tabs-stage {
+  padding-bottom: 1.25rem;
+}
+.mt-plp__tabs-stage:not(:has(.mt-plp__tab)) {
+  display: none;
+}
+.mt-plp__tiles + .mt-plp__tabs-stage {
+  padding-top: 0;
+}
+.mt-plp__tabs-track {
+  position: relative;
+}
+.mt-plp__tabs {
+  display: flex;
+  gap: 0.40625rem;
+  padding-inline: var(--mt-plp-pad);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.mt-plp__tabs::-webkit-scrollbar {
+  display: none;
+}
+/* RTL: keep an LTR scroll axis so plp.js / row-progress.js scrollLeft math (0 → max) holds, as index.css does
+   for [data-autoplay] rows; the arrows stay physical to match. Tab text still reads RTL. */
+[dir='rtl'] .mt-plp__tabs {
+  direction: ltr;
+}
+[dir='rtl'] .mt-plp__tab {
+  direction: rtl;
+}
+.mt-plp__tabs-stage .mt-row-nav {
+  display: none;
+}
+.mt-plp__tabs-stage .mt-progress {
+  margin: 0.7875rem var(--mt-plp-pad) 0;
+}
+.mt-plp__tabs-stage .mt-row-nav {
+  top: 50%;
+  transition:
+    opacity var(--mt-dur) var(--mt-ease),
+    visibility var(--mt-dur) var(--mt-ease);
+}
+.mt-plp__tabs-stage[data-at-start] .mt-row-nav--prev,
+.mt-plp__tabs-stage[data-at-end] .mt-row-nav--next {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.mt-plp__tab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.125rem;
+  height: 2.25rem;
+  padding: 0 0.75rem 0 0.375rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px #d9dcd5;
+  color: #4a4d48;
+  font-family: var(--mt-font-body);
+  font-size: 0.625rem;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: box-shadow var(--mt-dur) var(--mt-ease), color var(--mt-dur) var(--mt-ease);
+}
+.mt-plp__tab:not(:has(img)) {
+  padding-inline-start: 0.75rem;
+}
+.mt-plp__tab[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px var(--mt-ink);
+  color: var(--mt-ink);
+}
+.mt-plp__tab:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.mt-plp__tab:focus-visible {
+  outline: 2px solid var(--mt-ink);
+  outline-offset: 2px;
+}
+.mt-plp__tab-img {
+  flex: none;
+  width: 1.625rem;
+  height: 1.625rem;
+  object-fit: contain;
+}
+
 .mt-plp__bar {
   position: sticky;
   top: var(--mt-header-h);
@@ -565,6 +658,40 @@ a.mt-plp__tile:focus-visible {
     font-family: var(--mt-font-display);
     font-size: var(--mt-p-l-size);
     letter-spacing: var(--mt-tracking-heading);
+  }
+
+  /* Square tab sizes from product-carousel (Figma 219:127): 56 high, 15px type, 36px icon, 12 between tabs.
+     One row: arrows centred on the tabs, progress bar 14 below. */
+  .mt-plp__tabs-stage {
+    padding: 1.25rem 0 2.5rem;
+  }
+  .mt-plp__tabs {
+    gap: 0.75rem;
+  }
+  .mt-plp__tabs-stage .mt-row-nav {
+    display: flex;
+  }
+  .mt-plp__tabs-stage .mt-progress {
+    margin-top: 0.875rem;
+  }
+  .mt-plp__tab {
+    gap: 0.625rem;
+    height: 3.5rem;
+    padding: 0 1.375rem 0 1rem;
+    font-size: 0.9375rem;
+  }
+  .mt-plp__tab:not(:has(img)) {
+    padding-inline-start: 1.375rem;
+  }
+  .mt-plp__tab-img {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  @media (hover: hover) {
+    .mt-plp__tab:not([aria-pressed='true']):not(:disabled):hover {
+      box-shadow: inset 0 0 0 1px rgba(var(--mt-ink-rgb), 0.4);
+      color: var(--mt-ink);
+    }
   }
 
   .mt-plp__bar {

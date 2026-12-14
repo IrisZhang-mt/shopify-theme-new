@@ -252,8 +252,10 @@ if (!window.mtPlpInit) {
       if (!res.ok) throw new Error(res.status);
       doc = new DOMParser().parseFromString(await res.text(), 'text/html');
     } catch {
-      if (!controller.signal.aborted) plp.classList.remove('mt-plp--loading');
-      return;
+      // Superseded by a newer refresh: that one owns the state now.
+      if (controller.signal.aborted) return;
+      plp.classList.remove('mt-plp--loading');
+      return false;
     }
     if (pending.get(plp) !== controller) return;
     const next = doc.querySelector('[data-plp]');
@@ -264,10 +266,14 @@ if (!window.mtPlpInit) {
     );
     const active = document.activeElement;
     const focusKey = active?.name ? [active.name, active.value] : null;
+    const focusTab = active?.matches?.('[data-plp-tab]') ? tabKey(active) : null;
     const hidden = plp.classList.contains('mt-plp--full');
+    const tabStage = plp.querySelector('[data-plp-tabs-stage]');
+    const tabScroll = tabStage?.querySelector('[data-plp-tabs]').scrollLeft || 0;
     plp.querySelectorAll('[data-plp-more]').forEach((more) => moreObserver.unobserve(more));
     prefetched.clear();
     plp.innerHTML = next.innerHTML;
+    keepTabStage(plp, tabStage, tabScroll, focusTab);
     document.documentElement.classList.remove('mt-plp-lock');
     const freshGrid = plp.querySelector('[data-plp-grid]');
     if (freshGrid) pageCount.set(freshGrid, 1);
@@ -297,6 +303,101 @@ if (!window.mtPlpInit) {
     const params = new URLSearchParams(new FormData(plp.querySelector('[data-plp-filters]')));
     const query = params.toString();
     refresh(plp, plp.dataset.url + (query ? `?${query}` : ''), true);
+  };
+
+  // Type tabs (main-collection.liquid): a tab swaps every product type in the applied filters for its own
+  // types and keeps the other filters; pressing the active tab clears the product types. The tabs are
+  // re-rendered with the grid, so pressed state always follows the URL; it is set here only as instant feedback.
+  const TAB_LOCK = 1000;
+  const lastTab = new WeakMap();
+  // Buttons are replaced on every refresh, so a tab is identified by its label + types, not by the element.
+  const tabKey = (tab) => `${tab.dataset.label}\n${tab.dataset.types}`;
+
+  // ---- Tab row (PC: one row, arrows + row-progress): edge flags hide the arrow at either end ----
+  const syncTabEdges = (row) => {
+    const stage = row.closest('[data-plp-tabs-stage]');
+    if (!stage) return;
+    const max = row.scrollWidth - row.clientWidth;
+    stage.toggleAttribute('data-at-start', row.scrollLeft <= 1);
+    stage.toggleAttribute('data-at-end', row.scrollLeft >= max - 1);
+  };
+
+  const tabRowResize = new ResizeObserver((entries) => entries.forEach((entry) => syncTabEdges(entry.target)));
+
+  // A pressed tab out of view (a filtered URL opened directly) is scrolled into the row, page untouched.
+  const revealPressedTab = (row) => {
+    const tab = row.querySelector('[data-plp-tab][aria-pressed="true"]');
+    if (!tab) return;
+    const rowBox = row.getBoundingClientRect();
+    const tabBox = tab.getBoundingClientRect();
+    if (tabBox.left >= rowBox.left && tabBox.right <= rowBox.right) return;
+    row.scrollLeft += tabBox.left - rowBox.left - (rowBox.width - tabBox.width) / 2;
+  };
+
+  const bindTabRows = (root) => {
+    root.querySelectorAll('[data-plp-tabs]').forEach((row) => {
+      if (row.dataset.plpTabsBound) return;
+      row.dataset.plpTabsBound = 'true';
+      let frame = 0;
+      row.addEventListener(
+        'scroll',
+        () => {
+          if (frame) return;
+          frame = requestAnimationFrame(() => {
+            frame = 0;
+            syncTabEdges(row);
+          });
+        },
+        { passive: true }
+      );
+      tabRowResize.observe(row);
+      revealPressedTab(row);
+      syncTabEdges(row);
+    });
+  };
+
+  // refresh() replaces the whole PLP; the old tab stage is put back with the new buttons in it, so the row keeps
+  // its scroll position (the pressed tab stays in view) and its row-progress / edge bindings.
+  const keepTabStage = (plp, stage, scroll, focus) => {
+    const fresh = plp.querySelector('[data-plp-tabs-stage]');
+    if (stage && fresh) {
+      const row = stage.querySelector('[data-plp-tabs]');
+      row.replaceChildren(...fresh.querySelector('[data-plp-tabs]').children);
+      fresh.replaceWith(stage);
+      row.scrollLeft = scroll;
+      row.dispatchEvent(new Event('scroll'));
+    }
+    bindTabRows(plp);
+    if (focus) {
+      [...plp.querySelectorAll('[data-plp-tab]')].find((tab) => tabKey(tab) === focus)?.focus({ preventScroll: true });
+    }
+  };
+
+  const pressTab = (plp, tab) => {
+    const group = tab.closest('[data-plp-tabs]');
+    const tabs = [...group.querySelectorAll('[data-plp-tab]')];
+    const was = tabs.find((t) => t.getAttribute('aria-pressed') === 'true');
+    const on = was !== tab;
+    const params = new URLSearchParams(new FormData(plp.querySelector('[data-plp-filters]')));
+    params.delete(group.dataset.param);
+    // data-types: one product type per line.
+    if (on) (tab.dataset.types || '').split('\n').filter(Boolean).forEach((type) => params.append(group.dataset.param, type));
+    tabs.forEach((t) => t.setAttribute('aria-pressed', String(on && t === tab)));
+
+    if (on) {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event_parameters: null });
+      window.dataLayer.push({
+        event: 'ga4Event',
+        event_name: 'select_filter',
+        event_parameters: { filter_type: group.dataset.filterType, filter_content: tab.dataset.label },
+      });
+    }
+
+    const query = params.toString();
+    refresh(plp, plp.dataset.url + (query ? `?${query}` : ''), true).then((ok) => {
+      if (ok === false) tabs.forEach((t) => t.setAttribute('aria-pressed', String(t === was)));
+    });
   };
 
   const saveReturnState = (plp, card) => {
@@ -472,6 +573,7 @@ if (!window.mtPlpInit) {
     observeGrid(grid);
   });
   restoreReturnState();
+  bindTabRows(document);
   document.addEventListener('transitionend', (event) => {
     if (event.propertyName === 'width' && event.target.matches('[data-plp-aside]')) queueAlign();
   });
@@ -480,6 +582,7 @@ if (!window.mtPlpInit) {
     observeMore();
     syncAll();
     syncTop();
+    bindTabRows(document);
     document.querySelectorAll('[data-plp-grid]').forEach((grid) => {
       pageCount.set(grid, 1);
       observeGrid(grid);
@@ -487,6 +590,26 @@ if (!window.mtPlpInit) {
   });
 
   document.addEventListener('click', (event) => {
+    // A double click or quick second tap would press then release the tab: the same tab (by key, since a
+    // refresh can swap the button in between) ignores clicks for TAB_LOCK ms after it acts. Other tabs stay live.
+    const tab = event.target.closest?.('[data-plp-tab]');
+    if (tab) {
+      const plp = tab.closest('[data-plp]');
+      const key = tabKey(tab);
+      const last = lastTab.get(plp);
+      if (event.detail > 1 || (last?.key === key && event.timeStamp - last.time < TAB_LOCK)) return;
+      lastTab.set(plp, { key, time: event.timeStamp });
+      pressTab(plp, tab);
+      return;
+    }
+    const tabArrow = event.target.closest?.('[data-plp-tabs-arrow]');
+    if (tabArrow) {
+      const row = tabArrow.closest('[data-plp-tabs-stage]').querySelector('[data-plp-tabs]');
+      const dir = tabArrow.dataset.plpTabsArrow === 'next' ? 1 : -1;
+      const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      row.scrollBy({ left: dir * row.clientWidth * 0.8, behavior: smooth ? 'smooth' : 'auto' });
+      return;
+    }
     const toggle = event.target.closest?.('[data-plp-toggle]');
     if (toggle) {
       const plp = toggle.closest('[data-plp]');

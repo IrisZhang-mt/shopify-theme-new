@@ -44,6 +44,96 @@
       </div>
     {%- endif -%}
 
+    {%- comment -%}
+      Type tabs (plp.js): the collection's custom.type_tabs entries in their own order, else one tab per value of
+      the Product type filter. A tab sets filter.p.product_type to its types; it is pressed when the selected
+      types are exactly its types. Config types match filter values case-insensitively; unknown types are dropped.
+      filter value.value arrives HTML-escaped, so it is output as is (one type per line in data-types) and
+      config types are escaped before comparing. Hidden when the section's show_type_tabs is off.
+      One row with a progress bar, plus arrows on PC; plp.js keeps this stage across filter refreshes (scroll position).
+    {%- endcomment -%}
+    {%- liquid
+      assign type_filter = nil
+      if section.settings.show_type_tabs
+        for filter in collection.filters
+          if filter.param_name == 'filter.p.product_type'
+            assign type_filter = filter
+            break
+          endif
+        endfor
+      endif
+    -%}
+    {%- if type_filter != nil and type_filter.values.size > 0 -%}
+      {%- assign type_active = type_filter.active_values.size -%}
+      {%- assign type_tabs = collection.metafields.custom.type_tabs.value -%}
+      <div class="mt-plp__tabs-stage" data-plp-tabs-stage data-row-stage data-at-start>
+        <div class="mt-plp__tabs-track">
+          <div class="mt-plp__tabs" role="group" aria-label="{{ 'collection.filter_tabs' | t }}" data-plp-tabs data-progress-row data-param="{{ type_filter.param_name }}" data-filter-type="{{ type_filter.label | escape }}">
+            {%- if type_tabs != blank -%}
+              {%- for entry in type_tabs -%}
+                {%- liquid
+                  assign tab_label = entry.label.value | strip
+                  if tab_label == blank
+                    continue
+                  endif
+                  assign tab_keys = '|'
+                  for type in entry.product_types.value
+                    assign type_key = type | strip | escape | downcase | append: '|'
+                    assign tab_keys = tab_keys | append: type_key
+                  endfor
+                  assign tab_types = ''
+                  assign tab_matched = 0
+                  assign tab_on = 0
+                  assign tab_count = 0
+                  for value in type_filter.values
+                    assign value_key = value.value | downcase | prepend: '|' | append: '|'
+                    if tab_keys contains value_key
+                      assign tab_types = tab_types | append: '&#10;' | append: value.value
+                      assign tab_matched = tab_matched | plus: 1
+                      assign tab_count = tab_count | plus: value.count
+                      if value.active
+                        assign tab_on = tab_on | plus: 1
+                      endif
+                    endif
+                  endfor
+                  assign tab_pressed = false
+                  if tab_matched > 0 and tab_on == tab_matched and type_active == tab_matched
+                    assign tab_pressed = true
+                  endif
+                  assign tab_image = entry.image.value
+                -%}
+                <button class="mt-plp__tab" type="button" aria-pressed="{{ tab_pressed }}" data-plp-tab data-label="{{ tab_label | escape }}" data-types="{{ tab_types | remove_first: '&#10;' }}"{% if tab_count == 0 and tab_pressed == false %} disabled{% endif %}>
+                  {%- if tab_image != blank -%}
+                    {{ tab_image | image_url: width: 120 | image_tag: class: 'mt-plp__tab-img', width: 36, height: 36, alt: '' }}
+                  {%- endif -%}
+                  <span>{{ tab_label | escape }}</span>
+                </button>
+              {%- endfor -%}
+            {%- else -%}
+              {%- for value in type_filter.values -%}
+                {%- liquid
+                  assign tab_pressed = false
+                  if value.active and type_active == 1
+                    assign tab_pressed = true
+                  endif
+                -%}
+                <button class="mt-plp__tab" type="button" aria-pressed="{{ tab_pressed }}" data-plp-tab data-label="{{ value.label | escape }}" data-types="{{ value.value }}"{% if value.count == 0 and tab_pressed == false %} disabled{% endif %}>
+                  <span>{{ value.label | escape }}</span>
+                </button>
+              {%- endfor -%}
+            {%- endif -%}
+          </div>
+          <button class="mt-row-nav mt-row-nav--prev" type="button" data-plp-tabs-arrow="prev" aria-label="{{ 'general.previous' | t }}">
+            <img src="{{ 'arrow.svg' | asset_url }}" width="18" height="12" alt="">
+          </button>
+          <button class="mt-row-nav mt-row-nav--next" type="button" data-plp-tabs-arrow="next" aria-label="{{ 'general.next' | t }}">
+            <img src="{{ 'arrow.svg' | asset_url }}" width="18" height="12" alt="">
+          </button>
+        </div>
+        {% render 'row-progress' %}
+      </div>
+    {%- endif -%}
+
     <div class="mt-plp__bar">
       <button class="mt-plp__toggle" type="button" aria-expanded="true" data-plp-toggle>{{ 'collection.hide_filters' | t }}</button>
       <p class="mt-plp__count" role="status">{{ 'collection.products_count' | t: count: collection.products_count }}</p>
@@ -168,6 +258,13 @@
       "label": "Show points on collections",
       "info": "系列 handle，多个用英文逗号分隔。在这些系列页，商品元字段 custom.bf_double_points 大于 0 时，在价格后展示积分（如 +144 pts）并加 2× POINTS 角标",
       "default": "double-points"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_type_tabs",
+      "label": "展示商品分类 tab",
+      "info": "集合页标题下方按 Product type 筛选的 tab；关闭后所有集合都不展示",
+      "default": true
     }
   ],
   "blocks": [
