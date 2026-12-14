@@ -88,7 +88,8 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  min-height: 200vw;
+  /* --mt-hero-mob-ratio = 高 / 宽，来自 section 设置「移动端宽高比」 */
+  min-height: calc(100vw * var(--mt-hero-mob-ratio, 5 / 4));
   padding: 2.5rem var(--mt-hero-pad) var(--mt-hero-pad);
   overflow: hidden;
 }
@@ -294,8 +295,8 @@
 
   .mt-hero__panel {
     width: 50%;
-    /* Matches the 721:856 panel asset (and the 1440:856 extra slide) so it shows uncropped. */
-    min-height: calc(50vw * 856 / 721);
+    /* --mt-hero-pc-ratio = 高 / 宽，来自「PC 端宽高比」（Extra slide 比例）；Panel 半宽同高 */
+    min-height: calc(100vw * var(--mt-hero-pc-ratio, 856 / 1440));
     padding: var(--mt-hero-pad);
   }
   .mt-hero__panel--secondary {
