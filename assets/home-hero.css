@@ -88,9 +88,10 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  /* --mt-hero-mob-ratio = 高 / 宽，来自 section 设置「移动端宽高比」 */
-  min-height: calc(100vw * var(--mt-hero-mob-ratio, 5 / 4));
+  /* 宽 / 高，来自 section 设置「移动端宽高比」；按自身宽度算高，不受滚动条影响 */
+  aspect-ratio: var(--mt-hero-mob-ratio, 4 / 5);
   padding: 2.5rem var(--mt-hero-pad) var(--mt-hero-pad);
+  /* 必须用 hidden（不能用 clip/visible）：比例严格固定，文案过多时截断而不撑高 hero */
   overflow: hidden;
 }
 .mt-hero__panel--secondary {
@@ -295,8 +296,8 @@
 
   .mt-hero__panel {
     width: 50%;
-    /* --mt-hero-pc-ratio = 高 / 宽，来自「PC 端宽高比」（Extra slide 比例）；Panel 半宽同高 */
-    min-height: calc(100vw * var(--mt-hero-pc-ratio, 856 / 1440));
+    /* 来自「PC 端宽高比」（Extra slide 比例）；Panel 半宽同高 = 宽 / (高×2) */
+    aspect-ratio: var(--mt-hero-pc-panel-ratio, 1440 / 1712);
     padding: var(--mt-hero-pad);
   }
   .mt-hero__panel--secondary {
@@ -307,6 +308,7 @@
   }
   .mt-hero__panel--full {
     width: 100%;
+    aspect-ratio: var(--mt-hero-pc-ratio, 1440 / 856);
   }
   .mt-hero__video--pc {
     display: block;

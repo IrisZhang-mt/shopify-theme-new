@@ -3,7 +3,7 @@
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  padding: 4.6875rem var(--mt-bs-pad) 6.25rem;
+  padding: 15px var(--mt-bs-pad) 6.25rem;
   background: var(--mt-paper);
 }
 

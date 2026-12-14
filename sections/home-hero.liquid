@@ -40,19 +40,20 @@
   endif
 
   # 宽高比（宽:高），兼容全角冒号；非法值不输出变量，走 CSS 兜底（移动 4:5、PC 1440:856）
-  # PC 比例按全屏 Extra slide 定义；Panel 同高、半宽，即 (宽/2):高
+  # PC 比例按全屏 Extra slide 定义；Panel 同高、半宽，即 宽:(高×2)
   assign hero_ratio_style = ''
   assign hero_ratio_parts = section.settings.mob_ratio | default: '4:5' | replace: '：', ':' | split: ':'
   assign hero_ratio_w = hero_ratio_parts[0] | strip | times: 1
   assign hero_ratio_h = hero_ratio_parts[1] | strip | times: 1
   if hero_ratio_w > 0 and hero_ratio_h > 0
-    assign hero_ratio_style = hero_ratio_style | append: '--mt-hero-mob-ratio: ' | append: hero_ratio_h | append: ' / ' | append: hero_ratio_w | append: ';'
+    assign hero_ratio_style = hero_ratio_style | append: '--mt-hero-mob-ratio: ' | append: hero_ratio_w | append: ' / ' | append: hero_ratio_h | append: ';'
   endif
   assign hero_ratio_parts = section.settings.pc_ratio | default: '1440:856' | replace: '：', ':' | split: ':'
   assign hero_ratio_w = hero_ratio_parts[0] | strip | times: 1
   assign hero_ratio_h = hero_ratio_parts[1] | strip | times: 1
   if hero_ratio_w > 0 and hero_ratio_h > 0
-    assign hero_ratio_style = hero_ratio_style | append: '--mt-hero-pc-ratio: ' | append: hero_ratio_h | append: ' / ' | append: hero_ratio_w | append: ';'
+    assign hero_ratio_h2 = hero_ratio_h | times: 2
+    assign hero_ratio_style = hero_ratio_style | append: '--mt-hero-pc-ratio: ' | append: hero_ratio_w | append: ' / ' | append: hero_ratio_h | append: ';--mt-hero-pc-panel-ratio: ' | append: hero_ratio_w | append: ' / ' | append: hero_ratio_h2 | append: ';'
   endif
 -%}
 
@@ -310,12 +311,14 @@
         {
           "type": "text",
           "id": "info_heading",
-          "label": "Info heading"
+          "label": "Info heading",
+          "info": "画面高度按宽高比固定，文案过长超出画面会被截断"
         },
         {
           "type": "text",
           "id": "info_text",
-          "label": "Info text"
+          "label": "Info text",
+          "info": "画面高度按宽高比固定，文案过长超出画面会被截断"
         }
       ]
     },
