@@ -54,8 +54,15 @@
         "type": "number",
         "id": "free_shipping_threshold",
         "label": "Free shipping threshold",
-        "info": "包邮金额，按店铺默认币种填写。顾客切换到其他币种时不显示进度条，改为固定提示「Free shipping on orders over USD$79」。",
+        "info": "包邮金额，按店铺默认币种填写。",
         "default": 79
+      },
+      {
+        "type": "textarea",
+        "id": "free_shipping_thresholds",
+        "label": "其他币种包邮金额",
+        "info": "每行一个币种，格式「币种代码:金额」，如 HKD:628。未填写的币种不显示进度条，改为固定提示「Free shipping on orders over USD$79」。",
+        "default": "HKD:628\nSGD:103\nAUD:114\nMYR:325\nCAD:112\nGBP:60\nQAR:404\nTHB:2614\nSAR:302\nPHP:4941\nJPY:12735\nKRW:114081\nEUR:70"
       },
       {
         "type": "checkbox",
