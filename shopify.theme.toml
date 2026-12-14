@@ -1,7 +1,7 @@
-# US 店铺本地开发命令行：shopify theme dev  ，不指定主题 id，CLI 自动创建/复用本机的临时开发主题
-# 需要在某个共享草稿主题上预览时，显式加 --theme <id>
+# US 店铺本地开发命令行：shopify theme dev  ，指定的开发主题 id = 169860890870（dev/jc 联名专题页开发用，2026-12-14 复制）
 [environments.default]
 store = "moody-tiger-athletics.myshopify.com"
+theme = "169860890870"
 
 # dev 店铺本地开发命令行：shopify theme dev -e dev  ，指定的开发主题 id = 167518339158
 [environments.dev]
