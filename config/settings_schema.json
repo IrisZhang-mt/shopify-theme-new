@@ -51,6 +51,13 @@
     "name": "Cart",
     "settings": [
       {
+        "type": "checkbox",
+        "id": "show_gift_progress_bar",
+        "label": "显示满赠进度条",
+        "info": "关闭时只隐藏进度文案和进度条，满赠活动标签/说明照常显示，赠品仍会自动加入。",
+        "default": false
+      },
+      {
         "type": "number",
         "id": "free_shipping_threshold",
         "label": "Free shipping threshold",

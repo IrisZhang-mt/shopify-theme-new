@@ -1,41 +1,55 @@
 {%- comment -%}
-  Free gift ("buy X get Y") progress bar. Rendered by cart-lines, which works out offer_qty
-  (eligible quantity, the auto-added gift excluded) once.
+  Free gift ("buy X get Y") progress: a sentence + one card per tier. Rendered by cart-lines,
+  which works out offer_qty (eligible quantity, the auto-added gift excluded) once.
   Params: gift_offer — the enabled cart_gift_offer metaobject; gift_tiers — its tiers list
-  (cart_gift_tier: qty, gift, gift_label), ascending by qty; offer_qty.
+  (cart_gift_tier: qty, gift, gift_label = short name), ascending by qty; offer_qty.
   Tiers whose gift is missing or sold out are skipped — cart.js won't add those either.
-  show_progress_bar = false hides the sentence + track only (unset counts as shown); the
+  Theme setting show_gift_progress_bar (Cart, default off) toggles the sentence + cards only; the
   group head (group_labels / group_text) stays, and gifts are still added by cart.js.
+  Tiers don't stack: the highest tier reached is the gift, a lower reached tier reads "Upgraded".
+  The next tier stays empty at exactly the reached tier's qty, then fills by the running total.
+  Tiers over 10 items get one continuous bar instead of a segment per item.
 {%- endcomment -%}
-{%- assign show_progress = true -%}
-{%- if gift_offer.show_progress_bar.value == false -%}{%- assign show_progress = false -%}{%- endif -%}
-{%- assign valid_total = 0 -%}
-{%- assign current_name = blank -%}
-{%- assign next_name = blank -%}
-{%- assign next_qty = 0 -%}
-{%- assign current_qty = 0 -%}
-{%- for tier in gift_tiers -%}
-  {%- assign tier_gift = tier.gift.value -%}
-  {%- assign tier_qty = tier.qty.value | default: 0 -%}
-  {%- unless tier_gift and tier_gift.available and tier_qty > 0 -%}{%- continue -%}{%- endunless -%}
-  {%- assign valid_total = valid_total | plus: 1 -%}
-  {%- assign tier_name = tier.gift_label.value | default: tier_gift.title -%}
-  {%- if offer_qty >= tier_qty -%}
-    {%- assign current_name = tier_name -%}
-    {%- assign current_qty = tier_qty -%}
-  {%- elsif next_name == blank -%}
-    {%- assign next_name = tier_name -%}
-    {%- assign next_qty = tier_qty -%}
-  {%- endif -%}
-{%- endfor -%}
+{%- liquid
+  assign show_progress = settings.show_gift_progress_bar
+  assign segment_max = 10
+  assign valid_total = 0
+  assign current_index = 0
+  assign current_name = blank
+  assign current_qty = 0
+  assign next_index = 0
+  assign next_name = blank
+  assign next_qty = 0
+  for tier in gift_tiers
+    assign tier_gift = tier.gift.value
+    assign tier_qty = tier.qty.value | default: 0
+    unless tier_gift and tier_gift.available and tier_qty > 0
+      continue
+    endunless
+    assign valid_total = valid_total | plus: 1
+    assign tier_name = tier.gift_label.value | default: tier_gift.title
+    if offer_qty >= tier_qty
+      assign current_index = valid_total
+      assign current_name = tier_name
+      assign current_qty = tier_qty
+    elsif next_index == 0
+      assign next_index = valid_total
+      assign next_name = tier_name
+      assign next_qty = tier_qty
+    endif
+  endfor
+  assign remaining_qty = next_qty | minus: offer_qty
 
-{%- assign remaining_qty = next_qty | minus: offer_qty -%}
-
-{%- assign group_labels = gift_offer.group_labels.value | split: '|' -%}
-{%- assign group_text = gift_offer.group_text.value -%}
-{%- assign show_head = false -%}
-{%- if group_labels.size > 0 or group_text != blank -%}{%- assign show_head = true -%}{%- endif -%}
-{%- unless show_progress -%}{%- assign valid_total = 0 -%}{%- endunless -%}
+  assign group_labels = gift_offer.group_labels.value | split: '|'
+  assign group_text = gift_offer.group_text.value
+  assign show_head = false
+  if group_labels.size > 0 or group_text != blank
+    assign show_head = true
+  endif
+  unless show_progress
+    assign valid_total = 0
+  endunless
+-%}
 
 {%- if valid_total > 0 or show_head -%}
   <div class="mt-cart-gift">
@@ -52,36 +66,79 @@
       </div>
     {%- endif -%}
     {%- if valid_total > 0 -%}
-    <p class="mt-cart-gift__text">
-      {%- comment -%} Once a tier is reached, just confirm its gift — no nudge toward the next tier. {%- endcomment -%}
-      {%- if current_name != blank -%}
-        {{ 'cart.gift_progress_complete' | t: gift: current_name }}
-      {%- else -%}
-        {{ 'cart.gift_progress_remaining' | t: count: remaining_qty, gift: next_name }}
-      {%- endif -%}
-    </p>
-    <div class="mt-cart-gift__track">
-      {%- assign segment_floor = 0 -%}
-      {%- for tier in gift_tiers -%}
-        {%- assign tier_gift = tier.gift.value -%}
-        {%- assign tier_qty = tier.qty.value | default: 0 -%}
-        {%- unless tier_gift and tier_gift.available and tier_qty > 0 -%}{%- continue -%}{%- endunless -%}
-        {%- assign tier_name = tier.gift_label.value | default: tier_gift.title -%}
-        {%- assign segment_span = tier_qty | minus: segment_floor | at_least: 1 -%}
-        {%- assign segment_pct = offer_qty | minus: segment_floor | times: 100.0 | divided_by: segment_span | at_most: 100 | at_least: 0 -%}
-        <span class="mt-cart-gift__segment"><span class="mt-cart-gift__fill" style="width: {{ segment_pct }}%"></span></span>
-        <div class="mt-cart-gift__node{% if offer_qty >= tier_qty %} mt-cart-gift__node--unlocked{% endif %}{% if tier_qty == current_qty %} mt-cart-gift__node--active{% endif %}">
-          <span class="mt-cart-gift__thumb">
-            {%- if tier_gift.featured_image -%}
-              {{ tier_gift.featured_image | image_url: width: 120 | image_tag: loading: 'lazy', decoding: 'async', sizes: '(min-width: 750px) 56px, 40px', alt: tier_name }}
+      <p class="mt-cart-gift__text">
+        {%- if current_index == 0 -%}
+          {{ 'cart.gift_progress_remaining' | t: count: remaining_qty, gift: next_name }}
+        {%- elsif next_index > 0 -%}
+          <span class="mt-cart-gift__line">{{ 'cart.gift_progress_added' | t: gift: current_name }}</span>
+          {{ ' ' }}<span class="mt-cart-gift__line">{{ 'cart.gift_progress_upgrade' | t: count: remaining_qty, gift: next_name }}</span>
+        {%- elsif valid_total > 1 -%}
+          {{ 'cart.gift_progress_upgraded' | t: gift: current_name }}
+        {%- else -%}
+          {{ 'cart.gift_progress_added' | t: gift: current_name }}
+        {%- endif -%}
+      </p>
+      <div class="mt-cart-gift__cards">
+        {%- assign tier_index = 0 -%}
+        {%- for tier in gift_tiers -%}
+          {%- liquid
+            assign tier_gift = tier.gift.value
+            assign tier_qty = tier.qty.value | default: 0
+            unless tier_gift and tier_gift.available and tier_qty > 0
+              continue
+            endunless
+            assign tier_index = tier_index | plus: 1
+            assign tier_name = tier.gift_label.value | default: tier_gift.title
+
+            # state: added (the gift) / upgraded (reached, replaced by a higher tier) / target (first tier, nothing reached) / pending
+            assign tier_state = 'pending'
+            assign fill_qty = 0
+            if tier_index == current_index
+              assign tier_state = 'added'
+              assign fill_qty = tier_qty
+            elsif tier_index < current_index
+              assign tier_state = 'upgraded'
+            elsif current_index == 0 and tier_index == next_index
+              assign tier_state = 'target'
+              assign fill_qty = offer_qty
+            elsif tier_index == next_index and offer_qty > current_qty
+              assign fill_qty = offer_qty
+            endif
+            assign tier_remaining = tier_qty | minus: offer_qty
+          -%}
+          <div class="mt-cart-gift__card mt-cart-gift__card--{{ tier_state }}">
+            <span class="mt-cart-gift__thumb">
+              {%- if tier_gift.featured_image -%}
+                {{ tier_gift.featured_image | image_url: width: 120 | image_tag: loading: 'lazy', decoding: 'async', sizes: '(min-width: 750px) 48px, 36px', alt: tier_name }}
+              {%- endif -%}
+            </span>
+            <span class="mt-cart-gift__info">
+              <span class="mt-cart-gift__name">{{ 'cart.gift_card_name' | t: gift: tier_name }}</span>
+              <span class="mt-cart-gift__status">
+                {%- case tier_state -%}
+                  {%- when 'added' -%}
+                    <svg class="mt-cart-gift__check" width="9" height="7" viewBox="0 0 9 7" fill="none" aria-hidden="true" focusable="false"><path d="M.5 3.3 3.2 6 8.4.6" stroke="currentColor" stroke-width="1.4"/></svg>
+                    {{- 'cart.gift_card_added' | t -}}
+                  {%- when 'upgraded' -%}
+                    {{- 'cart.gift_card_upgraded' | t: gift: current_name -}}
+                  {%- else -%}
+                    {{- 'cart.gift_card_to_go_html' | t: qty: tier_qty, remaining: tier_remaining -}}
+                {%- endcase -%}
+              </span>
+            </span>
+            {%- if tier_qty > segment_max -%}
+              {%- assign fill_pct = fill_qty | times: 100.0 | divided_by: tier_qty | at_most: 100 -%}
+              <span class="mt-cart-gift__bar mt-cart-gift__bar--solid" aria-hidden="true"><span class="mt-cart-gift__fill" style="width: {{ fill_pct }}%"></span></span>
+            {%- else -%}
+              <span class="mt-cart-gift__bar" aria-hidden="true">
+                {%- for i in (1..tier_qty) -%}
+                  <span class="mt-cart-gift__seg{% if i <= fill_qty %} is-on{% endif %}"></span>
+                {%- endfor -%}
+              </span>
             {%- endif -%}
-          </span>
-          <span class="mt-cart-gift__qty">{{ 'cart.gift_tier_items' | t: count: tier_qty }}</span>
-        </div>
-        {%- assign segment_floor = tier_qty -%}
-      {%- endfor -%}
-      <span class="mt-cart-gift__segment"><span class="mt-cart-gift__fill" style="width: {% if next_name == blank %}100{% else %}0{% endif %}%"></span></span>
-    </div>
+          </div>
+        {%- endfor -%}
+      </div>
     {%- endif -%}
   </div>
 {%- endif -%}

@@ -56,11 +56,16 @@
       "one": "You're {{ count }} item away from a free {{ gift }}.",
       "other": "You're {{ count }} items away from a free {{ gift }}."
     },
-    "gift_progress_complete": "Your free {{ gift }} is in the cart.",
-    "gift_tier_items": {
-      "one": "{{ count }} item",
-      "other": "{{ count }} items"
+    "gift_progress_added": "{{ gift }} added!",
+    "gift_progress_upgrade": {
+      "one": "Add {{ count }} more item to upgrade to a {{ gift }}.",
+      "other": "Add {{ count }} more items to upgrade to a {{ gift }}."
     },
+    "gift_progress_upgraded": "Free gift upgraded to a {{ gift }}!",
+    "gift_card_name": "Free {{ gift }}",
+    "gift_card_to_go_html": "Buy {{ qty }} · <span class=\"mt-cart-gift__togo\">{{ remaining }} to go</span>",
+    "gift_card_added": "Added to cart",
+    "gift_card_upgraded": "Upgraded to {{ gift }}",
     "savings": "Savings",
     "offers_open": "View current offers",
     "offers_got_it": "Got it",
