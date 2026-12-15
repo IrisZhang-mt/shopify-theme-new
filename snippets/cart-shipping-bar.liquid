@@ -1,28 +1,31 @@
 {%- comment -%}
-  Threshold source by cart currency:
-  - shop currency → settings.free_shipping_threshold (bare number, base currency)
-  - other currencies → settings.free_shipping_thresholds, one "CODE:amount" per line (e.g. HKD:628),
-    fixed local amounts set by ops, no FX conversion.
+  Thresholds live in settings.free_shipping_thresholds, one "CODE:amount" per line (e.g. USD:79,
+  HKD:628) — fixed local amounts set by ops, no FX conversion, shop currency included.
   A currency with no threshold shows no progress (comparing e.g. HK$79 against the cart would make a
-  wrong promise) and falls back to the static base-currency rule ("Free shipping on orders over USD$79").
+  wrong promise) and falls back to the static base-currency rule ("Free shipping on orders over USD$79"),
+  whose amount comes from the shop-currency line, or 79 if that line is missing.
   Cart amounts are always in 1/100 units, zero-decimal currencies (JPY/KRW) included, so × 100 holds.
 {%- endcomment -%}
-{%- if settings.show_free_shipping_bar and settings.free_shipping_threshold > 0 -%}
+{%- if settings.show_free_shipping_bar -%}
   {%- liquid
     assign shipping_threshold = 0
-    if cart.currency.iso_code == shop.currency
-      assign shipping_threshold = settings.free_shipping_threshold
-    elsif settings.free_shipping_thresholds != blank
-      assign shipping_threshold_lines = settings.free_shipping_thresholds | replace: '：', ':' | newline_to_br | split: '<br />'
-      for shipping_threshold_line in shipping_threshold_lines
-        assign shipping_threshold_pair = shipping_threshold_line | split: ':'
+    assign shipping_base_threshold = 79
+    assign shipping_threshold_lines = settings.free_shipping_thresholds | replace: '：', ':' | newline_to_br | split: '<br />'
+    for shipping_threshold_line in shipping_threshold_lines
+      assign shipping_threshold_pair = shipping_threshold_line | split: ':'
+      if shipping_threshold_pair.size == 2
         assign shipping_threshold_code = shipping_threshold_pair.first | strip | upcase
-        if shipping_threshold_pair.size == 2 and shipping_threshold_code == cart.currency.iso_code
-          assign shipping_threshold = shipping_threshold_pair.last | strip | plus: 0
-          break
+        assign shipping_threshold_amount = shipping_threshold_pair.last | strip | plus: 0
+        if shipping_threshold_amount > 0
+          if shipping_threshold_code == cart.currency.iso_code
+            assign shipping_threshold = shipping_threshold_amount
+          endif
+          if shipping_threshold_code == shop.currency
+            assign shipping_base_threshold = shipping_threshold_amount
+          endif
         endif
-      endfor
-    endif
+      endif
+    endfor
   -%}
   <div class="mt-cart__shipping-bar">
     {%- if shipping_threshold > 0 -%}
@@ -40,7 +43,7 @@
         <p class="mt-cart__shipping-text">{{ 'cart.free_shipping_unlocked' | t }}</p>
       {%- endif -%}
     {%- else -%}
-      {%- assign shipping_threshold_label = shop.currency | append: '$' | append: settings.free_shipping_threshold -%}
+      {%- assign shipping_threshold_label = shop.currency | append: '$' | append: shipping_base_threshold -%}
       <p class="mt-cart__shipping-text">{{ 'cart.free_shipping_base_rule' | t: amount: shipping_threshold_label }}</p>
     {%- endif -%}
   </div>
