@@ -1,0 +1,44 @@
+{%- comment -%}
+  Free-shipping threshold for the cart currency, from settings.free_shipping_thresholds
+  (one "CODE:amount" per line, e.g. USD:79, HKD:628 — fixed local amounts, no FX conversion).
+
+  Params:
+  - output: 'amount' → the bare threshold number, 0 when the currency has none.
+            omitted  → the display label: "HKD $628" (currency code + money format, the code skipped
+                       when the money format already shows it, e.g. "QAR 404"); a currency with no
+                       threshold gets the base-currency fallback "USD $79" (shop-currency line, 79 if missing).
+
+  Cart amounts are always in 1/100 units, zero-decimal currencies (JPY/KRW) included, so × 100 holds.
+{%- endcomment -%}
+{%- liquid
+  assign fs_threshold = 0
+  assign fs_base_threshold = 79
+  assign fs_lines = settings.free_shipping_thresholds | replace: '：', ':' | newline_to_br | split: '<br />'
+  for fs_line in fs_lines
+    assign fs_pair = fs_line | split: ':'
+    if fs_pair.size == 2
+      assign fs_code = fs_pair.first | strip | upcase
+      assign fs_amount = fs_pair.last | strip | plus: 0
+      if fs_amount > 0
+        if fs_code == cart.currency.iso_code
+          assign fs_threshold = fs_amount
+        endif
+        if fs_code == shop.currency
+          assign fs_base_threshold = fs_amount
+        endif
+      endif
+    endif
+  endfor
+
+  if output == 'amount'
+    echo fs_threshold
+  elsif fs_threshold > 0
+    assign fs_label = fs_threshold | times: 100 | money_without_trailing_zeros
+    unless fs_label contains cart.currency.iso_code
+      assign fs_label = cart.currency.iso_code | append: ' ' | append: fs_label
+    endunless
+    echo fs_label
+  else
+    echo shop.currency | append: ' $' | append: fs_base_threshold
+  endif
+-%}
