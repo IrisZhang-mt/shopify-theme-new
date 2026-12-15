@@ -9,6 +9,9 @@
   Tiers don't stack: the highest tier reached is the gift, a lower reached tier reads "Upgraded".
   The next tier stays empty at exactly the reached tier's qty, then fills by the running total.
   Tiers over 10 items get one continuous bar instead of a segment per item.
+  A tier is reached but its gift isn't in the cart → the whole module hides: with a discount
+  code on (code_active, from cart-lines — cart.js keeps the gift out) it isn't rendered; when
+  the customer removed the gift, cart.js hides it ([data-cart-gift-module], declinedGifts).
 {%- endcomment -%}
 {%- liquid
   assign show_progress = settings.show_gift_progress_bar
@@ -49,10 +52,14 @@
   unless show_progress
     assign valid_total = 0
   endunless
+  if code_active and current_index > 0
+    assign valid_total = 0
+    assign show_head = false
+  endif
 -%}
 
 {%- if valid_total > 0 or show_head -%}
-  <div class="mt-cart-gift">
+  <div class="mt-cart-gift" data-cart-gift-module>
     {%- if show_head -%}
       <div class="mt-cart__group-head">
         {%- for label in group_labels -%}

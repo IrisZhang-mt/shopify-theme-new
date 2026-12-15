@@ -154,6 +154,7 @@ if (!window.mtCartInit) {
         document.dispatchEvent(new CustomEvent('mt:reveal-scan'));
       })
     );
+    hideDeclinedGiftModule();
     let cart = null;
     try {
       cart = await (await fetch('/cart.js')).json();
@@ -184,6 +185,30 @@ if (!window.mtCartInit) {
     declinedGifts.clear();
     giftResync = true;
   };
+
+  // The gift progress module (cart-gift-bar.liquid) hides while a reached tier's gift is out
+  // of the cart because the customer removed it — only this script knows that (declinedGifts).
+  // The discount-code case is handled in Liquid.
+  function hideDeclinedGiftModule() {
+    if (!declinedGifts.size) return;
+    const dataEl = document.querySelector('[data-cart-gift]');
+    if (!dataEl) return;
+    let state;
+    try {
+      state = JSON.parse(dataEl.textContent);
+    } catch {
+      return;
+    }
+    let target = null;
+    (state.tiers || []).forEach((tier) => {
+      if (state.qty >= tier.qty) target = tier;
+    });
+    if (!target || !declinedGifts.has(target.product_id)) return;
+    if ((state.auto || []).some((line) => line.product_id === target.product_id)) return;
+    document.querySelectorAll('[data-cart-gift-module]').forEach((el) => {
+      el.hidden = true;
+    });
+  }
 
   const giftRoot = () => {
     const cartEl = drawer();

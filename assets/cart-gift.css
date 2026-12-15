@@ -115,7 +115,7 @@
 .mt-cart__body .mt-cart__notice ~ .mt-cart__group .mt-cart-gift {
   margin-top: 0;
 }
-.mt-cart-gift + .mt-cart__lines {
+.mt-cart-gift:not([hidden]) + .mt-cart__lines {
   margin-top: 1.25rem;
 }
 

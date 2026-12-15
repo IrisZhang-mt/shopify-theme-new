@@ -178,7 +178,7 @@
   {%- endif -%}
   <div class="mt-cart__group">
     {%- if offer_mode == 'gift' -%}
-      {% render 'cart-gift-bar', gift_offer: gift_offer, gift_tiers: gift_tiers, offer_qty: offer_qty %}
+      {% render 'cart-gift-bar', gift_offer: gift_offer, gift_tiers: gift_tiers, offer_qty: offer_qty, code_active: code_active %}
     {%- else -%}
       {% render 'cart-tier-bar', tier_config: tier_config, tier_qty: offer_qty %}
     {%- endif -%}
