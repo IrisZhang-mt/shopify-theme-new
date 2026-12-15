@@ -42,7 +42,8 @@
           "settings": {
             "image_pc": "shopify://shop_images/jc-look-01.png",
             "image_mb": "shopify://shop_images/jc-look-01-mb.png",
-            "product": "scuba-moda-jacket-girls-jc-collab"
+            "product": "scuba-lux-jacket-girls-jc-collab",
+            "sku": "712104131674110"
           }
         },
         "item_2": {
@@ -50,7 +51,8 @@
           "settings": {
             "image_pc": "shopify://shop_images/jc-look-02.png",
             "image_mb": "shopify://shop_images/jc-look-02-mb.png",
-            "product": "flare-pants-girls-scuba-moda-jc-collab"
+            "product": "flare-pants-girls-scuba-moda-jc-collab",
+            "sku": "712113071944110"
           }
         },
         "item_3": {
@@ -58,7 +60,8 @@
           "settings": {
             "image_pc": "shopify://shop_images/jc-look-03.png",
             "image_mb": "shopify://shop_images/jc-look-03-mb.png",
-            "product": "flare-pants-girls-scuba-lux-jc-collab"
+            "product": "flare-pants-girls-scuba-moda-jc-collab",
+            "sku": "712113070741110"
           }
         },
         "item_4": {
@@ -66,7 +69,8 @@
           "settings": {
             "image_pc": "shopify://shop_images/jc-look-04.png",
             "image_mb": "shopify://shop_images/jc-look-04-mb.png",
-            "product": "scuba-lux-jacket-girls-jc-collab"
+            "product": "scuba-lux-jacket-girls-jc-collab",
+            "sku": "712104131813110"
           }
         }
       },

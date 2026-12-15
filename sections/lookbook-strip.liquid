@@ -34,14 +34,51 @@
         endif
       -%}
       {%- if item != blank -%}
-        {%- comment -%} GA4 follows the default colour's variant, as in product-card. {%- endcomment -%}
-        {%- capture card_pick -%}{% render 'card-variant', product: item %}{%- endcapture -%}
+        {%- comment -%}
+          Optional SKU picks the colour: quick shop opens on that variant's colour (?variant=),
+          size stays unselected (quick-shop rule). GA4 then uses the first available variant
+          in that colour. No SKU / no match → default colour's variant, as in product-card.
+        {%- endcomment -%}
         {%- liquid
-          assign card_pick = card_pick | strip | split: ','
-          assign card_i = card_pick[0] | plus: 0
-          assign ga4_pick = item.variants[card_i]
-          assign item_compare = ga4_pick.compare_at_price | default: 0
+          assign sku_pick = nil
+          assign lbs_sku = block.settings.sku | strip
+          if lbs_sku != blank
+            for v in item.variants
+              if v.sku == lbs_sku
+                assign sku_pick = v
+                break
+              endif
+            endfor
+          endif
+          assign item_url = item.url
         -%}
+        {%- if sku_pick -%}
+          {%- liquid
+            assign item_url = item.url | append: '?variant=' | append: sku_pick.id
+            assign ga4_pick = sku_pick
+            assign color_option = item.options_with_values | where: 'name', 'Color' | first
+            unless color_option
+              assign color_option = item.options_with_values | where: 'name', 'Colour' | first
+            endunless
+            if color_option
+              assign color_i = color_option.position | minus: 1
+              for v in item.variants
+                if v.available and v.options[color_i] == sku_pick.options[color_i]
+                  assign ga4_pick = v
+                  break
+                endif
+              endfor
+            endif
+          -%}
+        {%- else -%}
+          {%- capture card_pick -%}{% render 'card-variant', product: item %}{%- endcapture -%}
+          {%- liquid
+            assign card_pick = card_pick | strip | split: ','
+            assign card_i = card_pick[0] | plus: 0
+            assign ga4_pick = item.variants[card_i]
+          -%}
+        {%- endif -%}
+        {%- assign item_compare = ga4_pick.compare_at_price | default: 0 -%}
         {%- capture ga4_variant -%}{% render 'item-variant-ga4', item: ga4_pick %}{%- endcapture -%}
         {%- assign ga4_variant = ga4_variant | strip -%}
       {%- endif -%}
@@ -49,7 +86,7 @@
         class="mt-lbs__item"
         {{ block.shopify_attributes }}
         {%- if item != blank %}
-          data-quick-url="{{ item.url }}"
+          data-quick-url="{{ item_url }}"
           data-item-list-id="{{ lbs_list_id }}"
           data-item-list-name="{{ lbs_list_name | escape }}"
           data-item-id="{{ ga4_pick.sku }}"
@@ -173,6 +210,12 @@
           "id": "product",
           "label": "商品",
           "info": "点击名称打开该商品的 Quick Shop"
+        },
+        {
+          "type": "text",
+          "id": "sku",
+          "label": "SKU（指定颜色）",
+          "info": "填该颜色任一尺码的 SKU，Quick Shop 打开时选中这个颜色，不选尺码；留空用默认颜色"
         },
         {
           "type": "text",
