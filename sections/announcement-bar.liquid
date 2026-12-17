@@ -1,6 +1,7 @@
 <script src="{{ 'announcement-bar.js' | asset_url }}" type="module"></script>
 
 {%- assign messages = section.blocks | where: 'type', 'message' -%}
+{%- capture free_shipping_label -%}{% render 'free-shipping-amount' %}{%- endcapture -%}
 
 {%- if section.blocks.size > 0 -%}
   <div
@@ -19,10 +20,11 @@
               aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}"
               {{ block.shopify_attributes }}
             >
+              {%- assign message_text = block.settings.text | replace: '[free_shipping]', free_shipping_label -%}
               {%- if block.settings.link != blank -%}
-                <a class="mt-announce__text mt-announce__text--link" href="{{ block.settings.link | escape }}"{% unless forloop.first %} tabindex="-1"{% endunless %}>{{ block.settings.text }}</a>
+                <a class="mt-announce__text mt-announce__text--link" href="{{ block.settings.link | escape }}"{% unless forloop.first %} tabindex="-1"{% endunless %}>{{ message_text }}</a>
               {%- else -%}
-                <p class="mt-announce__text">{{ block.settings.text }}</p>
+                <p class="mt-announce__text">{{ message_text }}</p>
               {%- endif -%}
             </div>
           {%- endfor -%}
@@ -79,6 +81,7 @@
           "type": "text",
           "id": "text",
           "label": "Text",
+          "info": "写 [free_shipping] 会显示当前币种的包邮门槛（读取主题设置 → Cart → 包邮门槛）。多语言翻译时请保留 [free_shipping]，不要翻译。",
           "default": "Free shipping on orders over $100"
         },
         {

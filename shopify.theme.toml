@@ -1,5 +1,5 @@
-# US 店铺本地开发命令行：shopify theme dev  ，不指定主题 id，CLI 自动创建/复用本机的临时开发主题
-# 需要在某个共享草稿主题上预览时，显式加 --theme <id>
+# US 店铺本地开发：.\dev-theme.ps1（每次复制线上主题为 dev-tmp-<分支>，再 theme dev 到副本上）
+# ⚠️ 默认环境刻意不写 theme：交给运营验收的主题（如 169860890870 / dev/jc）不能再被 theme dev 同步覆盖
 [environments.default]
 store = "moody-tiger-athletics.myshopify.com"
 

@@ -51,16 +51,23 @@
     "name": "Cart",
     "settings": [
       {
-        "type": "number",
-        "id": "free_shipping_threshold",
-        "label": "Free shipping threshold",
-        "info": "包邮金额，按店铺默认币种填写。顾客切换到其他币种时不显示进度条，改为固定提示「Free shipping on orders over USD$79」。",
-        "default": 79
+        "type": "checkbox",
+        "id": "show_gift_progress_bar",
+        "label": "显示满赠进度条",
+        "info": "关闭时只隐藏进度文案和进度条，满赠活动标签/说明照常显示，赠品仍会自动加入。",
+        "default": false
+      },
+      {
+        "type": "textarea",
+        "id": "free_shipping_thresholds",
+        "label": "包邮门槛（按币种）",
+        "info": "每行一个币种，格式「币种代码:金额」，如 USD:79、HKD:628。金额按当地币种填写，需与 Shopify 运费设置的包邮门槛一致。未填写的币种不显示进度条，只提示 USD 的包邮门槛。",
+        "default": "USD:79\nHKD:628\nSGD:103\nAUD:114\nMYR:325\nCAD:112\nGBP:60\nQAR:404\nTHB:2614\nSAR:302\nPHP:4941\nJPY:12735\nKRW:114081\nEUR:70"
       },
       {
         "type": "checkbox",
         "id": "show_free_shipping_bar",
-        "label": "Show free shipping bar",
+        "label": "显示包邮进度条",
         "info": "是否展示购物车包邮进度条",
         "default": true
       },

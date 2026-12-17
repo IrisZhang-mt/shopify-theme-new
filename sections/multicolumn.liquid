@@ -1,8 +1,27 @@
 {{ 'multicolumn.css' | asset_url | stylesheet_tag }}
 
-{%- if section.blocks.size > 0 or section.settings.heading != blank -%}
-<section class="mt-cols{% if section.settings.align == 'center' %} mt-cols--center{% endif %}{% unless section.settings.contained %} mt-cols--full{% endunless %}" style="--mt-cols-count: {{ section.settings.columns }}">
-  {%- if section.settings.heading != blank -%}
+{%- liquid
+  assign title_pc = section.settings.heading_image_pc | default: section.settings.heading_image_mb
+  assign title_mb = section.settings.heading_image_mb | default: section.settings.heading_image_pc
+-%}
+{%- if section.blocks.size > 0 or section.settings.heading != blank or title_mb != blank -%}
+<section class="mt-cols{% if section.settings.align == 'center' %} mt-cols--center{% endif %}{% unless section.settings.contained %} mt-cols--full{% endunless %}{% if section.settings.style == 'feature' %} mt-cols--feature{% endif %}" style="--mt-cols-count: {{ section.settings.columns }}">
+  {%- if title_mb != blank -%}
+    {%- comment -%} Image title (lettering), PC / mobile images, each width a share of the screen — same settings as product-carousel. {%- endcomment -%}
+    {%- liquid
+      assign title_w_pc = section.settings.heading_image_width_pc
+      assign title_w_mb = section.settings.heading_image_width_mobile
+      assign title_alt = section.settings.heading | default: title_mb.alt
+      assign title_sizes_mb = title_w_mb | append: 'vw'
+    -%}
+    <h2 class="mt-cols__heading mt-cols__heading--image mt-rise" data-reveal style="--mt-cols-title-w: {{ title_w_mb }}vw; --mt-cols-title-w-pc: {{ title_w_pc }}vw">
+      <picture>
+        <source media="(min-width: 750px)" srcset="{% render 'image-srcset', image: title_pc, widths: '480,720,960,1440' %}" sizes="{{ title_w_pc }}vw">
+        {%- capture title_widths %}{% render 'image-srcset', image: title_mb, widths: '375,560,750', output: 'widths' %}{% endcapture -%}
+        {{ title_mb | image_url: width: 750 | image_tag: loading: 'lazy', decoding: 'async', widths: title_widths, sizes: title_sizes_mb, alt: title_alt }}
+      </picture>
+    </h2>
+  {%- elsif section.settings.heading != blank -%}
     <h2 class="mt-cols__heading mt-rise" data-reveal>{{ section.settings.heading }}</h2>
   {%- endif -%}
   <div class="mt-cols__grid" data-reveal-stagger>
@@ -45,6 +64,51 @@
       "type": "text",
       "id": "heading",
       "label": "Heading"
+    },
+    {
+      "type": "image_picker",
+      "id": "heading_image_pc",
+      "label": "标题图片（PC）",
+      "info": "设置后替换文字标题，文字标题作为图片描述；留空时用手机端图片"
+    },
+    {
+      "type": "image_picker",
+      "id": "heading_image_mb",
+      "label": "标题图片（手机）",
+      "info": "留空时用 PC 端图片"
+    },
+    {
+      "type": "range",
+      "id": "heading_image_width_pc",
+      "label": "标题图片宽度（PC）",
+      "min": 10,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 26,
+      "info": "占屏幕宽度的百分比"
+    },
+    {
+      "type": "range",
+      "id": "heading_image_width_mobile",
+      "label": "标题图片宽度（手机）",
+      "min": 10,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 47,
+      "info": "占屏幕宽度的百分比"
+    },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "样式",
+      "options": [
+        { "value": "default", "label": "默认" },
+        { "value": "feature", "label": "专题卖点（大编号）" }
+      ],
+      "default": "default",
+      "info": "专题卖点：按专题页设计稿的边距、字号和 2:3 竖图展示"
     },
     {
       "type": "range",

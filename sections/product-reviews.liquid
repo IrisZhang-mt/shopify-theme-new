@@ -19,9 +19,10 @@
   data-rev-based-many="{{ 'reviews.based_on' | t: count: '[count]' | escape }}"
   data-rev-count-one="{{ 'reviews.count_short' | t: count: 1 | escape }}"
   data-rev-count-many="{{ 'reviews.count_short' | t: count: '[count]' | escape }}"
-  data-rev-photos-title="{{ 'reviews.photos_title' | t: count: '[count]' | escape }}"
   data-rev-photo-label="{{ 'reviews.photo_label' | t: index: '[index]', count: '[count]' | escape }}"
+  data-rev-wall-label="{{ 'reviews.wall_photo_label' | t: index: '[index]' | escape }}"
   data-rev-photos-word="{{ 'reviews.photos_word' | t | escape }}"
+  data-rev-view-all="{{ 'reviews.view_all' | t | escape }}"
   data-rev-showing-star="{{ 'reviews.showing_star' | t: star: '[star]', count: '[count]' | escape }}"
   data-rev-showing-photos="{{ 'reviews.showing_photos' | t: count: '[count]' | escape }}"
   data-rev-showing-both="{{ 'reviews.showing_both' | t: star: '[star]', count: '[count]' | escape }}"
@@ -66,7 +67,7 @@
 
   <div class="mt-rev__photos" data-rev-photos hidden>
     <div class="mt-rev__photos-head">
-      <p class="mt-rev__photos-title" data-rev-photos-count></p>
+      <p class="mt-rev__photos-title">{{ 'reviews.photos_title' | t }}</p>
       <button class="mt-rev__view-all" type="button" data-rev-view-all>{{ 'reviews.view_all' | t }}</button>
     </div>
     <div class="mt-rev__wall" data-rev-wall></div>

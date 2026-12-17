@@ -16,18 +16,64 @@
 {%- assign fc_item_list_id = featured.handle -%}
 {%- assign fc_item_list_name = section.settings.heading | default: featured.title -%}
 
+{%- liquid
+  assign title_pc = section.settings.heading_image_pc | default: section.settings.heading_image_mb
+  assign title_mb = section.settings.heading_image_mb | default: section.settings.heading_image_pc
+  # Framed cards (JC campaign "Shop the Collection", Figma 2635:6570): grid only; the button moves under the
+  # grid and only shows when the collection has more products than are shown.
+  assign framed = false
+  if section.settings.card_style == 'framed' and section.settings.layout == 'grid'
+    assign framed = true
+  endif
+  assign cta_url = section.settings.cta_url | default: featured.url
+  assign show_cta = false
+  if section.settings.cta_label != blank and cta_url != blank
+    assign show_cta = true
+    if framed and featured.products_count <= limit
+      assign show_cta = false
+    endif
+  endif
+-%}
+
 {%- if has_products or featured == blank -%}
-<section class="mt-fc mt-fc--{{ section.settings.layout }}" style="--mt-fc-cols: {{ section.settings.columns }}" data-currency="{{ cart.currency.iso_code }}">
-  {%- if section.settings.heading != blank or section.settings.cta_label != blank -%}
+<section
+  class="mt-fc mt-fc--{{ section.settings.layout }}{% if framed %} mt-fc--framed{% endif %}"
+  style="--mt-fc-cols: {{ section.settings.columns }}{% if title_mb != blank %}; --mt-fc-title-w: {{ section.settings.heading_image_width_mobile }}vw; --mt-fc-title-w-pc: {{ section.settings.heading_image_width_pc }}vw{% endif %}"
+  data-currency="{{ cart.currency.iso_code }}"
+  data-fc-name="{{ fc_item_list_name | escape }}"
+>
+  {%- if title_mb != blank -%}
+    {%- comment -%} Image title (lettering), PC / mobile images, each width a share of the screen — same settings as product-carousel. {%- endcomment -%}
+    {%- liquid
+      assign title_alt = section.settings.heading | default: title_mb.alt
+      assign title_sizes_pc = section.settings.heading_image_width_pc | append: 'vw'
+      assign title_sizes_mb = section.settings.heading_image_width_mobile | append: 'vw'
+    -%}
+    <h2 class="mt-fc__title mt-fc__title--image" data-reveal>
+      <picture>
+        <source media="(min-width: 750px)" srcset="{% render 'image-srcset', image: title_pc, widths: '480,720,960,1440' %}" sizes="{{ title_sizes_pc }}">
+        {%- capture title_widths %}{% render 'image-srcset', image: title_mb, widths: '375,560,750', output: 'widths' %}{% endcapture -%}
+        {{ title_mb | image_url: width: 750 | image_tag: loading: 'lazy', decoding: 'async', widths: title_widths, sizes: title_sizes_mb, alt: title_alt }}
+      </picture>
+    </h2>
+  {%- endif -%}
+  {%- liquid
+    assign show_text_title = false
+    if section.settings.heading != blank and title_mb == blank
+      assign show_text_title = true
+    endif
+    assign intro_cta = false
+    if show_cta and framed == false
+      assign intro_cta = true
+    endif
+  -%}
+  {%- if show_text_title or intro_cta -%}
     <div class="mt-fc__intro">
-      {%- if section.settings.heading != blank -%}
+      {%- if show_text_title -%}
         <h2 class="mt-fc__title" data-reveal>{{ section.settings.heading }}</h2>
       {%- endif -%}
-      {%- if section.settings.cta_label != blank -%}
-        {%- assign cta_url = section.settings.cta_url | default: featured.url -%}
-        {%- if cta_url != blank -%}
-          <a class="mt-fc__cta" href="{{ cta_url | escape }}" data-reveal style="--mt-reveal-i: 1">{{ section.settings.cta_label }}</a>
-        {%- endif -%}
+      {%- if intro_cta -%}
+        <a class="mt-fc__cta" href="{{ cta_url | escape }}" data-reveal style="--mt-reveal-i: 1">{{ section.settings.cta_label }}</a>
       {%- endif -%}
     </div>
   {%- endif -%}
@@ -64,6 +110,9 @@
         {%- endfor -%}
       {%- endif -%}
     </div>
+    {%- if framed and show_cta -%}
+      <a class="mt-fc__more" href="{{ cta_url | escape }}" data-fc-more data-reveal>{{ section.settings.cta_label }}</a>
+    {%- endif -%}
   {%- endif -%}
 </section>
 {%- endif -%}
@@ -83,6 +132,40 @@
       "id": "heading",
       "label": "Heading",
       "default": "Featured collection"
+    },
+    {
+      "type": "image_picker",
+      "id": "heading_image_pc",
+      "label": "标题图片（PC）",
+      "info": "设置后替换文字标题，文字标题作为图片描述；留空时用手机端图片"
+    },
+    {
+      "type": "image_picker",
+      "id": "heading_image_mb",
+      "label": "标题图片（手机）",
+      "info": "留空时用 PC 端图片"
+    },
+    {
+      "type": "range",
+      "id": "heading_image_width_pc",
+      "label": "标题图片宽度（PC）",
+      "min": 10,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 43,
+      "info": "占屏幕宽度的百分比"
+    },
+    {
+      "type": "range",
+      "id": "heading_image_width_mobile",
+      "label": "标题图片宽度（手机）",
+      "min": 10,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 62,
+      "info": "占屏幕宽度的百分比"
     },
     {
       "type": "select",
@@ -111,6 +194,17 @@
       "max": 4,
       "step": 1,
       "default": 4
+    },
+    {
+      "type": "select",
+      "id": "card_style",
+      "label": "卡片样式",
+      "options": [
+        { "value": "default", "label": "默认" },
+        { "value": "framed", "label": "边框卡片（专题页）" }
+      ],
+      "default": "default",
+      "info": "边框卡片只在 Grid 布局生效：不显示价格；按钮移到商品下方，系列商品数不超过展示数量时不显示。展示 6 个建议 PC 3 列，8 个建议 4 列"
     },
     {
       "type": "checkbox",

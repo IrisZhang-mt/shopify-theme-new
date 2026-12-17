@@ -1,0 +1,241 @@
+{{ 'lookbook-strip.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'lookbook-strip.js' | asset_url }}" type="module"></script>
+
+{%- comment -%}
+  Lookbook strip (Figma 2635:6683 PC / 2543:1209 mobile): image strips sliced from one composite
+  sit edge to edge (no gap) so figures can cross into the neighbouring strip; under each strip a
+  hairline + product name + arrow opens quick shop. PC: 4 in a row; mobile: 2 per row.
+  Quick shop / GA4: each item carries data-quick-url + the product-card data-item-* set, so
+  quick-shop.js reports select_item (QUICK SHOP) / view_item / add_to_cart; lookbook-strip.js
+  reports view_item_list.
+{%- endcomment -%}
+{%- if section.blocks.size > 0 -%}
+{%- liquid
+  assign lbs_list_name = section.settings.heading | strip | default: 'Lookbook'
+  assign lbs_list_id = lbs_list_name | handleize | replace: '-', '_'
+  assign lbs_index = 0
+-%}
+<section
+  class="mt-lbs"
+  aria-label="{{ lbs_list_name | escape }}"
+  data-currency="{{ cart.currency.iso_code }}"
+  style="--mt-lbs-pt: {{ section.settings.padding_top_pc }}px; --mt-lbs-pb: {{ section.settings.padding_bottom_pc }}px; --mt-lbs-pt-mb: {{ section.settings.padding_top_mobile }}; --mt-lbs-pb-mb: {{ section.settings.padding_bottom_mobile }}"
+>
+  <div class="mt-lbs__grid">
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign item = block.settings.product
+        assign image_pc = block.settings.image_pc | default: block.settings.image_mb
+        assign image_mb = block.settings.image_mb | default: block.settings.image_pc
+        assign item_title = block.settings.title | strip | default: item.title
+        assign item_alt = image_pc.alt | default: item_title | escape
+        if item != blank
+          assign lbs_index = lbs_index | plus: 1
+        endif
+      -%}
+      {%- if item != blank -%}
+        {%- comment -%}
+          Optional SKU picks the colour: quick shop opens on that variant's colour (?variant=),
+          size stays unselected (quick-shop rule). GA4 then uses the first available variant
+          in that colour. No SKU / no match → default colour's variant, as in product-card.
+        {%- endcomment -%}
+        {%- liquid
+          assign sku_pick = nil
+          assign lbs_sku = block.settings.sku | strip
+          if lbs_sku != blank
+            for v in item.variants
+              if v.sku == lbs_sku
+                assign sku_pick = v
+                break
+              endif
+            endfor
+          endif
+          assign item_url = item.url
+        -%}
+        {%- if sku_pick -%}
+          {%- liquid
+            assign item_url = item.url | append: '?variant=' | append: sku_pick.id
+            assign ga4_pick = sku_pick
+            assign color_option = item.options_with_values | where: 'name', 'Color' | first
+            unless color_option
+              assign color_option = item.options_with_values | where: 'name', 'Colour' | first
+            endunless
+            if color_option
+              assign color_i = color_option.position | minus: 1
+              for v in item.variants
+                if v.available and v.options[color_i] == sku_pick.options[color_i]
+                  assign ga4_pick = v
+                  break
+                endif
+              endfor
+            endif
+          -%}
+        {%- else -%}
+          {%- capture card_pick -%}{% render 'card-variant', product: item %}{%- endcapture -%}
+          {%- liquid
+            assign card_pick = card_pick | strip | split: ','
+            assign card_i = card_pick[0] | plus: 0
+            assign ga4_pick = item.variants[card_i]
+          -%}
+        {%- endif -%}
+        {%- assign item_compare = ga4_pick.compare_at_price | default: 0 -%}
+        {%- capture ga4_variant -%}{% render 'item-variant-ga4', item: ga4_pick %}{%- endcapture -%}
+        {%- assign ga4_variant = ga4_variant | strip -%}
+      {%- endif -%}
+      <div
+        class="mt-lbs__item"
+        {{ block.shopify_attributes }}
+        {%- if item != blank %}
+          data-quick-url="{{ item_url }}"
+          data-item-list-id="{{ lbs_list_id }}"
+          data-item-list-name="{{ lbs_list_name | escape }}"
+          data-item-id="{{ ga4_pick.sku }}"
+          data-item-name="{{ item.title | escape }}"
+          data-item-brand="{{ item.vendor | escape }}"
+          {% if item.type != blank %}data-item-category="{{ item.type | escape }}"{% endif %}
+          {% if ga4_variant != blank %}data-item-variant="{{ ga4_variant | escape }}"{% endif %}
+          data-item-price="{{ ga4_pick.price | divided_by: 100.0 }}"
+          data-item-discount="{% if item_compare > ga4_pick.price %}{{ item_compare | minus: ga4_pick.price | divided_by: 100.0 }}{% else %}0{% endif %}"
+          data-item-index="{{ lbs_index }}"
+        {%- endif -%}
+      >
+        <div class="mt-lbs__media">
+          {%- if image_pc != blank -%}
+            <picture>
+              <source media="(min-width: 750px)" srcset="{% render 'image-srcset', image: image_pc, widths: '400,672,1000' %}" sizes="(min-width: 1440px) 336px, 25vw">
+              {%- capture mb_widths %}{% render 'image-srcset', image: image_mb, widths: '200,400,672', output: 'widths' %}{% endcapture -%}
+              {{ image_mb | image_url: width: 672 | image_tag: loading: 'lazy', decoding: 'async', widths: mb_widths, sizes: '50vw', alt: item_alt }}
+            </picture>
+          {%- else -%}
+            {{ 'image' | placeholder_svg_tag: 'mt-lbs__placeholder' }}
+          {%- endif -%}
+        </div>
+        {%- if item_title != blank -%}
+          {%- if item != blank -%}
+            <button class="mt-lbs__label" type="button" data-qs-open>
+              <span class="mt-lbs__name">{{ item_title | escape }}</span>
+              <span class="mt-lbs__arrow" aria-hidden="true">→</span>
+            </button>
+          {%- else -%}
+            <p class="mt-lbs__label">
+              <span class="mt-lbs__name">{{ item_title | escape }}</span>
+              <span class="mt-lbs__arrow" aria-hidden="true">→</span>
+            </p>
+          {%- endif -%}
+        {%- endif -%}
+      </div>
+    {%- endfor -%}
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Lookbook strip",
+  "class": "section-lookbook-strip",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "模块名称",
+      "default": "Four Key Pieces",
+      "info": "不在页面上显示，用作无障碍描述和 GA4 列表名"
+    },
+    {
+      "type": "paragraph",
+      "content": "图片按设计稿拼图等宽切条上传：每张 671×1120 透明 PNG，PC 一行 4 张、手机两行各 2 张，图片之间无缝拼接。"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_pc",
+      "label": "上边距（PC）",
+      "min": 0,
+      "max": 160,
+      "step": 2,
+      "unit": "px",
+      "default": 52
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_pc",
+      "label": "下边距（PC）",
+      "min": 0,
+      "max": 160,
+      "step": 2,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "上边距（手机）",
+      "min": 0,
+      "max": 80,
+      "step": 1,
+      "unit": "px",
+      "default": 20,
+      "info": "按 375 宽设计稿的数值，随屏幕宽度等比缩放"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "下边距（手机）",
+      "min": 0,
+      "max": 80,
+      "step": 1,
+      "unit": "px",
+      "default": 24,
+      "info": "按 375 宽设计稿的数值，随屏幕宽度等比缩放"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Item",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image_pc",
+          "label": "图片（PC）",
+          "info": "留空时用手机端图片"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_mb",
+          "label": "图片（手机）",
+          "info": "留空时用 PC 端图片"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "商品",
+          "info": "点击名称打开该商品的 Quick Shop"
+        },
+        {
+          "type": "text",
+          "id": "sku",
+          "label": "SKU（指定颜色）",
+          "info": "填该颜色任一尺码的 SKU，Quick Shop 打开时选中这个颜色，不选尺码；留空用默认颜色"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "名称",
+          "info": "留空时用商品标题"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lookbook strip",
+      "blocks": [
+        { "type": "item" },
+        { "type": "item" },
+        { "type": "item" },
+        { "type": "item" }
+      ]
+    }
+  ]
+}
+{% endschema %}

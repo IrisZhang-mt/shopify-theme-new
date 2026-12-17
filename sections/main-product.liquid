@@ -348,7 +348,12 @@
 
           <div class="mt-pdp__perks" data-reveal style="--mt-reveal-i: 2">
             {%- if section.settings.delivery_title != blank -%}
-              {% render 'pdp-perk', icon: 'icon-delivery.svg', title: section.settings.delivery_title %}
+              {%- assign delivery_title = section.settings.delivery_title -%}
+              {%- if delivery_title contains '[free_shipping]' -%}
+                {%- capture free_shipping_label -%}{% render 'free-shipping-amount' %}{%- endcapture -%}
+                {%- assign delivery_title = delivery_title | replace: '[free_shipping]', free_shipping_label -%}
+              {%- endif -%}
+              {% render 'pdp-perk', icon: 'icon-delivery.svg', title: delivery_title %}
             {%- endif -%}
             {%- if section.settings.returns_title != blank -%}
               {% render 'pdp-perk', icon: 'icon-returns.svg', title: section.settings.returns_title %}
@@ -494,6 +499,7 @@
       "type": "text",
       "id": "delivery_title",
       "label": "Delivery title",
+      "info": "写 [free_shipping] 会显示当前币种的包邮门槛（读取主题设置 → Cart → 包邮门槛）。多语言翻译时请保留 [free_shipping]，不要翻译。",
       "default": "Free & fast delivery"
     },
     {

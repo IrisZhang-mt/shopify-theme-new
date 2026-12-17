@@ -1,0 +1,121 @@
+/* Lookbook strip — Figma 2635:6683 (PC 1440) / 2543:1209 (mobile 375).
+   Mobile follows the 375 artboard scaled with the viewport (--mt-lbs-u); desktop follows the 1440 artboard.
+   Strips sit edge to edge (no column gap) so figures crossing a slice line join up; the labels keep the
+   design's 30px (PC) / 15px (mobile) gutter, so each label is narrowed and shifted by its column. */
+.mt-lbs {
+  --mt-lbs-u: calc(min(100vw, 560px) / 375);
+  padding: calc(var(--mt-lbs-pt-mb) * var(--mt-lbs-u)) calc(16 * var(--mt-lbs-u)) calc(var(--mt-lbs-pb-mb) * var(--mt-lbs-u));
+  background: var(--mt-paper);
+}
+
+.mt-lbs__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(24 * var(--mt-lbs-u)) 0;
+}
+
+.mt-lbs__item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mt-lbs__media {
+  aspect-ratio: 671 / 1120;
+}
+.mt-lbs__media img,
+.mt-lbs__placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mt-lbs__placeholder {
+  background: var(--mt-mist);
+  fill: rgba(var(--mt-ink-rgb), 0.25);
+}
+
+/* Label: hairline right under the strip, name + arrow 10 below it (mobile). */
+.mt-lbs__label {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: calc(12 * var(--mt-lbs-u));
+  width: calc(100% - 7.5 * var(--mt-lbs-u));
+  margin: 0;
+  padding: calc(10 * var(--mt-lbs-u)) 0 0;
+  border: 0;
+  border-top: 1px solid #dedfdd;
+  background: none;
+  color: var(--mt-ink);
+  text-align: left;
+  font: inherit;
+  transition: opacity var(--mt-dur) var(--mt-ease);
+}
+button.mt-lbs__label {
+  cursor: pointer;
+}
+.mt-lbs__item:nth-child(2n) .mt-lbs__label {
+  margin-left: calc(7.5 * var(--mt-lbs-u));
+}
+.mt-lbs__name {
+  min-width: 0;
+  font-family: var(--mt-font-display);
+  font-size: calc(14 * var(--mt-lbs-u));
+  line-height: calc(18 * var(--mt-lbs-u));
+  letter-spacing: 0;
+}
+.mt-lbs__arrow {
+  flex: none;
+  font-family: var(--mt-font-body);
+  font-size: calc(14 * var(--mt-lbs-u));
+  line-height: calc(18.4 * var(--mt-lbs-u));
+}
+@media (hover: hover) {
+  button.mt-lbs__label:hover {
+    opacity: 0.55;
+  }
+}
+.mt-lbs__label:focus-visible {
+  outline: 2px solid var(--mt-ink);
+  outline-offset: 2px;
+}
+
+@media screen and (min-width: 750px) {
+  .mt-lbs {
+    max-width: var(--mt-container);
+    margin-inline: auto;
+    padding: var(--mt-lbs-pt) 49px var(--mt-lbs-pb);
+  }
+  .mt-lbs__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 2.5rem;
+  }
+  /* 4 strips of 335.5 vs labels of 313 + 30 gutter: label n starts 7.5 × (n - 1) into its strip. */
+  .mt-lbs__label {
+    gap: 0.75rem;
+    width: calc(100% - 22.5px);
+    padding-top: 17px;
+  }
+  .mt-lbs__item:nth-child(n) .mt-lbs__label {
+    margin-left: 0;
+  }
+  .mt-lbs__item:nth-child(4n + 2) .mt-lbs__label {
+    margin-left: 7.5px;
+  }
+  .mt-lbs__item:nth-child(4n + 3) .mt-lbs__label {
+    margin-left: 15px;
+  }
+  .mt-lbs__item:nth-child(4n) .mt-lbs__label {
+    margin-left: 22.5px;
+  }
+  .mt-lbs__name {
+    font-size: 19px;
+    line-height: 24px;
+  }
+  .mt-lbs__arrow {
+    margin-top: 1.5px;
+    font-size: 16px;
+    line-height: 21px;
+  }
+}

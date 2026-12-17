@@ -102,6 +102,30 @@ if (!window.mtFeaturedInit) {
 
   document.querySelectorAll('.mt-fc .mt-card[data-item-id]').forEach((card) => impressionObserver.observe(card));
 
+  // GA4 — the framed grid's "Shop More" button: select_content, same shape as Featured Blog's button
+  // (module_name = section heading). Navigation is held so GTM can send the hit first; new-tab clicks
+  // don't unload this page and are left alone.
+  document.addEventListener('click', (event) => {
+    const more = event.target.closest?.('[data-fc-more]');
+    if (!more) return;
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event_parameters: null });
+    window.dataLayer.push({
+      event: 'ga4Event',
+      event_name: 'select_content',
+      event_parameters: {
+        module_name: more.closest('.mt-fc')?.dataset.fcName,
+        button_name: more.textContent.trim(),
+      },
+    });
+    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    setTimeout(() => {
+      window.location.href = more.href;
+    }, 250);
+  });
+
   document.addEventListener('click', (event) => {
     if (event.target.closest?.('[data-qs-open]')) return;
     const card = event.target.closest?.('.mt-fc .mt-card[data-item-id]');

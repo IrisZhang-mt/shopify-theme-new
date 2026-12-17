@@ -115,3 +115,110 @@
     --mt-cols-gutter: 1.875rem;
   }
 }
+
+/* Image title (lettering): width is a share of the screen, same settings as product-carousel. */
+.mt-cols__heading--image {
+  line-height: 0;
+}
+.mt-cols__heading--image img {
+  display: block;
+  width: var(--mt-cols-title-w);
+  max-width: 100%;
+  height: auto;
+}
+.mt-cols--center .mt-cols__heading--image img {
+  margin-inline: auto;
+}
+@media (min-width: 750px) {
+  .mt-cols__heading--image img {
+    width: var(--mt-cols-title-w-pc);
+  }
+}
+
+/* Feature style — JC campaign "The Pieces" (Figma 2635:6656… PC 1440 / 2543:1226 mobile 375).
+   Mobile follows the 375 artboard scaled with the viewport (--mt-cols-u); desktop follows the 1440 artboard.
+   Title is always centred; columns are left-aligned with 2:3 images and large numbers. */
+.mt-cols.mt-cols--feature {
+  --mt-cols-u: calc(min(100vw, 560px) / 375);
+  max-width: var(--mt-container);
+  padding: calc(24 * var(--mt-cols-u)) calc(16 * var(--mt-cols-u)) calc(48 * var(--mt-cols-u));
+}
+.mt-cols--feature .mt-cols__heading {
+  margin: 0 0 calc(24 * var(--mt-cols-u));
+  text-align: center;
+}
+.mt-cols--feature .mt-cols__heading--image img {
+  margin-inline: auto;
+}
+.mt-cols--feature .mt-cols__grid {
+  gap: calc(32 * var(--mt-cols-u)) calc(15 * var(--mt-cols-u));
+}
+.mt-cols--feature .mt-cols__item {
+  align-items: stretch;
+  gap: 0;
+  text-align: left;
+}
+.mt-cols--feature .mt-cols__media {
+  margin: 0;
+}
+.mt-cols--feature .mt-cols__media img {
+  display: block;
+  aspect-ratio: 2 / 3;
+}
+.mt-cols--feature .mt-cols__number {
+  margin-top: calc(10 * var(--mt-cols-u));
+  font-size: calc(32 * var(--mt-cols-u));
+  line-height: calc(40 * var(--mt-cols-u));
+  letter-spacing: 0;
+  color: #be709d;
+}
+.mt-cols--feature .mt-cols__title {
+  margin: calc(2 * var(--mt-cols-u)) 0 0;
+  font-family: var(--mt-font-display);
+  font-size: calc(17 * var(--mt-cols-u));
+  line-height: calc(21 * var(--mt-cols-u));
+  letter-spacing: -0.03em;
+  color: var(--mt-midnight);
+}
+.mt-cols--feature .mt-cols__text {
+  margin-top: calc(8 * var(--mt-cols-u));
+  font-size: calc(13 * var(--mt-cols-u));
+  line-height: calc(19 * var(--mt-cols-u));
+  letter-spacing: 0;
+  color: #4a4844;
+}
+.mt-cols--feature .mt-cols__link {
+  margin-top: calc(8 * var(--mt-cols-u));
+}
+@media (min-width: 750px) {
+  .mt-cols.mt-cols--feature {
+    padding: 48px 49px 90px;
+  }
+  .mt-cols--feature .mt-cols__heading {
+    margin-bottom: 64px;
+  }
+  .mt-cols--feature .mt-cols__grid {
+    gap: 60px 30px;
+  }
+  .mt-cols--feature .mt-cols__number {
+    margin-top: 18.5px;
+    font-size: 50px;
+    line-height: 67px;
+  }
+  /* Text boxes are narrower than the 313 column in the design (200 / 292), which sets the line breaks. */
+  .mt-cols--feature .mt-cols__title {
+    max-width: 200px;
+    margin-top: 4.5px;
+    font-size: 26px;
+    line-height: 31px;
+  }
+  .mt-cols--feature .mt-cols__text {
+    max-width: 292px;
+    margin-top: 14px;
+    font-size: 14.5px;
+    line-height: 21px;
+  }
+  .mt-cols--feature .mt-cols__link {
+    margin-top: 14px;
+  }
+}
