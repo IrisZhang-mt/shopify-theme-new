@@ -399,7 +399,7 @@ if (!window.mtPlpInit) {
       window.dataLayer.push({
         event: 'ga4Event',
         event_name: 'select_filter',
-        event_parameters: { filter_type: group.dataset.filterType, filter_content: tab.dataset.label },
+        event_parameters: { filter_type: group.dataset.filterType, filter_content: tab.dataset.label, filter_source: 'tab' },
       });
     }
 
@@ -699,7 +699,7 @@ if (!window.mtPlpInit) {
       window.dataLayer.push({
         event: 'ga4Event',
         event_name: 'select_filter',
-        event_parameters: { filter_type: filterType, filter_content: input.dataset.filterContent },
+        event_parameters: { filter_type: filterType, filter_content: input.dataset.filterContent, filter_source: 'sidebar' },
       });
     }
     if (desktopMq.matches) apply(input.closest('[data-plp]'));

@@ -25,7 +25,7 @@ param(
     [string]$Store = "moody-tiger-athletics.myshopify.com"
 )
 
-$ThemeId = "161580155126"
+$ThemeId = "169971745014"
 
 $shopifyArgs = @(
     "theme", "push",
