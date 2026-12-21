@@ -13,7 +13,9 @@
   colour is sold out, the first colour with stock (its variant image replaces the
   featured image). The selected swatch, price, discount, sale badge and GA4 data all
   come from that colour's variant (sizes of one colour share a price). Each swatch
-  carries its own price so product-card.js can swap the price line on hover.
+  carries its own price so product-card.js can swap the price line on hover. Sold-out
+  colours are left out like on the PDP (snippets/swatch-colors); the cap of 12 counts
+  only the swatches shown.
 {%- endcomment -%}
 {%- if product != blank -%}
   {%- capture card_pick -%}{% render 'card-variant', product: product %}{%- endcapture -%}
@@ -69,8 +71,18 @@
         {%- assign custom_color_keys = custom_color_keys | remove_first: ',' | strip_newlines | downcase | split: ',' -%}
         {%- assign custom_color_values = custom_color_values | remove_first: ',' | split: ',' -%}
       {%- endif -%}
-      {%- for value in color_option.values limit: 12 -%}
+      {%- capture swatch_colors -%}{% render 'swatch-colors', product: product, color_index: color_i %}{%- endcapture -%}
+      {%- assign swatch_count = 0 -%}
+      {%- for value in color_option.values -%}
         {%- liquid
+          assign color_key = '|' | append: value | append: '|'
+          unless value == card_color or swatch_colors contains color_key
+            continue
+          endunless
+          if swatch_count >= 12
+            break
+          endif
+          assign swatch_count = swatch_count | plus: 1
           assign swatch_variant = nil
           for variant in product.variants
             if variant.options[color_i] == value

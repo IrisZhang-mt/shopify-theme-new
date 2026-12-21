@@ -42,17 +42,13 @@
 {%- assign pdp_ga4_variant = pdp_ga4_variant | strip -%}
 
 {%- assign current_color = '' -%}
-{%- assign available_colors = '|' -%}
+{%- assign swatch_colors = '|' -%}
 {%- assign current_in_stock = product.available -%}
 {%- if color_index >= 0 -%}
   {%- assign current_color = current.options[color_index] -%}
-  {%- for variant in product.variants -%}
-    {%- if variant.available -%}
-      {%- assign available_colors = available_colors | append: variant.options[color_index] | append: '|' -%}
-    {%- endif -%}
-  {%- endfor -%}
+  {%- capture swatch_colors -%}{% render 'swatch-colors', product: product, color_index: color_index %}{%- endcapture -%}
   {%- assign current_color_key = '|' | append: current_color | append: '|' -%}
-  {%- unless available_colors contains current_color_key -%}
+  {%- unless swatch_colors contains current_color_key -%}
     {%- assign current_in_stock = false -%}
   {%- endunless -%}
 {%- endif -%}
@@ -201,7 +197,7 @@
                     <div class="mt-pdp__tiles" data-pdp-tiles>
                       {%- comment -%}
                         Colors with no size left are hidden, except the shown color and when the whole
-                        product is sold out (then every color stays, marked sold out).
+                        product is sold out (then every color stays, marked sold out). Rule: snippets/swatch-colors.
                       {%- endcomment -%}
                       {%- for value in option.values -%}
                         {%- assign is_main_color = true -%}
@@ -216,7 +212,7 @@
                         {%- endif -%}
                         {%- assign color_key = '|' | append: value | append: '|' -%}
                         {%- if is_main_color -%}
-                          {%- if product.available == false or value == current_color or available_colors contains color_key -%}
+                          {%- if value == current_color or swatch_colors contains color_key -%}
                             {%- capture swatch_value -%}{%- render 'color-swatch', value: value, custom_color_keys: custom_color_keys, custom_color_values: custom_color_values -%}{%- endcapture -%}
                             <button
                               class="mt-pdp__tile mt-swatch"
@@ -242,7 +238,7 @@
                             {%- endfor -%}
                             {%- assign color_key = '|' | append: value | append: '|' -%}
                             {%- unless is_main_color -%}
-                              {%- if product.available == false or value == current_color or available_colors contains color_key -%}
+                              {%- if value == current_color or swatch_colors contains color_key -%}
                                 {%- capture swatch_value -%}{%- render 'color-swatch', value: value, custom_color_keys: custom_color_keys, custom_color_values: custom_color_values -%}{%- endcapture -%}
                                 <button
                                   class="mt-pdp__tile mt-swatch"

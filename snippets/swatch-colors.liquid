@@ -1,0 +1,31 @@
+{%- comment -%}
+  Which colour swatches to show, shared by the PDP, quick shop, product cards and the
+  article-shop link pops:
+  colours with at least one size in stock; when the whole product is sold out, every
+  colour (each then reads as sold out). Callers also keep the colour currently shown,
+  even if it is sold out (e.g. reached via ?variant=).
+
+  Outputs "|Red|Navy|" (pipe-delimited, so "|Red|" never matches "|Dark Red|").
+  Usage:
+    {%- capture swatch_colors -%}{% render 'swatch-colors', product: product, color_index: color_index %}{%- endcapture -%}
+    {%- assign color_key = '|' | append: value | append: '|' -%}
+    {%- if value == current_color or swatch_colors contains color_key -%} … {%- endif -%}
+{%- endcomment -%}
+{%- liquid
+  assign shown = '|'
+  if product.available
+    for variant in product.variants
+      if variant.available
+        assign color_key = '|' | append: variant.options[color_index] | append: '|'
+        unless shown contains color_key
+          assign shown = shown | append: variant.options[color_index] | append: '|'
+        endunless
+      endif
+    endfor
+  else
+    for value in product.options_with_values[color_index].values
+      assign shown = shown | append: value | append: '|'
+    endfor
+  endif
+  echo shown
+-%}

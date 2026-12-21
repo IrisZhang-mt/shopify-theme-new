@@ -221,8 +221,20 @@
             {%- assign color_option = product.options_with_values | where: 'name', 'Colour' | first -%}
           {%- endunless -%}
           {%- if color_option -%}
+            {%- liquid
+              assign color_i = color_option.position | minus: 1
+              assign pop_color = ga4_pick.options[color_i]
+              capture swatch_colors
+                render 'swatch-colors', product: product, color_index: color_i
+              endcapture
+              assign swatch_count = 0
+            -%}
             <div class="mt-asp-pop__swatches" aria-hidden="true">
-              {%- for value in color_option.values limit: 9 -%}
+              {%- for value in color_option.values -%}
+                {%- assign color_key = '|' | append: value | append: '|' -%}
+                {%- unless value == pop_color or swatch_colors contains color_key -%}{%- continue -%}{%- endunless -%}
+                {%- if swatch_count >= 9 -%}{%- break -%}{%- endif -%}
+                {%- assign swatch_count = swatch_count | plus: 1 -%}
                 {%- capture swatch_value -%}
                   {%- render 'color-swatch', value: value, custom_color_keys: custom_color_keys, custom_color_values: custom_color_values -%}
                 {%- endcapture -%}

@@ -99,7 +99,10 @@
                   {%- assign custom_color_keys = custom_color_keys | remove_first: ',' | strip_newlines | downcase | split: ',' -%}
                   {%- assign custom_color_values = custom_color_values | remove_first: ',' | split: ',' -%}
                 {%- endif -%}
+                {%- capture swatch_colors -%}{% render 'swatch-colors', product: product, color_index: color_index %}{%- endcapture -%}
                 {%- for value in option.values -%}
+                  {%- assign color_key = '|' | append: value | append: '|' -%}
+                  {%- unless value == current_color or swatch_colors contains color_key -%}{%- continue -%}{%- endunless -%}
                   {%- capture swatch_value -%}
                     {%- render 'color-swatch', value: value, custom_color_keys: custom_color_keys, custom_color_values: custom_color_values -%}
                   {%- endcapture -%}
