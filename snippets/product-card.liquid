@@ -16,6 +16,8 @@
   carries its own price so product-card.js can swap the price line on hover. Sold-out
   colours are left out like on the PDP (snippets/swatch-colors); the cap of 12 counts
   only the swatches shown.
+  Quick shop opens on the colour of the active swatch (data-quick-url is the default
+  colour's variant; quick-shop.js swaps in a hovered swatch's data-swatch-href).
 {%- endcomment -%}
 {%- if product != blank -%}
   {%- capture card_pick -%}{% render 'card-variant', product: product %}{%- endcapture -%}
@@ -136,7 +138,7 @@
     data-reveal
     style="--mt-reveal-i: {{ index | default: 0 }}"
     {%- if sale_badge %} data-sale-percent="{{ sale_percent }}"{% endif %}
-    {%- if quick %} data-quick-url="{{ product.url }}"{% endif %}
+    {%- if quick %} data-quick-url="{{ card_variant.url }}"{% endif %}
     {%- if item_list_id != blank %}
       data-item-list-id="{{ item_list_id }}"
       data-item-list-name="{{ item_list_name | escape }}"

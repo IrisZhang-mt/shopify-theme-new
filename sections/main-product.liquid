@@ -16,26 +16,15 @@
 {%- endif -%}
 
 {%- comment -%}
-  The default-color metafield applies only without ?variant=. Resolving it here (not in JS)
-  keeps price, gallery and the view_item event on the color the shopper actually sees.
+  Without ?variant= the PDP opens on the product card's default colour (snippets/card-variant:
+  best-selling colour from custom.default_color when in stock, else the existing rule).
+  Resolving it here (not in JS) keeps price, gallery and the view_item event on the color
+  the shopper actually sees.
 {%- endcomment -%}
-{%- assign default_color = product.metafields.custom.default_color.value -%}
-{%- if product.selected_variant == nil and default_color != blank and color_index >= 0 -%}
-  {%- assign default_pick = nil -%}
-  {%- for variant in product.variants -%}
-    {%- if variant.options[color_index] == default_color -%}
-      {%- if variant.available -%}
-        {%- assign default_pick = variant -%}
-        {%- break -%}
-      {%- endif -%}
-      {%- if default_pick == nil -%}
-        {%- assign default_pick = variant -%}
-      {%- endif -%}
-    {%- endif -%}
-  {%- endfor -%}
-  {%- if default_pick -%}
-    {%- assign current = default_pick -%}
-  {%- endif -%}
+{%- if product.selected_variant == nil -%}
+  {%- capture default_pick -%}{% render 'card-variant', product: product %}{%- endcapture -%}
+  {%- assign default_i = default_pick | strip | split: ',' | first | plus: 0 -%}
+  {%- assign current = product.variants[default_i] -%}
 {%- endif -%}
 
 {%- capture pdp_ga4_variant -%}{% render 'item-variant-ga4', item: current %}{%- endcapture -%}

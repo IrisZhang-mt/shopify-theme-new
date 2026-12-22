@@ -1,4 +1,13 @@
-{%- assign current = product.selected_or_first_available_variant -%}
+{%- comment -%}
+  ?variant= (cards send the colour their active swatch shows) wins; without it, the
+  product card's default colour (snippets/card-variant), same as the PDP.
+{%- endcomment -%}
+{%- assign current = product.selected_variant -%}
+{%- if current == nil -%}
+  {%- capture default_pick -%}{% render 'card-variant', product: product %}{%- endcapture -%}
+  {%- assign default_i = default_pick | strip | split: ',' | first | plus: 0 -%}
+  {%- assign current = product.variants[default_i] -%}
+{%- endif -%}
 {%- assign image_count = 0 -%}
 {%- for media in product.media -%}
   {%- if media.media_type == 'image' -%}
@@ -84,7 +93,7 @@
         {%- for option in product.options_with_values -%}
           {%- if option.name == 'Color' or option.name == 'Colour' -%}
             <div class="mt-qs__option mt-qs__option--color">
-              <p class="mt-qs__option-name">{{ option.name }}: <span data-qs-color-name>{{ option.selected_value }}</span></p>
+              <p class="mt-qs__option-name">{{ option.name }}: <span data-qs-color-name>{{ current_color }}</span></p>
               <div class="mt-qs__swatches">
                 {%- assign custom_color_keys = '' -%}
                 {%- assign custom_color_values = '' -%}
@@ -106,7 +115,7 @@
                   {%- capture swatch_value -%}
                     {%- render 'color-swatch', value: value, custom_color_keys: custom_color_keys, custom_color_values: custom_color_values -%}
                   {%- endcapture -%}
-                  <button class="mt-qs__swatch mt-swatch" type="button" data-qs-value="{{ value | escape }}" data-qs-opt="{{ forloop.parentloop.index0 }}" aria-label="{{ option.name }} {{ value | escape }}" aria-pressed="{% if value.selected %}true{% else %}false{% endif %}" style="--mt-swatch: {{ swatch_value | strip_newlines }}"></button>
+                  <button class="mt-qs__swatch mt-swatch" type="button" data-qs-value="{{ value | escape }}" data-qs-opt="{{ forloop.parentloop.index0 }}" aria-label="{{ option.name }} {{ value | escape }}" aria-pressed="{% if value == current_color %}true{% else %}false{% endif %}" style="--mt-swatch: {{ swatch_value | strip_newlines }}"></button>
                 {%- endfor -%}
               </div>
             </div>
@@ -130,7 +139,7 @@
                 </div>
                 <div class="mt-qs__pills">
                   {%- for value in option.values -%}
-                    <button class="mt-qs__pill" type="button" data-qs-value="{{ value | escape }}" data-qs-opt="{{ forloop.parentloop.index0 }}" aria-pressed="{% if value.selected and option.name != 'Size' %}true{% else %}false{% endif %}">{{ value }}</button>
+                    <button class="mt-qs__pill" type="button" data-qs-value="{{ value | escape }}" data-qs-opt="{{ forloop.parentloop.index0 }}" aria-pressed="{% if value == current.options[forloop.parentloop.index0] and option.name != 'Size' %}true{% else %}false{% endif %}">{{ value }}</button>
                   {%- endfor -%}
                 </div>
               </div>
@@ -152,7 +161,8 @@
           {%- if current.available %}{{ 'products.add_to_cart' | t }}{% else %}{{ 'products.sold_out' | t }}{% endif -%}
         </button>
       {%- endif -%}
-      <a class="mt-qs__details" href="{{ product.url }}">{{ 'products.see_details' | t }}</a>
+      {%- comment -%} Goes to the colour shown here; quick-shop.js keeps ?variant= in step with the colour picked. {%- endcomment -%}
+      <a class="mt-qs__details" href="{% if color_index >= 0 %}{{ current.url }}{% else %}{{ product.url }}{% endif %}"{% if color_index >= 0 %} data-qs-details-variant{% endif %}>{{ 'products.see_details' | t }}</a>
     </div>
   </div>
   <script type="application/json" data-qs-variants>

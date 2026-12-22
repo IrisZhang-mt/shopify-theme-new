@@ -44,6 +44,13 @@
         "label": "Custom colors",
         "placeholder": "Black: #000000\nWhite: #F3F3F3\nRose Quartz: rose-quartz.png",
         "info": "Maps a Color/Colour option value to a HEX color or an image filename already uploaded to Settings > Files. Format: <Color>: <HEX color or filename>, one per line. Used when a color has no native Shopify swatch or metaobject entry."
+      },
+      {
+        "type": "checkbox",
+        "id": "card_best_color",
+        "label": "默认展示近 30 天热销色",
+        "info": "开启后，商品卡片、商品详情页和快速购买默认展示商品元字段「默认颜色（畅销色）」对应的颜色；关闭则按商品主图颜色展示。",
+        "default": true
       }
     ]
   },

@@ -121,6 +121,13 @@ if (!window.mtQuickShopInit) {
     });
     const add = root.querySelector('[data-qs-add]');
     const shown = displayVariant();
+    // "See details" opens the PDP on the colour shown here (size is never carried over).
+    const details = root.querySelector('[data-qs-details-variant]');
+    if (details && shown) {
+      const href = new URL(details.getAttribute('href'), window.location.origin);
+      href.searchParams.set('variant', shown.id);
+      details.setAttribute('href', href.pathname + href.search);
+    }
     if (shown) {
       const price = root.querySelector('[data-qs-price]');
       if (price && shown.price) price.innerHTML = shown.price;
@@ -218,7 +225,13 @@ if (!window.mtQuickShopInit) {
     const qs = modal();
     if (!card || !qs || opening) return;
     state.card = card;
-    if (card.dataset.itemListId) {
+    // Open on the colour the card shows now: a hovered swatch (product-card) replaces the
+    // default colour's variant in data-quick-url. The card's data-item-* describe the
+    // default colour, so after a colour change GA4 reports what the panel shows instead.
+    const swatch = card.querySelector('.mt-card__swatch.is-active[data-swatch-href]');
+    const target = swatch?.dataset.swatchHref || card.dataset.quickUrl;
+    const recolored = target !== card.dataset.quickUrl;
+    if (card.dataset.itemListId && !recolored) {
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({ event_parameters: null });
       window.dataLayer.push({
@@ -237,7 +250,7 @@ if (!window.mtQuickShopInit) {
     const seq = ++openSeq;
     clearTimeout(closeTimer);
     state.trigger = window.mtKeyboardFocus(trigger) ? trigger : null;
-    const url = new URL(card.dataset.quickUrl, window.location.origin);
+    const url = new URL(target, window.location.origin);
     url.searchParams.set('section_id', 'quick-shop');
     let doc;
     try {
@@ -247,21 +260,36 @@ if (!window.mtQuickShopInit) {
     } catch {
       if (seq !== openSeq) return;
       opening = false;
-      window.location.href = card.dataset.quickUrl;
+      window.location.href = target;
       return;
     }
     if (seq !== openSeq) return;
     opening = false;
     const content = doc.querySelector('[data-qs-panel]');
     if (!content) {
-      window.location.href = card.dataset.quickUrl;
+      window.location.href = target;
       return;
     }
     qs.querySelector('[data-qs-box]').replaceChildren(content);
     initPanel(content);
     qs.hidden = false;
     if (card.dataset.itemListId) {
-      const item = qsItem(card);
+      const item = (recolored && qsCurrentItem()) || qsItem(card);
+      if (recolored) {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event_parameters: null });
+        window.dataLayer.push({
+          event: 'ga4Event',
+          event_name: 'select_item',
+          event_parameters: {
+            item_list_id: card.dataset.itemListId,
+            item_list_name: card.dataset.itemListName,
+            currency: card.closest('[data-currency]')?.dataset.currency,
+            button_name: 'QUICK SHOP',
+            items: [item],
+          },
+        });
+      }
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({ event_parameters: null });
       window.dataLayer.push({

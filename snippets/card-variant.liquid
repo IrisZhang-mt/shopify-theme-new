@@ -1,11 +1,14 @@
 {%- comment -%}
   The variant a product card shows by default, shared by product-card and the cards
   that render their own markup (featured-kol, kol-video, article-shop pops, PDP Similar
-  Styles, PDP Complete the Look when the backend gives no buyable default_variant).
-  Default colour = the colour the featured image shows; if that colour is sold out,
-  the first variant with stock (its colour then becomes the default, and its image
-  should replace the featured image). No colour option or no matching image → first
-  available variant (fallback: first variant).
+  Styles, PDP Complete the Look when the backend gives no buyable default_variant), and
+  by the PDP and Quick Shop when the URL names no variant.
+  Default colour = custom.default_color (the best-selling colour, written by a script;
+  only while the theme setting card_best_color is on, an A/B switch) when that colour
+  has stock; otherwise the colour the featured image shows; if that
+  colour is sold out, the first variant with stock (its colour then becomes the default,
+  and its image should replace the featured image). No colour option or no matching
+  image → first available variant (fallback: first variant).
 
   Outputs "<index0>,<swap>": index into product.variants, and 1 when the caller should
   show that variant's featured_image instead of product.featured_image.
@@ -32,7 +35,22 @@
         break
       endif
     endfor
-    if hero_i > -1
+    assign best_color = ''
+    if settings.card_best_color
+      assign best_color = product.metafields.custom.default_color.value
+    endif
+    if best_color != blank and best_color != hero_color
+      for v in product.variants
+        if v.available and v.options[color_i] == best_color
+          assign pick_i = forloop.index0
+          if v.featured_image
+            assign swap = 1
+          endif
+          break
+        endif
+      endfor
+    endif
+    if hero_i > -1 and pick_i == -1
       for v in product.variants
         if v.available and v.options[color_i] == hero_color
           assign pick_i = forloop.index0
