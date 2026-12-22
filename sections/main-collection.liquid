@@ -49,7 +49,8 @@
       the Product type filter. A tab sets filter.p.product_type to its types; it is pressed when the selected
       types are exactly its types. Config types match filter values case-insensitively; unknown types are dropped.
       filter value.value arrives HTML-escaped, so it is output as is (one type per line in data-types) and
-      config types are escaped before comparing. Hidden when the section's show_type_tabs is off.
+      config types are escaped before comparing. Hidden when the section's show_type_tabs is off, and when the
+      collection would get only one tab (disabled tabs count, so the row doesn't come and go as other filters change).
       One row with a progress bar, plus arrows on PC; plp.js keeps this stage across filter refreshes (scroll position).
     {%- endcomment -%}
     {%- liquid
@@ -66,9 +67,8 @@
     {%- if type_filter != nil and type_filter.values.size > 0 -%}
       {%- assign type_active = type_filter.active_values.size -%}
       {%- assign type_tabs = collection.metafields.custom.type_tabs.value -%}
-      <div class="mt-plp__tabs-stage" data-plp-tabs-stage data-row-stage data-at-start>
-        <div class="mt-plp__tabs-track">
-          <div class="mt-plp__tabs" role="group" aria-label="{{ 'collection.filter_tabs' | t }}" data-plp-tabs data-progress-row data-param="{{ type_filter.param_name }}" data-filter-type="{{ type_filter.label | escape }}">
+      {%- assign type_tab_total = 0 -%}
+      {%- capture type_tab_buttons -%}
             {%- if type_tabs != blank -%}
               {%- for entry in type_tabs -%}
                 {%- liquid
@@ -76,6 +76,7 @@
                   if tab_label == blank
                     continue
                   endif
+                  assign type_tab_total = type_tab_total | plus: 1
                   assign tab_keys = '|'
                   for type in entry.product_types.value
                     assign type_key = type | strip | escape | downcase | append: '|'
@@ -112,6 +113,7 @@
             {%- else -%}
               {%- for value in type_filter.values -%}
                 {%- liquid
+                  assign type_tab_total = type_tab_total | plus: 1
                   assign tab_pressed = false
                   if value.active and type_active == 1
                     assign tab_pressed = true
@@ -122,6 +124,12 @@
                 </button>
               {%- endfor -%}
             {%- endif -%}
+      {%- endcapture -%}
+      {%- if type_tab_total > 1 -%}
+      <div class="mt-plp__tabs-stage" data-plp-tabs-stage data-row-stage data-at-start>
+        <div class="mt-plp__tabs-track">
+          <div class="mt-plp__tabs" role="group" aria-label="{{ 'collection.filter_tabs' | t }}" data-plp-tabs data-progress-row data-param="{{ type_filter.param_name }}" data-filter-type="{{ type_filter.label | escape }}">
+            {{- type_tab_buttons -}}
           </div>
           <button class="mt-row-nav mt-row-nav--prev" type="button" data-plp-tabs-arrow="prev" aria-label="{{ 'general.previous' | t }}">
             <img src="{{ 'arrow.svg' | asset_url }}" width="18" height="12" alt="">
@@ -132,6 +140,7 @@
         </div>
         {% render 'row-progress' %}
       </div>
+      {%- endif -%}
     {%- endif -%}
 
     <div class="mt-plp__bar">
