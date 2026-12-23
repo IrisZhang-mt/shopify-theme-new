@@ -70,11 +70,6 @@
         "show_pairs": true
       }
     },
-    "detail_images": {
-      "type": "product-detail-images",
-      "disabled": true,
-      "settings": {}
-    },
     "detail_modules": {
       "type": "product-detail-modules",
       "settings": {}
@@ -319,7 +314,6 @@
   },
   "order": [
     "main",
-    "detail_images",
     "detail_modules",
     "slideshow_wA86pK",
     "slideshow_CfnUBb",
