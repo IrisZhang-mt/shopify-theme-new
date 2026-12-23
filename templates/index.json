@@ -51,7 +51,7 @@
           "type": "slide",
           "settings": {
             "pc_image": "shopify://shop_images/HOME_PC_01_banner_title_2880x1730_9b463d42-78fb-4eb9-8a59-41ebe367df25.jpg",
-            "mob_image": "shopify://shop_images/HOME_APP_01_banner_title_750x1500_4f15f86d-147d-42d0-b91c-820e0520c7e8.jpg",
+            "mob_image": "shopify://shop_images/4x5_1080x1350_1c39d21e-7787-4fd8-be62-c90c57bf3c0f.jpg",
             "link": "shopify://pages/black-friday2026",
             "heading": "",
             "subtext": "",
@@ -103,7 +103,9 @@
         "subtext": "Comfort that keeps up, so nothing gets in the way of play.",
         "cta_label": "Shop Best Sellers",
         "cta_url": "shopify://collections/best-sellers",
-        "slide_interval": 5
+        "slide_interval": 5,
+        "mob_ratio": "4:5",
+        "pc_ratio": "1440:856"
       }
     },
     "best-sellers": {
@@ -661,6 +663,14 @@
             "title": "the design is restrained and the materials do the talking.",
             "subtitle": "Club Hub · UK"
           }
+        },
+        "item_HBiih6": {
+          "type": "item",
+          "settings": {
+            "logo": "shopify://shop_images/HarcourtHealth_logo.svg",
+            "title": "Every pattern is drafted for children first.",
+            "subtitle": "Harcourt Health · US"
+          }
         }
       },
       "block_order": [
@@ -668,7 +678,8 @@
         "item_4y67KP",
         "item_BFKHQN",
         "item_ntFrVJ",
-        "item_t3b4Jq"
+        "item_t3b4Jq",
+        "item_HBiih6"
       ],
       "name": "In the news",
       "settings": {

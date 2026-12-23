@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "main": {
@@ -11,31 +20,91 @@
       "type": "full-image",
       "name": "01 Hero",
       "settings": {
+        "heading": "",
         "eager_load": true,
         "pc_image": "shopify://shop_images/jc-hero-pc.jpg",
         "mob_image": "shopify://shop_images/jc-hero-mb.jpg",
-        "link": "shopify://collections/moodytiger-juicy-couture"
+        "title": "",
+        "title_tag": "h2",
+        "title_hidden": false,
+        "subtitle": "",
+        "title_x_desktop": 0,
+        "title_y_desktop": 80,
+        "title_x_mobile": 0,
+        "title_y_mobile": 80,
+        "title_align": "left",
+        "subtitle_x_desktop": 0,
+        "subtitle_y_desktop": 100,
+        "subtitle_x_mobile": 0,
+        "subtitle_y_mobile": 100,
+        "subtitle_align": "left",
+        "title_color": "#ffffff",
+        "subtitle_color": "#ffffff",
+        "title_line_height": 87,
+        "link": "shopify://collections/moodytiger-juicy-couture",
+        "anchor_id": ""
       }
     },
     "ticker": {
       "type": "full-image",
       "name": "联名滚动条",
       "settings": {
+        "heading": "",
+        "eager_load": false,
         "pc_image": "shopify://shop_images/jc-ticker-pc.png",
-        "mob_image": "shopify://shop_images/jc-ticker-mb.jpg"
+        "mob_image": "shopify://shop_images/jc-ticker-mb.jpg",
+        "title": "",
+        "title_tag": "h2",
+        "title_hidden": false,
+        "subtitle": "",
+        "title_x_desktop": 0,
+        "title_y_desktop": 80,
+        "title_x_mobile": 0,
+        "title_y_mobile": 80,
+        "title_align": "left",
+        "subtitle_x_desktop": 0,
+        "subtitle_y_desktop": 100,
+        "subtitle_x_mobile": 0,
+        "subtitle_y_mobile": 100,
+        "subtitle_align": "left",
+        "title_color": "#ffffff",
+        "subtitle_color": "#ffffff",
+        "title_line_height": 87,
+        "link": "",
+        "anchor_id": ""
       }
     },
     "story": {
       "type": "full-image",
       "name": "02 Story",
       "settings": {
+        "heading": "",
+        "eager_load": false,
         "pc_image": "shopify://shop_images/jc-story-pc.jpg",
-        "mob_image": "shopify://shop_images/jc-story-mb.jpg"
+        "mob_image": "shopify://shop_images/jc-story-mb.jpg",
+        "title": "",
+        "title_tag": "h2",
+        "title_hidden": false,
+        "subtitle": "",
+        "title_x_desktop": 0,
+        "title_y_desktop": 80,
+        "title_x_mobile": 0,
+        "title_y_mobile": 80,
+        "title_align": "left",
+        "subtitle_x_desktop": 0,
+        "subtitle_y_desktop": 100,
+        "subtitle_x_mobile": 0,
+        "subtitle_y_mobile": 100,
+        "subtitle_align": "left",
+        "title_color": "#ffffff",
+        "subtitle_color": "#ffffff",
+        "title_line_height": 87,
+        "link": "",
+        "anchor_id": ""
       }
     },
     "lookbook": {
       "type": "lookbook-strip",
-      "name": "03 Four key pieces",
       "blocks": {
         "item_1": {
           "type": "item",
@@ -43,7 +112,8 @@
             "image_pc": "shopify://shop_images/jc-look-01.png",
             "image_mb": "shopify://shop_images/jc-look-01-mb.png",
             "product": "scuba-lux-jacket-girls-jc-collab",
-            "sku": "712104131674110"
+            "sku": "712104131674110",
+            "title": ""
           }
         },
         "item_2": {
@@ -52,7 +122,8 @@
             "image_pc": "shopify://shop_images/jc-look-02.png",
             "image_mb": "shopify://shop_images/jc-look-02-mb.png",
             "product": "flare-pants-girls-scuba-moda-jc-collab",
-            "sku": "712113071944110"
+            "sku": "712113071944110",
+            "title": ""
           }
         },
         "item_3": {
@@ -61,7 +132,8 @@
             "image_pc": "shopify://shop_images/jc-look-03.png",
             "image_mb": "shopify://shop_images/jc-look-03-mb.png",
             "product": "flare-pants-girls-scuba-moda-jc-collab",
-            "sku": "712113070741110"
+            "sku": "712113070741110",
+            "title": ""
           }
         },
         "item_4": {
@@ -70,11 +142,18 @@
             "image_pc": "shopify://shop_images/jc-look-04.png",
             "image_mb": "shopify://shop_images/jc-look-04-mb.png",
             "product": "scuba-lux-jacket-girls-jc-collab",
-            "sku": "712104131813110"
+            "sku": "712104131813110",
+            "title": ""
           }
         }
       },
-      "block_order": ["item_1", "item_2", "item_3", "item_4"],
+      "block_order": [
+        "item_1",
+        "item_2",
+        "item_3",
+        "item_4"
+      ],
+      "name": "03 Four key pieces",
       "settings": {
         "heading": "Four Key Pieces",
         "padding_top_pc": 0,
@@ -85,42 +164,59 @@
     },
     "pieces": {
       "type": "multicolumn",
-      "name": "04 The Pieces",
       "blocks": {
         "column_1": {
           "type": "column",
           "settings": {
             "image": "shopify://shop_images/jc-pieces-01.jpg",
+            "image_style": "full",
             "title": "Soft from the First Wear",
-            "text": "<p>Scuba Lux drapes smoothly without clinging, while Scuba Moda’s high-stretch modal feels silky against the skin.</p>"
+            "text": "<p>Scuba Lux drapes smoothly without clinging, while Scuba Moda’s high-stretch modal feels silky against the skin.</p>",
+            "link_label": "",
+            "link_url": ""
           }
         },
         "column_2": {
           "type": "column",
           "settings": {
             "image": "shopify://shop_images/jc-pieces-02.jpg",
+            "image_style": "full",
             "title": "Room to Reach, Bend, and Play",
-            "text": "<p>The zip hoodie is easy to layer over a tee. The pants flare gently below the knee, so the hem swings with every step.</p>"
+            "text": "<p>The zip hoodie is easy to layer over a tee. The pants flare gently below the knee, so the hem swings with every step.</p>",
+            "link_label": "",
+            "link_url": ""
           }
         },
         "column_3": {
           "type": "column",
           "settings": {
-            "image": "shopify://shop_images/jc-pieces-03.jpg",
+            "image": "shopify://shop_images/20261217-103318.png",
+            "image_style": "full",
             "title": "A Little Sparkle Up Close",
-            "text": "<p>Rhinestone accents on the zip hoodies catch the light, adding a touch of Juicy’s signature sparkle to an everyday look.</p>"
+            "text": "<p>Rhinestone accents on the zip hoodies catch the light, adding a touch of Juicy’s signature sparkle to an everyday look.</p>",
+            "link_label": "",
+            "link_url": ""
           }
         },
         "column_4": {
           "type": "column",
           "settings": {
             "image": "shopify://shop_images/jc-pieces-04.jpg",
+            "image_style": "full",
             "title": "Stretch That Springs Back",
-            "text": "<p>Both Scuba fabrics stretch as kids reach, bend, and take big strides, then spring back into shape.</p>"
+            "text": "<p>Both Scuba fabrics stretch as kids reach, bend, and take big strides, then spring back into shape.</p>",
+            "link_label": "",
+            "link_url": ""
           }
         }
       },
-      "block_order": ["column_1", "column_2", "column_3", "column_4"],
+      "block_order": [
+        "column_1",
+        "column_2",
+        "column_3",
+        "column_4"
+      ],
+      "name": "04 The Pieces",
       "settings": {
         "heading": "The Pieces",
         "heading_image_pc": "shopify://shop_images/jc-title-pieces-pc.png",
@@ -138,8 +234,29 @@
       "type": "full-image",
       "name": "05 About Juicy Couture",
       "settings": {
+        "heading": "",
+        "eager_load": false,
         "pc_image": "shopify://shop_images/jc-about-pc.jpg",
-        "mob_image": "shopify://shop_images/jc-about-mb.jpg"
+        "mob_image": "shopify://shop_images/jc-about-mb.jpg",
+        "title": "",
+        "title_tag": "h2",
+        "title_hidden": false,
+        "subtitle": "",
+        "title_x_desktop": 0,
+        "title_y_desktop": 80,
+        "title_x_mobile": 0,
+        "title_y_mobile": 80,
+        "title_align": "left",
+        "subtitle_x_desktop": 0,
+        "subtitle_y_desktop": 100,
+        "subtitle_x_mobile": 0,
+        "subtitle_y_mobile": 100,
+        "subtitle_align": "left",
+        "title_color": "#ffffff",
+        "subtitle_color": "#ffffff",
+        "title_line_height": 87,
+        "link": "",
+        "anchor_id": ""
       }
     },
     "shop": {
@@ -163,5 +280,14 @@
       }
     }
   },
-  "order": ["main", "hero", "ticker", "story", "lookbook", "pieces", "about", "shop"]
+  "order": [
+    "main",
+    "hero",
+    "ticker",
+    "story",
+    "lookbook",
+    "pieces",
+    "about",
+    "shop"
+  ]
 }

@@ -53,7 +53,7 @@
         "item_JWAq3j"
       ],
       "settings": {
-        "delivery_title": "Free shipping on $79+",
+        "delivery_title": "Free shipping on  [free_shipping]",
         "delivery_copy": "Orders leave our warehouse in 1–2 business days.",
         "delivery_text": "<p>Orders are processed within 1-2 business days and shipped with tracking, so you can follow your parcel from our door to yours.</p>",
         "returns_title": "30-day returns & exchanges",
@@ -70,9 +70,13 @@
         "show_pairs": true
       }
     },
+    "detail_images": {
+      "type": "product-detail-images",
+      "disabled": true,
+      "settings": {}
+    },
     "detail_modules": {
       "type": "product-detail-modules",
-      "disabled": true,
       "settings": {}
     },
     "slideshow_wA86pK": {
@@ -315,6 +319,7 @@
   },
   "order": [
     "main",
+    "detail_images",
     "detail_modules",
     "slideshow_wA86pK",
     "slideshow_CfnUBb",

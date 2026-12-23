@@ -25,7 +25,7 @@
         "message_UEMr8p": {
           "type": "message",
           "settings": {
-            "text": "Free shipping on orders over USD$79",
+            "text": "Free shipping on orders over  [free_shipping]",
             "link": ""
           }
         },
@@ -73,7 +73,7 @@
       "settings": {
         "miles_text": "Earn moody miles points on this order. Gift cards applied at checkout.",
         "recs_heading": "Picked for you",
-        "notice_text": "Buy 4, Get a Free Tote Bag\nBuy 7, Get a Free Fleece Beanie"
+        "notice_text": ""
       }
     }
   },
