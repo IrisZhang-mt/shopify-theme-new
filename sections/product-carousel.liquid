@@ -44,6 +44,18 @@
     if section.settings.badge_color != blank
       echo '--mt-pcar-badge-color: ' | append: section.settings.badge_color | append: ';'
     endif
+    # Background: colour and PC / mobile image (either fills in for the other); blank keeps --mt-paper.
+    if section.settings.bg_color != blank
+      echo '--mt-pcar-bg: ' | append: section.settings.bg_color | append: ';'
+    endif
+    assign bg_pc = section.settings.bg_image_pc | default: section.settings.bg_image_mb
+    assign bg_mb = section.settings.bg_image_mb | default: section.settings.bg_image_pc
+    if bg_mb != blank
+      assign bg_url_mb = bg_mb | image_url: width: 1125
+      assign bg_url_pc = bg_pc | image_url: width: 2880
+      echo '--mt-pcar-bg-img: url(' | append: bg_url_mb | append: ');'
+      echo '--mt-pcar-bg-img-pc: url(' | append: bg_url_pc | append: ');'
+    endif
   endcapture
 -%}
 
@@ -129,10 +141,17 @@
         assign show_text_title = true
       endif
     -%}
-    {%- if show_text_title or pc_tabs != blank -%}
+    {%- if show_text_title or section.settings.subheading != blank or pc_tabs != blank -%}
       <div class="mt-pcar__head">
-        {%- if show_text_title -%}
-          <h2 class="mt-pcar__title">{{ section.settings.heading | escape }}</h2>
+        {%- if show_text_title or section.settings.subheading != blank -%}
+          <div class="mt-pcar__titles">
+            {%- if show_text_title -%}
+              <h2 class="mt-pcar__title">{{ section.settings.heading | escape }}</h2>
+            {%- endif -%}
+            {%- if section.settings.subheading != blank -%}
+              <p class="mt-pcar__sub">{{ section.settings.subheading | escape }}</p>
+            {%- endif -%}
+          </div>
         {%- endif -%}
         {%- if pc_tabs != blank -%}
           {%- comment -%} Filtering is done by product-carousel.js through collection.pgrid, same as product-grid. {%- endcomment -%}
@@ -256,6 +275,12 @@
       "default": "Best Sellers"
     },
     {
+      "type": "text",
+      "id": "subheading",
+      "label": "副标题",
+      "info": "标题下方的一行小字；留空不显示"
+    },
+    {
       "type": "image_picker",
       "id": "heading_image_pc",
       "label": "标题图片（PC）",
@@ -326,6 +351,24 @@
       "id": "badge_color",
       "label": "角标文字颜色",
       "info": "应用于所有商品角标；留空为默认"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "背景色",
+      "info": "留空为默认底色"
+    },
+    {
+      "type": "image_picker",
+      "id": "bg_image_pc",
+      "label": "背景图（PC）",
+      "info": "铺满整个组件、顶部对齐，叠在背景色上；留空时用手机端图片"
+    },
+    {
+      "type": "image_picker",
+      "id": "bg_image_mb",
+      "label": "背景图（手机端）",
+      "info": "留空时用 PC 图片"
     },
     {
       "type": "text",

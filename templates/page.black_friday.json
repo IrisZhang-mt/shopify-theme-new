@@ -16,8 +16,230 @@
         "show_title": true
       }
     },
+    "ny_hero": {
+      "type": "full-image",
+      "name": "02 Hero",
+      "settings": {
+        "heading": "",
+        "eager_load": true,
+        "pc_image": "shopify://shop_images/ny-hero-pc.jpg",
+        "mob_image": "shopify://shop_images/ny-hero-mb.jpg",
+        "title": "New Year, Non-Stop Play. Up to 40% Off",
+        "title_tag": "h1",
+        "title_hidden": true,
+        "subtitle": "",
+        "title_x_desktop": 0,
+        "title_y_desktop": 80,
+        "title_x_mobile": 0,
+        "title_y_mobile": 80,
+        "title_align": "left",
+        "subtitle_x_desktop": 0,
+        "subtitle_y_desktop": 100,
+        "subtitle_x_mobile": 0,
+        "subtitle_y_mobile": 100,
+        "subtitle_align": "left",
+        "title_color": "#ffffff",
+        "subtitle_color": "#ffffff",
+        "title_line_height": 87,
+        "link": "shopify://collections/best-sellers",
+        "anchor_id": ""
+      }
+    },
+    "ny_gifts": {
+      "type": "full-image",
+      "name": "03 Free Gifts",
+      "settings": {
+        "heading": "",
+        "eager_load": false,
+        "pc_image": "shopify://shop_images/newyear-gifts-pc.jpg",
+        "mob_image": "shopify://shop_images/newyear-gifts-mobile.jpg",
+        "title": "Free Gifts with Any Purchase of 4+ or 7+ Items",
+        "title_tag": "h2",
+        "title_hidden": true,
+        "subtitle": "",
+        "title_x_desktop": 0,
+        "title_y_desktop": 80,
+        "title_x_mobile": 0,
+        "title_y_mobile": 80,
+        "title_align": "left",
+        "subtitle_x_desktop": 0,
+        "subtitle_y_desktop": 100,
+        "subtitle_x_mobile": 0,
+        "subtitle_y_mobile": 100,
+        "subtitle_align": "left",
+        "title_color": "#ffffff",
+        "subtitle_color": "#ffffff",
+        "title_line_height": 87,
+        "link": "",
+        "anchor_id": ""
+      }
+    },
+    "ny_best_sellers": {
+      "type": "product-carousel",
+      "name": "04 Best Sellers",
+      "settings": {
+        "collection": "best-sellers",
+        "tab_filter": "tag",
+        "heading": "Best Sellers",
+        "subheading": "The favorites they reach for, from school days to game days.",
+        "heading_image_width_pc": 30,
+        "heading_image_width_mobile": 65,
+        "heading_align": "center",
+        "tab_style": "rounded",
+        "button_color": "",
+        "badge_bg": "",
+        "badge_color": "",
+        "bg_color": "#f7f4fb",
+        "more_label": "SHOP ALL",
+        "show_points": false,
+        "anchor_id": "",
+        "promo_image_pc": "shopify://shop_images/ny-promo-gift-pc.jpg",
+        "promo_image_mb": "shopify://shop_images/ny-promo-gift-mb.jpg",
+        "promo_color": "#ffffff",
+        "promo_eyebrow": "",
+        "promo_kicker": "",
+        "promo_headline": "",
+        "promo_suffix": "",
+        "promo_text": "",
+        "bg_image_pc": "shopify://shop_images/newyear-bestsellers-bg-pc.jpg",
+        "bg_image_mb": "shopify://shop_images/newyear-bestsellers-bg-mobile.png"
+      }
+    },
+    "ny_scenes": {
+      "type": "scene-tabs",
+      "blocks": {
+        "scene_everyday": {
+          "type": "scene",
+          "settings": {
+            "image": "shopify://shop_images/ny-scene-everyday.jpg",
+            "title": "Everyday Comfort Essentials",
+            "link_label": "Shop Everyday Styles",
+            "products": [],
+            "collection": "best-sellers"
+          }
+        },
+        "scene_ice_snow": {
+          "type": "scene",
+          "settings": {
+            "image": "shopify://shop_images/ny-scene-ice-snow.jpg",
+            "title": "Master the Ice & Snow",
+            "link_label": "Shop Ice & Snow",
+            "products": [],
+            "collection": "best-sellers"
+          }
+        },
+        "scene_court_field": {
+          "type": "scene",
+          "settings": {
+            "image": "shopify://shop_images/ny-scene-court-field.jpg",
+            "title": "Court & Field Ready",
+            "link_label": "Shop Court & Field",
+            "products": [],
+            "collection": "best-sellers"
+          }
+        }
+      },
+      "block_order": [
+        "scene_everyday",
+        "scene_ice_snow",
+        "scene_court_field"
+      ],
+      "name": "05 Where Will They Play?",
+      "settings": {
+        "heading": "Where Will They Play?",
+        "subheading": "Explore gear for everyday adventures, ice and snow, and game day.",
+        "anchor_id": "",
+        "bg_color": "#f7f4fb"
+      }
+    },
+    "ny_red_poster": {
+      "type": "full-image",
+      "name": "06 More Red, More Play",
+      "settings": {
+        "heading": "",
+        "eager_load": false,
+        "pc_image": "shopify://shop_images/ny-red-poster-pc.jpg",
+        "mob_image": "shopify://shop_images/ny-red-poster-mb.jpg",
+        "title": "More Red, More Play",
+        "title_tag": "h2",
+        "title_hidden": true,
+        "subtitle": "",
+        "title_x_desktop": 0,
+        "title_y_desktop": 80,
+        "title_x_mobile": 0,
+        "title_y_mobile": 80,
+        "title_align": "left",
+        "subtitle_x_desktop": 0,
+        "subtitle_y_desktop": 100,
+        "subtitle_x_mobile": 0,
+        "subtitle_y_mobile": 100,
+        "subtitle_align": "left",
+        "title_color": "#ffffff",
+        "subtitle_color": "#ffffff",
+        "title_line_height": 87,
+        "link": "",
+        "anchor_id": ""
+      }
+    },
+    "ny_red_products": {
+      "type": "product-carousel",
+      "name": "06 Red products",
+      "settings": {
+        "collection": "best-sellers",
+        "tab_filter": "tag",
+        "heading": "",
+        "subheading": "",
+        "heading_image_width_pc": 30,
+        "heading_image_width_mobile": 65,
+        "heading_align": "center",
+        "tab_style": "rounded",
+        "button_color": "",
+        "badge_bg": "",
+        "badge_color": "",
+        "bg_color": "#f7f4fb",
+        "more_label": "SHOP ALL",
+        "show_points": false,
+        "anchor_id": "",
+        "promo_color": "#ffffff",
+        "promo_eyebrow": "",
+        "promo_kicker": "",
+        "promo_headline": "",
+        "promo_suffix": "",
+        "promo_text": ""
+      }
+    },
+    "ny_miles_club": {
+      "type": "full-image",
+      "name": "08 Moody Miles Club",
+      "settings": {
+        "heading": "",
+        "eager_load": false,
+        "pc_image": "shopify://shop_images/ny-miles-club-pc.jpg",
+        "mob_image": "shopify://shop_images/ny-miles-club-mb.jpg",
+        "title": "Join the Moody Miles Club",
+        "title_tag": "h2",
+        "title_hidden": true,
+        "subtitle": "",
+        "title_x_desktop": 0,
+        "title_y_desktop": 80,
+        "title_x_mobile": 0,
+        "title_y_mobile": 80,
+        "title_align": "left",
+        "subtitle_x_desktop": 0,
+        "subtitle_y_desktop": 100,
+        "subtitle_x_mobile": 0,
+        "subtitle_y_mobile": 100,
+        "subtitle_align": "left",
+        "title_color": "#ffffff",
+        "subtitle_color": "#ffffff",
+        "title_line_height": 87,
+        "link": "/pages/moodytiger-miles-club",
+        "anchor_id": ""
+      }
+    },
     "full_image_bX7dfb": {
       "type": "full-image",
+      "disabled": true,
       "name": "Full image",
       "settings": {
         "heading": "",
@@ -45,175 +267,9 @@
         "anchor_id": ""
       }
     },
-    "countdown_NGaQX3": {
-      "type": "countdown",
-      "disabled": true,
-      "name": "Countdown",
-      "settings": {
-        "label": "Black Friday in",
-        "end_time": "2026-12-01 00:00"
-      }
-    },
-    "anchor_tabs_QNN9H8": {
-      "type": "anchor-tabs",
-      "blocks": {
-        "tab_8aFVbf": {
-          "type": "tab",
-          "settings": {
-            "title": "Best Sellers",
-            "subtitle": "Up to 40% off",
-            "target_id": "Best_Sellers"
-          }
-        },
-        "tab_qaHjDz": {
-          "type": "tab",
-          "settings": {
-            "title": "New Arrivals",
-            "subtitle": "Up to 15% off",
-            "target_id": "New_Arrivals"
-          }
-        },
-        "tab_XEgTMT": {
-          "type": "tab",
-          "settings": {
-            "title": "Sale",
-            "subtitle": "Up to 50% off",
-            "target_id": "Sale"
-          }
-        }
-      },
-      "block_order": [
-        "tab_8aFVbf",
-        "tab_qaHjDz",
-        "tab_XEgTMT"
-      ],
-      "disabled": true,
-      "name": "Anchor tabs",
-      "settings": {}
-    },
-    "full_image_3dbDiA": {
-      "type": "full-image",
-      "disabled": true,
-      "name": "Full image",
-      "settings": {
-        "heading": "",
-        "eager_load": false,
-        "pc_image": "shopify://shop_images/2-pc_e9ee1b8a-643c-466c-a22a-572d9620fb51.jpg",
-        "mob_image": "shopify://shop_images/2-app_b7ce8513-1ff8-455e-92c6-08524b363bdf.jpg",
-        "title": "",
-        "title_tag": "h2",
-        "title_hidden": false,
-        "subtitle": "",
-        "title_x_desktop": 0,
-        "title_y_desktop": 80,
-        "title_x_mobile": 0,
-        "title_y_mobile": 80,
-        "title_align": "left",
-        "subtitle_x_desktop": 0,
-        "subtitle_y_desktop": 100,
-        "subtitle_x_mobile": 0,
-        "subtitle_y_mobile": 100,
-        "subtitle_align": "left",
-        "title_color": "#ffffff",
-        "subtitle_color": "#ffffff",
-        "title_line_height": 87,
-        "link": "",
-        "anchor_id": "Best_Sellers"
-      }
-    },
-    "perks_tabs_YrYFwm": {
-      "type": "perks-tabs",
-      "blocks": {
-        "tab_3Ckcef": {
-          "type": "tab",
-          "settings": {
-            "image": "shopify://shop_images/Visual_1.png",
-            "title": "Member\nPerks",
-            "open_spin": false,
-            "perk_1_title": "2× 10% off",
-            "perk_1_text": "Welcome codes, stackable",
-            "perk_1_product": "",
-            "perk_2_title": "200 points",
-            "perk_2_text": "Free at sign-up",
-            "perk_2_product": "",
-            "perk_3_title": "Give 15%, Get 15%",
-            "perk_3_text": "Refer a friend",
-            "perk_3_product": "",
-            "perk_4_title": "Tier discount",
-            "perk_4_text": "Gold 5% · Platinum 10%",
-            "perk_4_product": ""
-          }
-        },
-        "tab_YMYNzr": {
-          "type": "tab",
-          "settings": {
-            "image": "shopify://shop_images/Visual.png",
-            "title": "Spin & Win",
-            "open_spin": true,
-            "perk_1_title": "1 Spin Per $150",
-            "perk_1_text": "$300 = 2 spins  •  $450 = 3 spins",
-            "perk_1_product": "",
-            "perk_2_title": "10%/ 15% Off",
-            "perk_2_text": "Every spin wins  •  1 month",
-            "perk_2_product": "",
-            "perk_3_title": "Free Outfit",
-            "perk_3_text": "Pick 2 of 18, ships with order",
-            "perk_3_product": "",
-            "perk_4_title": "Gift Card/ Jacket",
-            "perk_4_text": "$25 / $50 cards  • Sherpa Jacket",
-            "perk_4_product": ""
-          }
-        },
-        "tab_jgzYNy": {
-          "type": "tab",
-          "settings": {
-            "image": "shopify://shop_images/Visual_1_3c6d6b20-448d-49d1-9bdc-047077a6eebd.png",
-            "title": "Gift Card\nBonus",
-            "open_spin": false,
-            "perk_1_title": "Buy $200, get $20 more",
-            "perk_1_text": "Bonus gift card",
-            "perk_1_product": "black-friday-gift-card",
-            "perk_2_title": "Buy $300, get $40 more",
-            "perk_2_text": "Bonus gift card",
-            "perk_2_product": "black-friday-gift-card",
-            "perk_3_title": "Buy $500, get $75 more",
-            "perk_3_text": "Bonus gift card",
-            "perk_3_product": "black-friday-gift-card",
-            "perk_4_title": "Bonus cards",
-            "perk_4_text": "Emailed from  Nov 17",
-            "perk_4_product": "black-friday-gift-card"
-          }
-        }
-      },
-      "block_order": [
-        "tab_3Ckcef",
-        "tab_YMYNzr",
-        "tab_jgzYNy"
-      ],
-      "disabled": true,
-      "name": "Perks tabs",
-      "settings": {
-        "heading": "Black Friday Perks",
-        "default_tab": "3"
-      }
-    },
-    "benefits_signup_FErPeg": {
-      "type": "benefits-signup",
-      "disabled": true,
-      "name": "Benefits signup",
-      "settings": {
-        "eager_load": false,
-        "placeholder": "Enter your email",
-        "button_label": "Join free",
-        "consent_text": "I agree to receiving marketing emails and special deals",
-        "tags": "BF2026",
-        "success_text": "You're on the list. Sign in to unlock member perks.",
-        "preview_success": false,
-        "ga4_module_name": "Early Access"
-      }
-    },
     "full_image_zGQkfy": {
       "type": "full-image",
+      "disabled": true,
       "name": "Full image",
       "settings": {
         "heading": "",
@@ -283,11 +339,13 @@
         "tab_VRtqTQ",
         "tab_63VJhc"
       ],
+      "disabled": true,
       "name": "Product carousel",
       "settings": {
         "collection": "best-sellers",
         "tab_filter": "tag",
         "heading": "Best Sellers",
+        "subheading": "",
         "heading_image_pc": "shopify://shop_images/title_best_sellers_1000x236_ab42c1c0-def6-4c6d-b179-7ea865683fd9.png",
         "heading_image_mb": "shopify://shop_images/title_best_sellers_1000x236_ab42c1c0-def6-4c6d-b179-7ea865683fd9.png",
         "heading_image_width_pc": 30,
@@ -297,6 +355,7 @@
         "button_color": "#a4161a",
         "badge_bg": "#fafbf9",
         "badge_color": "#a4161a",
+        "bg_color": "",
         "more_label": "SHOP MORE",
         "show_points": false,
         "anchor_id": "Best_Sellers",
@@ -308,52 +367,6 @@
         "promo_headline": "",
         "promo_suffix": "",
         "promo_text": ""
-      }
-    },
-    "full_image_9mrkMK": {
-      "type": "full-image",
-      "disabled": true,
-      "name": "Full image",
-      "settings": {
-        "heading": "",
-        "eager_load": false,
-        "pc_image": "shopify://shop_images/PC_03_holiday_edit_2880x1312_cc65e9e3-bad8-4c7f-8d66-23cea728ee80.jpg",
-        "mob_image": "shopify://shop_images/APP_03_holiday_edit_750x986_e9de1aba-d51b-4df4-96fc-5a351b5ba3a2.jpg",
-        "title": "",
-        "title_tag": "h2",
-        "title_hidden": false,
-        "subtitle": "",
-        "title_x_desktop": 0,
-        "title_y_desktop": 80,
-        "title_x_mobile": 0,
-        "title_y_mobile": 80,
-        "title_align": "left",
-        "subtitle_x_desktop": 0,
-        "subtitle_y_desktop": 100,
-        "subtitle_x_mobile": 0,
-        "subtitle_y_mobile": 100,
-        "subtitle_align": "left",
-        "title_color": "#ffffff",
-        "subtitle_color": "#ffffff",
-        "title_line_height": 87,
-        "link": "",
-        "anchor_id": ""
-      }
-    },
-    "featured_collection_TCtwrr": {
-      "type": "featured-collection",
-      "disabled": true,
-      "name": "Featured collection",
-      "settings": {
-        "collection": "new-arrival",
-        "heading": "",
-        "layout": "row",
-        "count": 8,
-        "columns": 4,
-        "quick": true,
-        "autoplay": false,
-        "cta_label": "Shop  More",
-        "cta_url": "shopify://collections/new-arrival"
       }
     },
     "product_carousel_gbbnHb": {
@@ -380,11 +393,13 @@
         "tab_cFmVxE",
         "tab_n6YViC"
       ],
+      "disabled": true,
       "name": "Product carousel",
       "settings": {
         "collection": "holiday-edit",
         "tab_filter": "tag",
         "heading": "",
+        "subheading": "",
         "heading_image_pc": "shopify://shop_images/JC.jpg",
         "heading_image_mb": "shopify://shop_images/Holiday_Edit_A_Claude.jpg",
         "heading_image_width_pc": 100,
@@ -394,6 +409,7 @@
         "button_color": "#a4161a",
         "badge_bg": "#fafbf9",
         "badge_color": "#a4161a",
+        "bg_color": "",
         "more_label": "SHOP MORE",
         "show_points": false,
         "anchor_id": "Best_Sellers",
@@ -429,11 +445,13 @@
         "tab_ihcj3b",
         "tab_UP9nWU"
       ],
+      "disabled": true,
       "name": "Product carousel",
       "settings": {
         "collection": "double-points",
         "tab_filter": "tag",
         "heading": "",
+        "subheading": "",
         "heading_image_pc": "shopify://shop_images/title_double_points_1000x236_3130ebc1-f2c4-46bb-bcc7-0129c5094995.png",
         "heading_image_mb": "shopify://shop_images/title_double_points_1000x236_3130ebc1-f2c4-46bb-bcc7-0129c5094995.png",
         "heading_image_width_pc": 30,
@@ -443,6 +461,7 @@
         "button_color": "#a4161a",
         "badge_bg": "#fafbf9",
         "badge_color": "#a4161a",
+        "bg_color": "",
         "more_label": "SHOP MORE",
         "show_points": true,
         "anchor_id": "Best_Sellers",
@@ -480,11 +499,13 @@
         "tab_LJqHgr",
         "tab_A6aRnq"
       ],
+      "disabled": true,
       "name": "Product carousel",
       "settings": {
         "collection": "new-arrival",
         "tab_filter": "tag",
         "heading": "",
+        "subheading": "",
         "heading_image_pc": "shopify://shop_images/title_new_arrivals_1000x236_d0fb2c38-44ac-4612-b197-1ebdafa6bd8e.png",
         "heading_image_mb": "shopify://shop_images/title_new_arrivals_1000x236_d0fb2c38-44ac-4612-b197-1ebdafa6bd8e.png",
         "heading_image_width_pc": 30,
@@ -494,6 +515,7 @@
         "button_color": "#a4161a",
         "badge_bg": "#fafbf9",
         "badge_color": "#a4161a",
+        "bg_color": "",
         "more_label": "SHOP MORE",
         "show_points": false,
         "anchor_id": "",
@@ -505,249 +527,6 @@
         "promo_headline": "",
         "promo_suffix": "",
         "promo_text": ""
-      }
-    },
-    "product_carousel_bTXLFE": {
-      "type": "product-carousel",
-      "blocks": {
-        "tab_rqbzY3": {
-          "type": "tab",
-          "settings": {
-            "image": "shopify://shop_images/Fall_1651866a-0fd3-4c4b-9ac4-a20452f498ad.png",
-            "label": "Fall",
-            "tag_name": "秋"
-          }
-        },
-        "tab_kNwhRw": {
-          "type": "tab",
-          "settings": {
-            "image": "shopify://shop_images/Winter_31f9512a-6767-408d-bc2f-821faa63fce6.png",
-            "label": "Winter",
-            "tag_name": "Winter"
-          }
-        },
-        "tab_66VCUD": {
-          "type": "tab",
-          "settings": {
-            "image": "shopify://shop_images/Summer_91b39cb0-7540-4c7b-803c-eabd5ba6638b.png",
-            "label": "Summer",
-            "tag_name": "Summer"
-          }
-        },
-        "tab_XWwF7g": {
-          "type": "tab",
-          "settings": {
-            "image": "shopify://shop_images/Spring_f5f6366a-2f6b-46e2-a658-2ef5a1af7045.png",
-            "label": "Spring",
-            "tag_name": "Spring"
-          }
-        }
-      },
-      "block_order": [
-        "tab_rqbzY3",
-        "tab_kNwhRw",
-        "tab_66VCUD",
-        "tab_XWwF7g"
-      ],
-      "disabled": true,
-      "name": "Product carousel",
-      "settings": {
-        "collection": "new-arrival",
-        "tab_filter": "tag",
-        "heading": "New  Arrivals",
-        "heading_image_width_pc": 30,
-        "heading_image_width_mobile": 65,
-        "heading_align": "left",
-        "tab_style": "rounded",
-        "button_color": "",
-        "badge_bg": "",
-        "badge_color": "",
-        "more_label": "SHOP MORE",
-        "show_points": false,
-        "anchor_id": "New_Arrivals",
-        "promo_image_pc": "shopify://shop_images/04-New_Arrivals.jpg",
-        "promo_image_mb": "shopify://shop_images/04-New_Arrivals_45669f8a-e6db-41de-86c8-e491fd7f6dad.jpg",
-        "promo_color": "#ffffff",
-        "promo_eyebrow": "New Arrivals",
-        "promo_kicker": "UP TO",
-        "promo_headline": "30%",
-        "promo_suffix": "OFF",
-        "promo_text": ""
-      }
-    },
-    "product_carousel_zRppcD": {
-      "type": "product-carousel",
-      "disabled": true,
-      "name": "Product carousel",
-      "settings": {
-        "collection": "flash-sale",
-        "tab_filter": "discount",
-        "heading": "SALE",
-        "heading_image_width_pc": 30,
-        "heading_image_width_mobile": 65,
-        "heading_align": "left",
-        "tab_style": "rounded",
-        "button_color": "",
-        "badge_bg": "",
-        "badge_color": "",
-        "more_label": "SHOP MORE",
-        "show_points": false,
-        "anchor_id": "Sale",
-        "promo_image_pc": "shopify://shop_images/05-Final_Sale.jpg",
-        "promo_image_mb": "shopify://shop_images/05-Final_Sale_04d3d018-be68-4e71-b6f9-38fa55505881.jpg",
-        "promo_color": "#ffffff",
-        "promo_eyebrow": "SALE",
-        "promo_kicker": "UP TO",
-        "promo_headline": "50%",
-        "promo_suffix": "OFF",
-        "promo_text": " Limited stock and sizes."
-      }
-    },
-    "product_grid_T7KaXf": {
-      "type": "product-grid",
-      "blocks": {
-        "tab_CE3Uxq": {
-          "type": "tab",
-          "settings": {
-            "label": "Tops",
-            "tag_name": "top"
-          }
-        },
-        "tab_9zMgbT": {
-          "type": "tab",
-          "settings": {
-            "label": "Bottoms",
-            "tag_name": "Bottom"
-          }
-        },
-        "tab_NCD93w": {
-          "type": "tab",
-          "settings": {
-            "label": "Jackets",
-            "tag_name": "Jackets"
-          }
-        },
-        "tab_Mp7aMh": {
-          "type": "tab",
-          "settings": {
-            "label": "Shoes",
-            "tag_name": "Shoes"
-          }
-        }
-      },
-      "block_order": [
-        "tab_CE3Uxq",
-        "tab_9zMgbT",
-        "tab_NCD93w",
-        "tab_Mp7aMh"
-      ],
-      "disabled": true,
-      "name": "Product grid",
-      "settings": {
-        "collection": "best-sellers",
-        "per_page": "12",
-        "tab_filter": "tag",
-        "heading": "Best Sellers",
-        "subheading": "Buy 4+: 20% off  | Buy 6+: 30% off  |  Buy 8+: 40% off",
-        "anchor_id": "Best_Sellers"
-      }
-    },
-    "full_image_eCCE9k": {
-      "type": "full-image",
-      "disabled": true,
-      "name": "Full image",
-      "settings": {
-        "heading": "",
-        "eager_load": false,
-        "pc_image": "shopify://shop_images/2-pc_e9ee1b8a-643c-466c-a22a-572d9620fb51.jpg",
-        "mob_image": "shopify://shop_images/2-app_b7ce8513-1ff8-455e-92c6-08524b363bdf.jpg",
-        "title": "",
-        "title_tag": "h2",
-        "title_hidden": false,
-        "subtitle": "",
-        "title_x_desktop": 0,
-        "title_y_desktop": 80,
-        "title_x_mobile": 0,
-        "title_y_mobile": 80,
-        "title_align": "left",
-        "subtitle_x_desktop": 0,
-        "subtitle_y_desktop": 100,
-        "subtitle_x_mobile": 0,
-        "subtitle_y_mobile": 100,
-        "subtitle_align": "left",
-        "title_color": "#ffffff",
-        "subtitle_color": "#ffffff",
-        "title_line_height": 87,
-        "link": "shopify://collections/new-arrival",
-        "anchor_id": "New_Arrivals"
-      }
-    },
-    "product_grid_439aRD": {
-      "type": "product-grid",
-      "blocks": {
-        "tab_3enL9g": {
-          "type": "tab",
-          "settings": {
-            "label": "Spring",
-            "tag_name": "Spring"
-          }
-        }
-      },
-      "block_order": [
-        "tab_3enL9g"
-      ],
-      "disabled": true,
-      "name": "Product grid",
-      "settings": {
-        "collection": "new-arrival",
-        "per_page": "12",
-        "tab_filter": "tag",
-        "heading": "New Arrivals",
-        "subheading": "Up to 15% OFF",
-        "anchor_id": ""
-      }
-    },
-    "full_image_PDgb8g": {
-      "type": "full-image",
-      "disabled": true,
-      "name": "Full image",
-      "settings": {
-        "heading": "",
-        "eager_load": false,
-        "pc_image": "shopify://shop_images/3-pc_1e04e133-3eef-45f7-9185-0b173754a80d.jpg",
-        "mob_image": "shopify://shop_images/3-app.jpg",
-        "title": "",
-        "title_tag": "h2",
-        "title_hidden": false,
-        "subtitle": "",
-        "title_x_desktop": 0,
-        "title_y_desktop": 80,
-        "title_x_mobile": 0,
-        "title_y_mobile": 80,
-        "title_align": "left",
-        "subtitle_x_desktop": 0,
-        "subtitle_y_desktop": 100,
-        "subtitle_x_mobile": 0,
-        "subtitle_y_mobile": 100,
-        "subtitle_align": "left",
-        "title_color": "#ffffff",
-        "subtitle_color": "#ffffff",
-        "title_line_height": 87,
-        "link": "shopify://collections/flash-sale",
-        "anchor_id": "Sale"
-      }
-    },
-    "product_grid_j9hWQD": {
-      "type": "product-grid",
-      "disabled": true,
-      "name": "Product grid",
-      "settings": {
-        "collection": "flash-sale",
-        "per_page": "12",
-        "tab_filter": "tag",
-        "heading": "Final Sale",
-        "subheading": "Up to 50% OFF",
-        "anchor_id": ""
       }
     },
     "kol_video_eAFxaE": {
@@ -807,6 +586,7 @@
         "card_Ritb3d",
         "card_TdMqJ7"
       ],
+      "disabled": true,
       "name": "KOL video",
       "settings": {
         "heading": "",
@@ -882,6 +662,7 @@
         "card_xQwMxf",
         "card_ycCyyM"
       ],
+      "disabled": true,
       "name": "Featured KOL",
       "settings": {
         "heading": "",
@@ -939,6 +720,7 @@
         "article_Bw4bwC",
         "article_UCcx7j"
       ],
+      "disabled": true,
       "name": "Featured blog",
       "settings": {
         "heading": "",
@@ -949,42 +731,25 @@
         "cta_label": "Read all stories",
         "cta_url": "shopify://blogs/journal"
       }
-    },
-    "spin_wheel_JzVFQQ": {
-      "type": "spin-wheel",
-      "disabled": true,
-      "name": "Spin wheel",
-      "settings": {
-        "terms_url": "",
-        "login_path": "/customer_authentication/login"
-      }
     }
   },
   "order": [
     "main",
+    "ny_hero",
+    "ny_gifts",
+    "ny_best_sellers",
+    "ny_scenes",
+    "ny_red_poster",
+    "ny_red_products",
+    "ny_miles_club",
     "full_image_bX7dfb",
-    "countdown_NGaQX3",
-    "anchor_tabs_QNN9H8",
-    "full_image_3dbDiA",
-    "perks_tabs_YrYFwm",
-    "benefits_signup_FErPeg",
     "full_image_zGQkfy",
     "product_carousel_VKRjJE",
-    "full_image_9mrkMK",
-    "featured_collection_TCtwrr",
     "product_carousel_gbbnHb",
     "product_carousel_RKCxga",
     "product_carousel_TB4W4w",
-    "product_carousel_bTXLFE",
-    "product_carousel_zRppcD",
-    "product_grid_T7KaXf",
-    "full_image_eCCE9k",
-    "product_grid_439aRD",
-    "full_image_PDgb8g",
-    "product_grid_j9hWQD",
     "kol_video_eAFxaE",
     "featured_kol_gfnCem",
-    "featured_blog_pKgTJt",
-    "spin_wheel_JzVFQQ"
+    "featured_blog_pKgTJt"
   ]
 }

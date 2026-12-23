@@ -1,0 +1,410 @@
+/* Scene tabs — Figma 2799:176 (PC 1440) / 2799:221 (mobile 375).
+   Mobile: top 40, title → subtitle 8, head → scenes 24, scenes → products 32, product rows 20 apart, → button 20, bottom 40.
+   PC: top 72, head → scenes 40, scenes → products 48, row → button 24, bottom 48. */
+.mt-scene {
+  --mt-scene-pad: 1.25rem;
+  --mt-scene-gap: 0.6875rem;
+  padding: 2.5rem 0;
+  /* Section settings: colour and image (top-aligned, covering); both blank keeps the paper. */
+  background: var(--mt-scene-bg-img, none) center top / cover no-repeat var(--mt-scene-bg, var(--mt-paper));
+  color: var(--mt-ink);
+}
+
+.mt-scene__head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  padding-inline: var(--mt-scene-pad);
+  text-align: center;
+}
+.mt-scene__title {
+  font-size: 2rem;
+  line-height: 1.125;
+  letter-spacing: -0.04em;
+}
+.mt-scene__sub {
+  margin: 0;
+  color: #5d635b;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+/* ---- Scenes: mobile is a centred snap row (300 × 400 at 375, 12 apart); the side padding lets the first
+   and last scene come to rest in the middle. scene-tabs.js selects the scene that settles there. ---- */
+.mt-scene__tabs {
+  position: relative;
+  display: flex;
+  gap: 0.75rem;
+  padding-inline: 10vw;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.mt-scene__tabs::-webkit-scrollbar {
+  display: none;
+}
+.mt-scene__tab {
+  position: relative;
+  flex: 0 0 80vw;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: var(--mt-mist);
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+.mt-scene__media,
+.mt-scene__media img,
+.mt-scene__placeholder {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.mt-scene__media img {
+  object-fit: cover;
+}
+
+/* Selected: a dark wash under the copy. Others: the "snow mist" (#F7F4FB at 40%). Both cross-fade on select. */
+.mt-scene__tab::before,
+.mt-scene__tab::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  transition: opacity 400ms var(--mt-ease);
+}
+.mt-scene__tab::before {
+  background: linear-gradient(
+    180deg,
+    rgba(13, 28, 51, 0) 56%,
+    rgba(13, 28, 51, 0.41) 74%,
+    rgba(13, 28, 51, 0.66) 100%
+  );
+  opacity: 0;
+}
+.mt-scene__tab::after {
+  background: rgba(247, 244, 251, 0.4);
+}
+.mt-scene__tab[data-selected]::before {
+  opacity: 1;
+}
+.mt-scene__tab[data-selected]::after {
+  opacity: 0;
+}
+
+/* The whole card selects; it sits under the copy so the subtitle link keeps its own click. */
+.mt-scene__hit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.mt-scene__tab[data-selected] .mt-scene__hit {
+  cursor: default;
+}
+.mt-scene__hit:focus-visible {
+  outline: 2px solid var(--mt-ink);
+  outline-offset: -4px;
+}
+
+.mt-scene__copy {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  pointer-events: none;
+}
+.mt-scene__name {
+  margin: 0;
+  color: rgba(var(--mt-ink-rgb), 0.85);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.625rem;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  transition: color 400ms var(--mt-ease);
+}
+.mt-scene__link {
+  color: var(--mt-ink);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  text-decoration: underline;
+  text-underline-offset: 0.1875rem;
+  transition: color 400ms var(--mt-ease);
+}
+a.mt-scene__link {
+  pointer-events: auto;
+}
+.mt-scene__tab[data-selected] .mt-scene__name,
+.mt-scene__tab[data-selected] .mt-scene__link {
+  color: var(--mt-white);
+}
+a.mt-scene__link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* ---- Products: mobile 2 across (162 at 375, 11 apart); PC a row like product-carousel's ---- */
+.mt-scene__stage {
+  --mt-scene-card-w: auto;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-top: 2rem;
+  container-type: inline-size;
+}
+.mt-scene__stage .mt-row-nav {
+  display: none;
+  transition:
+    opacity var(--mt-dur) var(--mt-ease),
+    visibility var(--mt-dur) var(--mt-ease);
+}
+.mt-scene__stage[data-at-start] .mt-row-nav--prev,
+.mt-scene__stage[data-at-end] .mt-row-nav--next {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.mt-scene__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem var(--mt-scene-gap);
+  padding-inline: var(--mt-scene-pad);
+  transition: opacity 200ms var(--mt-ease);
+}
+/* Switching scenes: the old cards fade out, the new ones fade in (scene-tabs.js). */
+.mt-scene__row[data-swapping] {
+  opacity: 0;
+}
+.mt-scene__stage .mt-progress {
+  margin-inline: var(--mt-scene-pad);
+}
+
+/* ---- Card overrides, scoped to this section (same card as product-carousel) ---- */
+/* Mobile: the grid column sets the width (product-card.css gives cards a fixed --mt-card-w). */
+.mt-scene .mt-card {
+  width: auto;
+  min-width: 0;
+  flex: none;
+  gap: 0.75rem;
+}
+.mt-scene .mt-card__text {
+  gap: 0.25rem;
+}
+.mt-scene .mt-card__title,
+.mt-scene .mt-card__price {
+  max-width: none;
+  font-size: 0.75rem;
+}
+/* Fixed title and price heights so every card in a row is the same height. */
+.mt-scene .mt-card__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  height: calc(var(--mt-p-leading) * 2em);
+}
+.mt-scene .mt-card__price {
+  flex-wrap: nowrap;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--mt-moss);
+}
+.mt-scene .mt-card--sale .mt-card__now {
+  color: var(--mt-tangerine);
+}
+.mt-scene .mt-card__badges {
+  top: 0.4375rem;
+  inset-inline-start: 0.4375rem;
+  gap: 0.25rem;
+}
+.mt-scene .mt-card__badge {
+  padding: 0.1875rem 0.375rem;
+  background: var(--mt-white);
+  color: var(--mt-ink);
+  font-family: var(--mt-font-mono);
+  font-size: 0.5rem;
+  line-height: 1;
+  letter-spacing: var(--mt-tracking-tag);
+  text-transform: uppercase;
+}
+.mt-scene .mt-card__badge--sale {
+  background: var(--mt-tangerine);
+  color: var(--mt-white);
+}
+/* Quick shop is always the full-width bar under the price (no hover overlay). */
+.mt-scene .mt-card__qs {
+  display: none;
+}
+.mt-scene .mt-card__quick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  height: 1.625rem;
+  padding: 0;
+  background: var(--mt-ink);
+  font-size: 0.5625rem;
+  letter-spacing: 0.06em;
+}
+
+/* ---- Shop all ---- */
+.mt-scene__more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.75rem;
+  margin: 1.25rem var(--mt-scene-pad) 0;
+  border: 1px solid var(--mt-ink);
+  color: var(--mt-ink);
+  font-family: var(--mt-font-mono);
+  font-size: 0.8125rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition:
+    background-color var(--mt-dur) var(--mt-ease),
+    color var(--mt-dur) var(--mt-ease);
+}
+.mt-scene__more[hidden] {
+  display: none;
+}
+.mt-scene__more:focus-visible {
+  outline: 2px solid var(--mt-ink);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .mt-scene__more:hover {
+    background: var(--mt-ink);
+    color: var(--mt-paper);
+  }
+}
+
+@media (min-width: 750px) {
+  /* Side gutters are 3% of the viewport (≈43px at 1440), as in product-carousel. */
+  .mt-scene {
+    --mt-scene-pad: 3cqw;
+    --mt-scene-gap: 0.75rem;
+    padding: 4.5rem 0 3rem;
+    background-image: var(--mt-scene-bg-img-pc, none);
+    container-type: inline-size;
+  }
+
+  .mt-scene__head {
+    margin-bottom: 2.5rem;
+  }
+  .mt-scene__title {
+    font-size: 3rem;
+    line-height: 1.0833;
+  }
+  .mt-scene__sub {
+    font-size: 0.9375rem;
+  }
+
+  /* Three across (436 × 581 at 1440, 24 apart). */
+  .mt-scene__tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+    padding-inline: var(--mt-scene-pad);
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  .mt-scene__copy {
+    gap: 0.625rem;
+    padding: 1.5rem 1.75rem 2rem;
+  }
+
+  /* 4 cards across: 330px at 1440, the cap from there up (more show on wider screens). */
+  .mt-scene__stage {
+    --mt-scene-card-w: min((100cqw - 2 * var(--mt-scene-pad) - 3 * var(--mt-scene-gap)) / 4, 20.625rem);
+    margin-top: 3rem;
+  }
+  .mt-scene__stage .mt-row-nav {
+    display: flex;
+    top: calc(var(--mt-scene-card-w) * 440 / 335 / 2);
+  }
+  .mt-scene__row {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: var(--mt-scene-gap);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .mt-scene__row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mt-scene .mt-card {
+    width: var(--mt-scene-card-w);
+    flex: 0 0 var(--mt-scene-card-w);
+    container-type: inline-size;
+    gap: 1rem;
+  }
+  /* Card type follows the card's own width, as in product-carousel. */
+  .mt-scene .mt-card__text {
+    gap: clamp(0.375rem, 0.74125rem - 1.77cqi, 0.5rem);
+  }
+  .mt-scene .mt-card__title,
+  .mt-scene .mt-card__price {
+    font-size: clamp(0.8125rem, 0.63375rem + 1.77cqi, 1rem);
+  }
+  .mt-scene .mt-card__title {
+    -webkit-line-clamp: 1;
+    height: calc(var(--mt-p-leading) * 1em);
+  }
+  .mt-scene .mt-card__badges {
+    top: 0.9375rem;
+    inset-inline-start: 0.6875rem;
+  }
+  .mt-scene .mt-card__badge {
+    padding: 0.3125rem 0.75rem;
+    font-size: clamp(0.5rem, 0.17375rem + 3.09cqi, 0.8125rem);
+  }
+  .mt-scene .mt-card__quick {
+    height: 2.25rem;
+    font-size: clamp(0.6875rem, 0.621875rem + 0.62cqi, 0.75rem);
+  }
+
+  .mt-scene__more {
+    height: 2.875rem;
+    margin-top: 1.5rem;
+  }
+}
+
+/* From 1440 the gutter stays at the 1440 value. */
+@media (min-width: 1440px) {
+  .mt-scene {
+    --mt-scene-pad: 2.625rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-scene__tab::before,
+  .mt-scene__tab::after,
+  .mt-scene__name,
+  .mt-scene__link,
+  .mt-scene__row,
+  .mt-scene__more,
+  .mt-scene__stage .mt-row-nav {
+    transition: none;
+  }
+}

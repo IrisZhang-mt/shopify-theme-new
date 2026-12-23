@@ -20,7 +20,8 @@
     "slides": "Slides",
     "slide_n": "Slide {{ number }}",
     "play_video": "Play video",
-    "sign_in": "Sign in"
+    "sign_in": "Sign in",
+    "shop_all": "Shop all"
   },
   "header": {
     "menu": "Menu",

@@ -6,7 +6,8 @@
   flex-direction: column;
   /* Spacing per Figma 2193:3091 / 3145 / 3212 (mobile): top 28, title → row 24, title → tabs → row 20, row → bar 18, bar → button 16, bottom 20. */
   padding: 1.75rem 0 1.25rem;
-  background: var(--mt-paper);
+  /* Section settings: colour and image (top-aligned, covering); both blank keeps the paper. */
+  background: var(--mt-pcar-bg-img, none) center top / cover no-repeat var(--mt-pcar-bg, var(--mt-paper));
   color: var(--mt-ink);
 }
 
@@ -25,6 +26,21 @@
   font-size: 1.5rem;
   line-height: 1.1;
   letter-spacing: var(--mt-tracking-heading);
+}
+/* Title + subtitle, 8 apart (Figma 2782:264 / 2782:508). */
+.mt-pcar__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.mt-pcar__sub {
+  margin: 0;
+  color: #5d635b;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+.mt-pcar--center .mt-pcar__sub {
+  text-align: center;
 }
 
 /* Image title: outside __head; width is a share of the screen (inline vars), 100% drops the gutter.
@@ -385,6 +401,7 @@
     --mt-pcar-gap: 0.625rem;
     /* Figma 2193:2424 / 2554 / 2657 (PC): top 47, title / tabs / poster → next 44, row → bar 20, bar → button 20, bottom 32. */
     padding: 2.9375rem 0 2rem;
+    background-image: var(--mt-pcar-bg-img-pc, none);
   }
 
   .mt-pcar__head,
@@ -395,6 +412,9 @@
   .mt-pcar__title {
     font-size: 3rem;
     line-height: 1;
+  }
+  .mt-pcar__sub {
+    font-size: 0.9375rem;
   }
   .mt-pcar__title--image {
     margin: 0 0 2.75rem;
