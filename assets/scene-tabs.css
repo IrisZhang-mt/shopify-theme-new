@@ -39,7 +39,8 @@
   padding-inline: 10vw;
   overflow-x: auto;
   overflow-y: hidden;
-  overscroll-behavior-x: contain;
+  /* No overscroll-behavior / scroll-snap-stop here: on iOS Safari both make a vertical swipe that starts on
+     the scenes catch on the row (axis fights). Plain mandatory snapping still rests one scene in the middle. */
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
@@ -53,7 +54,6 @@
   overflow: hidden;
   background: var(--mt-mist);
   scroll-snap-align: center;
-  scroll-snap-stop: always;
 }
 .mt-scene__media,
 .mt-scene__media img,
@@ -97,7 +97,7 @@
   opacity: 0;
 }
 
-/* The whole card selects; it sits under the copy so the subtitle link keeps its own click. */
+/* The whole card selects; the copy above it lets taps through (pointer-events: none). */
 .mt-scene__hit {
   position: absolute;
   inset: 0;
@@ -139,6 +139,7 @@
   transition: color 400ms var(--mt-ease);
 }
 .mt-scene__link {
+  margin: 0;
   color: var(--mt-ink);
   font-size: 0.875rem;
   line-height: 1.25rem;
@@ -146,16 +147,9 @@
   text-underline-offset: 0.1875rem;
   transition: color 400ms var(--mt-ease);
 }
-a.mt-scene__link {
-  pointer-events: auto;
-}
 .mt-scene__tab[data-selected] .mt-scene__name,
 .mt-scene__tab[data-selected] .mt-scene__link {
   color: var(--mt-white);
-}
-a.mt-scene__link:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
 }
 
 /* ---- Products: mobile 2 across (162 at 375, 11 apart); PC a row like product-carousel's ---- */

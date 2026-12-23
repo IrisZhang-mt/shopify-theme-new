@@ -168,7 +168,18 @@ if (!window.mtSceneTabsInit) {
       bindRow(section);
     });
 
-  // Click on a scene: PC selects it; mobile brings it to the middle, and it is selected once the row settles.
+  // Mobile: after a tap the page scrolls down so the products start just under the header.
+  const scrollToCards = (section) => {
+    const stage = section.querySelector('.mt-scene__stage');
+    if (!stage) return;
+    const header = document.querySelector('.section-header')?.offsetHeight || 0;
+    const top = Math.max(0, stage.getBoundingClientRect().top + window.scrollY - header - 16);
+    if (window.mtScrollTo) window.mtScrollTo(top);
+    else window.scrollTo({ top, behavior: reducedMq.matches ? 'auto' : 'smooth' });
+  };
+
+  // Click on a scene: PC selects it; mobile brings it to the middle (selected once the row settles) and
+  // scrolls the page to its products. A swipe selects without moving the page.
   document.addEventListener('click', (event) => {
     const hit = event.target.closest?.('[data-scene-select]');
     if (!hit) return;
@@ -176,6 +187,7 @@ if (!window.mtSceneTabsInit) {
     const index = +hit.closest('[data-scene-tab]').dataset.sceneTab;
     if (mobileMq.matches) {
       centre(section, index, reducedMq.matches ? 'auto' : 'smooth');
+      scrollToCards(section);
     } else {
       select(section, index, true);
     }
@@ -187,11 +199,7 @@ if (!window.mtSceneTabsInit) {
     document.querySelectorAll('[data-scene]').forEach((section) => centre(section, stateOf(section).index, 'auto'));
   });
 
-  // ---- GA4: scene link, view_item_list / select_item per scene list (same pattern as product-carousel) ----
-  document.addEventListener('click', (event) => {
-    const link = event.target.closest?.('[data-scene-link]');
-    if (link) push('select_category', { button_name: link.textContent.trim() });
-  });
+  // ---- GA4: view_item_list / select_item per scene list (same pattern as product-carousel) ----
 
   const trackedIds = new WeakMap();
   const pendingCards = new WeakMap();

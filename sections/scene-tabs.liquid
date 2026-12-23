@@ -79,7 +79,7 @@
               {{ 'lifestyle-1' | placeholder_svg_tag: 'mt-scene__placeholder' }}
             {%- endif -%}
           </div>
-          {%- comment -%} The whole card selects the scene; it sits under the copy so the subtitle link stays clickable. {%- endcomment -%}
+          {%- comment -%} The whole card selects the scene; the copy on top lets taps through. {%- endcomment -%}
           <button
             class="mt-scene__hit"
             type="button"
@@ -92,11 +92,7 @@
               <p class="mt-scene__name">{{ scene_title | escape }}</p>
             {%- endif -%}
             {%- if block.settings.link_label != blank -%}
-              {%- if scene_url != blank -%}
-                <a class="mt-scene__link" href="{{ scene_url }}" data-scene-link>{{ block.settings.link_label | escape }}</a>
-              {%- else -%}
-                <span class="mt-scene__link">{{ block.settings.link_label | escape }}</span>
-              {%- endif -%}
+              <p class="mt-scene__link">{{ block.settings.link_label | escape }}</p>
             {%- endif -%}
           </div>
         </div>
@@ -256,8 +252,8 @@
         {
           "type": "text",
           "id": "link_label",
-          "label": "链接文字",
-          "info": "场景名下方的下划线文字，例如 Shop Ice & Snow；点击跳转下方系列，未选系列时不可点击"
+          "label": "副标题",
+          "info": "场景名下方的下划线文字，例如 Shop Ice & Snow；仅展示，不可点击"
         },
         {
           "type": "product_list",
@@ -270,7 +266,7 @@
           "type": "collection",
           "id": "collection",
           "label": "系列",
-          "info": "按系列排序补足到设置的商品数（跳过已指定的）；也是 SHOP ALL 和链接文字的跳转目标，不选则不显示 SHOP ALL"
+          "info": "按系列排序补足到设置的商品数（跳过已指定的）；也是 SHOP ALL 的跳转目标，不选则不显示 SHOP ALL"
         }
       ]
     }
