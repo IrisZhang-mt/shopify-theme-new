@@ -1,9 +1,7 @@
-# US 店铺本地开发：shopify theme dev 默认打到 170200105206「新主题--1228新年专题」（2026-12-23 起，新年活动开发用）
-# ⚠️ theme dev 启动会把本地 settings_data / templates JSON 同步到该主题：编辑器里改过配置后，先 pull 回本地再起 dev
-# 其他需求仍可用 .\dev-theme.ps1（复制线上主题为 dev-tmp-<分支>，不受这里的 theme 影响）
+# US 店铺本地开发：.\dev-theme.ps1（每次复制线上主题为 dev-tmp-<分支>，再 theme dev 到副本上）
+# ⚠️ 默认环境刻意不写 theme：交给运营验收的主题（如 169860890870 / dev/jc）不能再被 theme dev 同步覆盖
 [environments.default]
 store = "moody-tiger-athletics.myshopify.com"
-theme = "170200105206"
 
 # dev 店铺本地开发命令行：shopify theme dev -e dev  ，指定的开发主题 id = 167518339158
 [environments.dev]
