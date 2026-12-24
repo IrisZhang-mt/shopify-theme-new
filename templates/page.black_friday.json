@@ -90,6 +90,8 @@
         "badge_bg": "",
         "badge_color": "",
         "bg_color": "#f7f4fb",
+        "bg_image_pc": "shopify://shop_images/newyear-bestsellers-bg-pc.jpg",
+        "bg_image_mb": "shopify://shop_images/newyear-bestsellers-bg-mobile.png",
         "more_label": "SHOP ALL",
         "show_points": false,
         "anchor_id": "",
@@ -100,9 +102,7 @@
         "promo_kicker": "",
         "promo_headline": "",
         "promo_suffix": "",
-        "promo_text": "",
-        "bg_image_pc": "shopify://shop_images/newyear-bestsellers-bg-pc.jpg",
-        "bg_image_mb": "shopify://shop_images/newyear-bestsellers-bg-mobile.png"
+        "promo_text": ""
       }
     },
     "ny_scenes": {
@@ -148,6 +148,7 @@
       "settings": {
         "heading": "Where Will They Play?",
         "subheading": "Explore gear for everyday adventures, ice and snow, and game day.",
+        "products_count": 4,
         "anchor_id": "",
         "bg_color": "#f7f4fb"
       }
@@ -214,7 +215,7 @@
       "settings": {
         "heading": "",
         "eager_load": false,
-        "pc_image": "shopify://shop_images/ny-miles-club-pc.jpg",
+        "pc_image": "shopify://shop_images/newyear-club-pc.jpg",
         "mob_image": "shopify://shop_images/ny-miles-club-mb.jpg",
         "title": "Join the Moody Miles Club",
         "title_tag": "h2",

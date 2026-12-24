@@ -49,12 +49,10 @@
         "menu_HFXPqR"
       ],
       "settings": {
-        "image": "shopify://shop_images/footer_-PC-2880x2886.jpg",
-        "mob_image": "shopify://shop_images/footer_-_-750x2250.jpg",
-        "heading": "Join the moody Miles Club",
-        "club_url": "/pages/moodytiger-miles-club",
         "signup_heading": "Sign up for 10% OFF your first order",
         "terms_text": "I agree to receiving marketing emails and special deals",
+        "instagram_url": "https://www.instagram.com/moodytiger/",
+        "facebook_url": "https://www.facebook.com/profile.php?id=61590185656651",
         "show_payment_icons": true,
         "payment_types": "american_express,apple_pay,bancontact,diners_club,discover,google_pay,ideal,master,paypal,shopify_pay,venmo,visa"
       }

@@ -91,11 +91,16 @@
       </div>
     {%- endif -%}
     {%- if link != blank -%}
+      {%- comment -%} GA4 No.16: a link to the Miles Club page reports club_entry instead of community_entry. {%- endcomment -%}
+      {%- assign ga4_event = 'community_entry' -%}
+      {%- if link contains '/pages/moodytiger-miles-club' -%}
+        {%- assign ga4_event = 'club_entry' -%}
+      {%- endif -%}
       <a
         class="mt-full-image__link"
         href="{{ link }}"
         aria-label="{{ image_alt }}"
-        data-ga4-click="community_entry"
+        data-ga4-click="{{ ga4_event }}"
         data-ga4-button-name="image"
         data-ga4-button-link="{{ link | escape }}"
       ></a>

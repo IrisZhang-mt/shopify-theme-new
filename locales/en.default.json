@@ -33,8 +33,9 @@
     "email_placeholder": "Your email address",
     "subscribe": "Subscribe",
     "success": "Thanks for subscribing",
-    "language": "Language",
-    "country": "Country"
+    "follow_us": "Follow Us",
+    "show_more": "Show more",
+    "show_less": "Show less"
   },
   "cart": {
     "title": "Cart",

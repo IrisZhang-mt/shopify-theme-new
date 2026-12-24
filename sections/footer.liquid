@@ -1,64 +1,120 @@
 {{ 'footer.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'footer.js' | asset_url }}" type="module"></script>
 
-<footer class="mt-footer">
-  {%- assign footer_pc_image = section.settings.image | default: section.settings.mob_image -%}
-  {%- assign footer_mob_image = section.settings.mob_image | default: section.settings.image -%}
-  {%- if footer_mob_image != blank -%}
-    {%- capture footer_mob_widths -%}{% render 'image-srcset', image: footer_mob_image, widths: '375,550,750,1100,1500', output: 'widths' %}{%- endcapture -%}
-    <div class="mt-footer__bg">
-      <picture>
-        <source media="(min-width: 750px)" srcset="{% render 'image-srcset', image: footer_pc_image, widths: '750,1100,1440,1920,2880' %}" sizes="100vw">
-        {{ footer_mob_image | image_url: width: footer_mob_image.width | image_tag: decoding: 'async', loading: 'lazy', widths: footer_mob_widths, sizes: '100vw', alt: '' }}
-      </picture>
-    </div>
-  {%- endif -%}
-
-  {%- if section.settings.heading != blank -%}
-    {%- assign club_tag = 'div' -%}
-    {%- if section.settings.club_url != blank -%}
-      {%- assign club_tag = 'a' -%}
+{%- comment -%}
+  Menu groups: a nested menu (footer-1) gives one group per top-level link; a flat menu is one group
+  (titled with the menu's own title). Each group is captured once and appended to both the desktop
+  columns and the mobile accordion. On mobile the first group shows its first 3 links plus a
+  Show more / Show less toggle; every other group collapses as a whole.
+{%- endcomment -%}
+{%- assign cols_html = '' -%}
+{%- assign accs_html = '' -%}
+{%- assign group_index = 0 -%}
+{%- for block in section.blocks -%}
+  {%- assign menu = block.settings.menu -%}
+  {%- assign nested = false -%}
+  {%- for link in menu.links -%}
+    {%- if link.links.size > 0 -%}
+      {%- assign nested = true -%}
+      {%- break -%}
     {%- endif -%}
-    <{{ club_tag }} class="mt-footer__club" {% if club_tag == 'a' %}href="{{ section.settings.club_url }}" data-club-entry{% endif %}>
-      <h2 class="mt-footer__heading">{{ section.settings.heading }}</h2>
-      <img class="mt-footer__mark" src="{{ 'logo-mark.svg' | asset_url }}" width="87" height="87" alt="">
-    </{{ club_tag }}>
+  {%- endfor -%}
+  {%- assign group_count = 0 -%}
+  {%- if nested -%}
+    {%- assign group_count = menu.links.size -%}
+  {%- elsif menu.links.size > 0 -%}
+    {%- assign group_count = 1 -%}
   {%- endif -%}
+  {%- if group_count > 0 -%}
+    {%- for i in (1..group_count) -%}
+      {%- if nested -%}
+        {%- assign group = menu.links[forloop.index0] -%}
+      {%- else -%}
+        {%- assign group = menu -%}
+      {%- endif -%}
+      {%- assign head_links = '' -%}
+      {%- assign rest_links = '' -%}
+      {%- if group.links.size > 0 -%}
+        {%- for link in group.links -%}
+          {%- capture item -%}
+            {%- if link.url == blank or link.url == '#' -%}
+              <span>{{ link.title }}</span>
+            {%- else -%}
+              <a href="{{ link.url }}" data-fnav1="{{ group.title | escape }}" data-fnav2="{{ link.title | escape }}">{{ link.title }}</a>
+            {%- endif -%}
+          {%- endcapture -%}
+          {%- if forloop.index <= 3 -%}
+            {%- assign head_links = head_links | append: item -%}
+          {%- else -%}
+            {%- assign rest_links = rest_links | append: item -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- elsif group.url != blank and group.url != '#' -%}
+        {%- capture head_links -%}<a href="{{ group.url }}" data-fnav1="{{ group.title | escape }}">{{ group.title }}</a>{%- endcapture -%}
+      {%- else -%}
+        {%- capture head_links -%}<span>{{ group.title }}</span>{%- endcapture -%}
+      {%- endif -%}
 
-  <div class="mt-footer__card">
-    <div class="mt-footer__upper">
+      {%- capture cols_html -%}
+        {{- cols_html -}}
+        <div class="mt-footer__col"{% if forloop.first %} {{ block.shopify_attributes }}{% endif %}>
+          <p class="mt-footer__col-title">{{ group.title }}</p>
+          <div class="mt-footer__col-links">{{ head_links }}{{ rest_links }}</div>
+        </div>
+      {%- endcapture -%}
+
+      {%- capture accs_html -%}
+        {{- accs_html -}}
+        {%- if group_index == 0 -%}
+          <div class="mt-footer__menu mt-footer__menu--lead">
+            <p class="mt-footer__menu-title">{{ group.title }}</p>
+            <div class="mt-footer__menu-links">{{ head_links }}</div>
+            {%- if rest_links != blank -%}
+              <details class="mt-footer__more">
+                <summary>
+                  <span class="mt-footer__more-open">{{ 'footer.show_more' | t }}</span>
+                  <span class="mt-footer__more-close">{{ 'footer.show_less' | t }}</span>
+                  <span class="mt-footer__toggle" aria-hidden="true"></span>
+                </summary>
+                <div class="mt-footer__menu-links">{{ rest_links }}</div>
+              </details>
+            {%- endif -%}
+          </div>
+        {%- else -%}
+          <details class="mt-footer__menu">
+            <summary data-fnav1="{{ group.title | escape }}">
+              <span>{{ group.title }}</span>
+              <span class="mt-footer__toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="mt-footer__menu-links">{{ head_links }}{{ rest_links }}</div>
+          </details>
+        {%- endif -%}
+      {%- endcapture -%}
+      {%- assign group_index = group_index | plus: 1 -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- liquid
+  assign instagram_url = section.settings.instagram_url
+  assign facebook_url = section.settings.facebook_url
+  assign tiktok_url = section.settings.tiktok_url
+  assign legal_menu = section.settings.legal_menu
+-%}
+
+<footer class="mt-footer{% unless request.page_type == 'index' %} mt-footer--divided{% endunless %}">
+  <div class="mt-footer__main">
+    <div class="mt-footer__aside">
       <div class="mt-footer__signup">
         {%- if section.settings.signup_heading != blank -%}
           <h3 class="mt-footer__signup-heading">{{ section.settings.signup_heading }}</h3>
         {%- endif -%}
         {%- form 'customer', id: 'MtFooterSignup', class: 'mt-footer__form' -%}
-          <input type="hidden" name="contact[tags]" value="newsletter">
-          <div class="mt-footer__field">
-            <label class="visually-hidden" for="MtFooterEmail">{{ 'footer.email_label' | t }}</label>
-            <input
-              id="MtFooterEmail"
-              type="email"
-              name="contact[email]"
-              value="{{ form.email }}"
-              placeholder="{{ 'footer.email_placeholder' | t }}"
-              required
-              autocomplete="email"
-            >
-            <button class="mt-footer__submit" type="submit" aria-label="{{ 'footer.subscribe' | t }}">
-              <img src="{{ 'arrow.svg' | asset_url }}" width="17" height="11" alt="">
-            </button>
-          </div>
-          {%- if section.settings.terms_text != blank -%}
-            <label class="mt-footer__terms">
-              <input type="checkbox" required>
-              <span class="mt-check"></span>
-              <span>{{ section.settings.terms_text }}</span>
-            </label>
-          {%- endif -%}
-          {%- if form.errors -%}
-            <p class="mt-footer__form-msg" role="status">{{ form.errors.messages.email }}</p>
-          {%- elsif form.posted_successfully? -%}
-            <p class="mt-footer__form-msg" role="status">{{ 'footer.success' | t }}</p>
+          {%- if form.posted_successfully? -%}
+            <p class="mt-footer__done" role="status" data-footer-msg>
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.4 7.9 14 16 5.6" stroke="currentColor" stroke-width="1.8"/></svg>
+              <span>{{ 'footer.success' | t }}</span>
+            </p>
             <script>
               window.dataLayer = window.dataLayer || [];
               window.dataLayer.push({ event_parameters: null });
@@ -68,133 +124,91 @@
                 event_parameters: { module_name: 'Bottom Function' }
               });
             </script>
+          {%- else -%}
+            {%- assign email_error = form.errors.messages.email -%}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            <div class="mt-footer__entry">
+              <div class="mt-footer__field{% if email_error != blank %} mt-footer__field--error{% endif %}">
+                <label class="visually-hidden" for="MtFooterEmail">{{ 'footer.email_label' | t }}</label>
+                <input
+                  id="MtFooterEmail"
+                  type="email"
+                  name="contact[email]"
+                  value="{{ form.email }}"
+                  placeholder="{{ 'footer.email_placeholder' | t }}"
+                  required
+                  autocomplete="email"
+                  {% if email_error != blank %}aria-invalid="true" aria-describedby="MtFooterError"{% endif %}
+                >
+                <button class="mt-footer__submit" type="submit">{{ 'footer.subscribe' | t }}</button>
+              </div>
+              {%- if email_error != blank -%}
+                <p class="mt-footer__error" id="MtFooterError" role="alert" data-footer-msg>{{ email_error }}</p>
+              {%- endif -%}
+            </div>
+            {%- if section.settings.terms_text != blank -%}
+              <label class="mt-footer__terms">
+                <input type="checkbox" required>
+                <span class="mt-footer__box" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 6.4 5.4 8.8 10 4" stroke="currentColor" stroke-width="1.6"/></svg>
+                </span>
+                <span>{{ section.settings.terms_text }}</span>
+              </label>
+            {%- endif -%}
           {%- endif -%}
         {%- endform -%}
       </div>
 
-      {%- if section.blocks.size > 0 -%}
-        <div class="mt-footer__cols">
-          {%- for block in section.blocks -%}
-            {%- assign menu = block.settings.menu -%}
-            {%- assign nested = false -%}
-            {%- for link in menu.links -%}
-              {%- if link.links.size > 0 -%}
-                {%- assign nested = true -%}
-                {%- break -%}
-              {%- endif -%}
-            {%- endfor -%}
-            {%- if nested -%}
-              <div class="mt-footer__group" {{ block.shopify_attributes }}>
-                {%- for group in menu.links -%}
-                  <div class="mt-footer__col">
-                    <p class="mt-footer__col-title">{{ group.title }}</p>
-                    <div class="mt-footer__col-links">
-                      {%- if group.links.size > 0 -%}
-                        {%- for link in group.links -%}
-                          {%- assign link_tag = 'a' -%}
-                          {%- if link.url == blank or link.url == '#' -%}{%- assign link_tag = 'span' -%}{%- endif -%}
-                          <{{ link_tag }} {% if link_tag == 'a' %}href="{{ link.url }}"{% endif %} data-fnav1="{{ group.title | escape }}" data-fnav2="{{ link.title | escape }}">{{ link.title }}</{{ link_tag }}>
-                        {%- endfor -%}
-                      {%- else -%}
-                        {%- assign link_tag = 'a' -%}
-                        {%- if group.url == blank or group.url == '#' -%}{%- assign link_tag = 'span' -%}{%- endif -%}
-                        <{{ link_tag }} {% if link_tag == 'a' %}href="{{ group.url }}"{% endif %} data-fnav1="{{ group.title | escape }}">{{ group.title }}</{{ link_tag }}>
-                      {%- endif -%}
-                    </div>
-                  </div>
-                {%- endfor -%}
-              </div>
-            {%- elsif menu.links.size > 0 -%}
-              <div class="mt-footer__col" {{ block.shopify_attributes }}>
-                <p class="mt-footer__col-title">{{ menu.title }}</p>
-                <div class="mt-footer__col-links">
-                  {%- for link in menu.links -%}
-                    {%- assign link_tag = 'a' -%}
-                    {%- if link.url == blank or link.url == '#' -%}{%- assign link_tag = 'span' -%}{%- endif -%}
-                    <{{ link_tag }} {% if link_tag == 'a' %}href="{{ link.url }}"{% endif %} data-fnav1="{{ menu.title | escape }}" data-fnav2="{{ link.title | escape }}">{{ link.title }}</{{ link_tag }}>
-                  {%- endfor -%}
-                </div>
-              </div>
+      {%- if instagram_url != blank or facebook_url != blank or tiktok_url != blank -%}
+        <div class="mt-footer__follow">
+          <p class="mt-footer__label">{{ 'footer.follow_us' | t }}</p>
+          <div class="mt-footer__social">
+            {%- if instagram_url != blank -%}
+              <a href="{{ instagram_url }}" target="_blank" rel="noopener" aria-label="Instagram" data-fnav1="Follow Us" data-fnav2="Instagram">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H6a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5Z" stroke="currentColor" stroke-width="2"/><path d="M14 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z" stroke="currentColor" stroke-width="2"/><path d="M15 8.3a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6Z" fill="currentColor"/></svg>
+              </a>
             {%- endif -%}
-          {%- endfor -%}
-        </div>
-
-        <div class="mt-footer__accs">
-          {%- for block in section.blocks -%}
-            {%- assign menu = block.settings.menu -%}
-            {%- assign nested = false -%}
-            {%- for link in menu.links -%}
-              {%- if link.links.size > 0 -%}
-                {%- assign nested = true -%}
-                {%- break -%}
-              {%- endif -%}
-            {%- endfor -%}
-            {%- if nested -%}
-              <div class="mt-footer__group">
-                {%- for group in menu.links -%}
-                  <details class="mt-footer__acc">
-                    <summary data-fnav1="{{ group.title | escape }}">
-                      <span>{{ group.title }}</span>
-                      <span class="mt-icon"><img class="mt-icon__plus" src="{{ 'plus.svg' | asset_url }}" width="12" height="12" alt=""><img class="mt-icon__x" src="{{ 'x.svg' | asset_url }}" width="9" height="9" alt=""></span>
-                    </summary>
-                    <div class="mt-footer__acc-links">
-                      {%- if group.links.size > 0 -%}
-                        {%- for link in group.links -%}
-                          {%- assign link_tag = 'a' -%}
-                          {%- if link.url == blank or link.url == '#' -%}{%- assign link_tag = 'span' -%}{%- endif -%}
-                          <{{ link_tag }} {% if link_tag == 'a' %}href="{{ link.url }}"{% endif %} data-fnav1="{{ group.title | escape }}" data-fnav2="{{ link.title | escape }}">{{ link.title }}</{{ link_tag }}>
-                        {%- endfor -%}
-                      {%- else -%}
-                        {%- assign link_tag = 'a' -%}
-                        {%- if group.url == blank or group.url == '#' -%}{%- assign link_tag = 'span' -%}{%- endif -%}
-                        <{{ link_tag }} {% if link_tag == 'a' %}href="{{ group.url }}"{% endif %} data-fnav1="{{ group.title | escape }}">{{ group.title }}</{{ link_tag }}>
-                      {%- endif -%}
-                    </div>
-                  </details>
-                {%- endfor -%}
-              </div>
-            {%- elsif menu.links.size > 0 -%}
-              <details class="mt-footer__acc">
-                <summary data-fnav1="{{ menu.title | escape }}">
-                  <span>{{ menu.title }}</span>
-                  <span class="mt-icon"><img class="mt-icon__plus" src="{{ 'plus.svg' | asset_url }}" width="12" height="12" alt=""><img class="mt-icon__x" src="{{ 'x.svg' | asset_url }}" width="9" height="9" alt=""></span>
-                </summary>
-                <div class="mt-footer__acc-links">
-                  {%- for link in menu.links -%}
-                    {%- assign link_tag = 'a' -%}
-                    {%- if link.url == blank or link.url == '#' -%}{%- assign link_tag = 'span' -%}{%- endif -%}
-                    <{{ link_tag }} {% if link_tag == 'a' %}href="{{ link.url }}"{% endif %} data-fnav1="{{ menu.title | escape }}" data-fnav2="{{ link.title | escape }}">{{ link.title }}</{{ link_tag }}>
-                  {%- endfor -%}
-                </div>
-              </details>
+            {%- if facebook_url != blank -%}
+              <a href="{{ facebook_url }}" target="_blank" rel="noopener" aria-label="Facebook" data-fnav1="Follow Us" data-fnav2="Facebook">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 21.6501V13.6501H6.5V9.9501H9V8.3501C9 4.2501 10.8 2.3501 14.9 2.3501C15.3 2.3501 15.9 2.3501 16.4 2.4501C16.8 2.4501 17.2 2.5501 17.5 2.6501V5.9501H16.1C15.4 5.9501 14.8 6.0501 14.4 6.2501C14.1 6.4501 13.9 6.6501 13.7 6.8501C13.5 7.2501 13.3 7.8501 13.3 8.6501V9.9501H17.2L16.5 13.6501H13.3V21.6501H9Z" fill="currentColor"/></svg>
+              </a>
             {%- endif -%}
-          {%- endfor -%}
-        </div>
-      {%- endif -%}
-    </div>
-
-    <div class="mt-footer__lower">
-      {%- if section.settings.show_payment_icons -%}
-        {%- assign payment_types = shop.enabled_payment_types -%}
-        {%- if payment_types.size == 0 -%}
-          {%- assign payment_types = section.settings.payment_types | split: ',' -%}
-        {%- endif -%}
-        {%- if payment_types.size > 0 -%}
-          <div class="mt-footer__payments">
-            {%- for type in payment_types -%}
-              {{ type | strip | payment_type_svg_tag }}
-            {%- endfor -%}
+            {%- if tiktok_url != blank -%}
+              <a href="{{ tiktok_url }}" target="_blank" rel="noopener" aria-label="TikTok" data-fnav1="Follow Us" data-fnav2="TikTok">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12.4379 2.01642C13.5295 1.99976 14.6129 2.00809 15.6962 1.99976C15.7629 3.27476 16.2212 4.57476 17.1545 5.47476C18.0879 6.39976 19.4045 6.82476 20.6879 6.96642V10.3248C19.4879 10.2831 18.2795 10.0331 17.1879 9.51642C16.7129 9.29976 16.2712 9.02476 15.8379 8.74142C15.8295 11.1748 15.8462 13.6081 15.8212 16.0331C15.7545 17.1998 15.3712 18.3581 14.6962 19.3164C13.6045 20.9164 11.7129 21.9581 9.7712 21.9914C8.57954 22.0581 7.38787 21.7331 6.3712 21.1331C4.68787 20.1414 3.50454 18.3248 3.32954 16.3748C3.31287 15.9581 3.30454 15.5414 3.3212 15.1331C3.4712 13.5498 4.25454 12.0331 5.4712 10.9998C6.85454 9.79976 8.78787 9.22476 10.5962 9.56642C10.6129 10.7998 10.5629 12.0331 10.5629 13.2664C9.73787 12.9998 8.7712 13.0748 8.0462 13.5748C7.5212 13.9164 7.1212 14.4414 6.91287 15.0331C6.73787 15.4581 6.78787 15.9248 6.7962 16.3748C6.9962 17.7414 8.31287 18.8914 9.71287 18.7664C10.6462 18.7581 11.5379 18.2164 12.0212 17.4248C12.1795 17.1498 12.3545 16.8664 12.3629 16.5414C12.4462 15.0498 12.4129 13.5664 12.4212 12.0748C12.4295 8.71642 12.4129 5.36642 12.4379 2.01642Z" fill="currentColor"/></svg>
+              </a>
+            {%- endif -%}
           </div>
-        {%- endif -%}
+        </div>
       {%- endif -%}
-      <div class="mt-footer__meta">
-        <a class="mt-footer__logo" href="{{ routes.root_url }}">
-          {%- if settings.logo != blank -%}
-            {{ settings.logo | image_url: width: 500 | image_tag: decoding: 'async', widths: '125, 250, 375, 500', sizes: '125px', width: 125, height: 22, alt: shop.name }}
-          {%- endif -%}
-        </a>
-      </div>
     </div>
+
+    {%- if cols_html != blank -%}
+      <div class="mt-footer__cols">{{ cols_html }}</div>
+      <div class="mt-footer__accs">{{ accs_html }}</div>
+    {%- endif -%}
+  </div>
+
+  {%- if section.settings.show_payment_icons -%}
+    {%- assign payment_types = shop.enabled_payment_types -%}
+    {%- if payment_types.size == 0 -%}
+      {%- assign payment_types = section.settings.payment_types | split: ',' -%}
+    {%- endif -%}
+    {%- if payment_types.size > 0 -%}
+      <div class="mt-footer__bar">
+        <div class="mt-footer__payments">
+          {%- for type in payment_types -%}
+            {{ type | strip | payment_type_svg_tag }}
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+  {%- endif -%}
+
+  <div class="mt-footer__legal">
+    {%- for link in legal_menu.links -%}
+      <a href="{{ link.url }}" data-fnav1="Legal" data-fnav2="{{ link.title | escape }}">{{ link.title }}</a>
+    {%- endfor -%}
   </div>
 </footer>
 
@@ -203,29 +217,6 @@
   "name": "Footer",
   "class": "section-footer",
   "settings": [
-    {
-      "type": "image_picker",
-      "id": "image",
-      "label": "Background image",
-      "info": "PC 端底图；未设置 Mobile background image 时移动端也用这张"
-    },
-    {
-      "type": "image_picker",
-      "id": "mob_image",
-      "label": "Mobile background image",
-      "info": "建议上传 1:3 比例的竖图（如 750×2250），JPG 格式；不填则用 Background image"
-    },
-    {
-      "type": "text",
-      "id": "heading",
-      "label": "Heading",
-      "default": "Join the Moody Miles Club"
-    },
-    {
-      "type": "url",
-      "id": "club_url",
-      "label": "Heading link"
-    },
     {
       "type": "text",
       "id": "signup_heading",
@@ -237,6 +228,36 @@
       "id": "terms_text",
       "label": "Terms text",
       "default": "I agree to receiving marketing emails and special deals"
+    },
+    {
+      "type": "header",
+      "content": "社交链接",
+      "info": "留空的平台不显示；全部留空时不显示 Follow Us"
+    },
+    {
+      "type": "url",
+      "id": "instagram_url",
+      "label": "Instagram 链接"
+    },
+    {
+      "type": "url",
+      "id": "facebook_url",
+      "label": "Facebook 链接"
+    },
+    {
+      "type": "url",
+      "id": "tiktok_url",
+      "label": "TikTok 链接"
+    },
+    {
+      "type": "header",
+      "content": "底部链接"
+    },
+    {
+      "type": "link_list",
+      "id": "legal_menu",
+      "label": "法务链接菜单",
+      "info": "最底部的一行链接，如 Privacy Policy / Terms of Service / Disclaimer"
     },
     {
       "type": "checkbox",
