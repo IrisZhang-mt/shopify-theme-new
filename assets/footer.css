@@ -390,29 +390,6 @@ details[open] > summary .mt-footer__toggle::after {
     display: flex;
     gap: 40px calc(120 * var(--u));
   }
-  /* 3+ groups (live footer-1), per the 3-column design (Footer / Desktop 1443): the menu area fills the
-     rest of the row, starts 150 after the signup area (::before spacer) and its columns spread out with
-     equal space between them, the last one flush right. At 1440: 440 aside + 150 + columns.
-     When space runs short the spacer gives way first (down to 24px), then the signup area. */
-  .mt-footer__main:has(.mt-footer__col:nth-child(3)) {
-    gap: 0;
-  }
-  .mt-footer__main:has(.mt-footer__col:nth-child(3)) .mt-footer__aside {
-    flex-shrink: 0.001;
-  }
-  .mt-footer__cols:has(> .mt-footer__col:nth-child(3)) {
-    flex: 1 1 auto;
-    column-gap: 0;
-  }
-  .mt-footer__cols:has(> .mt-footer__col:nth-child(3))::before {
-    content: "";
-    flex: 0 1 calc(150 * var(--u));
-    min-width: 24px;
-  }
-  .mt-footer__cols:has(> .mt-footer__col:nth-child(3)) > .mt-footer__col + .mt-footer__col {
-    margin-left: auto;
-    padding-left: 32px;
-  }
   .mt-footer__col {
     display: flex;
     flex-direction: column;
@@ -464,26 +441,69 @@ details[open] > summary .mt-footer__toggle::after {
   }
 }
 
-/* ≥1024 the signup area keeps at least 320px; below that it may narrow to 240px to make room for the menu. */
-@media screen and (min-width: 1024px) {
-  .mt-footer__aside {
-    min-width: 320px;
+/* 750–1023 (no design; transition): 3+ menu groups spread across the rest of the row,
+   starting 150 (scaled) after the signup area; when space runs short that space gives way first (down to 24px). */
+@media screen and (min-width: 750px) and (max-width: 1023px) {
+  .mt-footer__main:has(.mt-footer__col:nth-child(3)) {
+    gap: 0;
+  }
+  .mt-footer__main:has(.mt-footer__col:nth-child(3)) .mt-footer__aside {
+    flex-shrink: 0.001;
+  }
+  .mt-footer__cols:has(> .mt-footer__col:nth-child(3)) {
+    flex: 1 1 auto;
+    column-gap: 0;
+  }
+  .mt-footer__cols:has(> .mt-footer__col:nth-child(3))::before {
+    content: "";
+    flex: 0 1 calc(150 * var(--u));
+    min-width: 24px;
+  }
+  .mt-footer__cols:has(> .mt-footer__col:nth-child(3)) > .mt-footer__col + .mt-footer__col {
+    margin-left: auto;
+    padding-left: 32px;
   }
 }
 
-/* >1440 (Footer / Desktop 1920): content is capped at 1700px and centred (side spacing 60px until the
-   viewport passes 1820px, then it grows). The signup area stays 440 and the menu area keeps its 1440 width
-   (880), so the extra width goes between them. */
-@media screen and (min-width: 1440px) {
-  .mt-footer__main,
+/* ≥1024 — layout from the designer's footer responsive demo: content capped at 1700px and centred with
+   60px side spacing, on a 12-column grid (no gutters; --mt-footer-c = one column).
+   - signup area: starts at column 2 (indent shrinks below 1440 and reaches 0 at 1024), ~3 columns wide, 312–440px
+   - menus: from column 6 to the right edge, at least 150px after the signup area; the groups share that space
+     equally with their text left-aligned (any blank space on the right comes from that)
+   - payment row, legal row and top divider span the full content width */
+@media screen and (min-width: 1024px) {
+  .mt-footer {
+    container-type: inline-size;
+    --mt-footer-x: max(60px, calc(50cqw - 850px));
+    --mt-footer-c: calc((min(100cqw, 1820px) - 120px) / 12);
+    --mt-footer-in: clamp(0px, calc((100cqw - 1024px) * 0.3), var(--mt-footer-c));
+    --mt-footer-f: clamp(312px, calc(var(--mt-footer-c) * 3 - 18px), 440px);
+  }
+  .mt-footer__main {
+    gap: 0;
+    padding-inline: var(--mt-footer-x);
+  }
+  .mt-footer__aside {
+    flex: none;
+    width: var(--mt-footer-f);
+    min-width: 0;
+    margin-left: var(--mt-footer-in);
+  }
+  .mt-footer__cols {
+    flex: 1 1 auto;
+    gap: 0;
+    margin-left: max(150px, calc(var(--mt-footer-c) * 5 - var(--mt-footer-in) - var(--mt-footer-f)));
+  }
+  .mt-footer__col {
+    flex: 1 1 0;
+    width: auto;
+    min-width: max-content;
+  }
   .mt-footer__bar {
-    padding-inline: max(60px, calc((100% - 1700px) / 2));
+    padding-inline: var(--mt-footer-x);
   }
   .mt-footer__legal,
   .mt-footer--divided::before {
-    margin-inline: max(60px, calc((100% - 1700px) / 2));
-  }
-  .mt-footer__cols {
-    max-width: 880px;
+    margin-inline: var(--mt-footer-x);
   }
 }

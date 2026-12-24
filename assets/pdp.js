@@ -379,7 +379,8 @@ if (!window.mtPdpInit) {
       sticky.classList.toggle('mt-is-visible', state.pastCtas && !state.atFooter);
     };
     const ctasObserver = new IntersectionObserver(([entry]) => {
-      state.pastCtas = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+      // Show whenever the inline CTAs are off-screen, above or below (mobile first screen).
+      state.pastCtas = !entry.isIntersecting;
       sync();
     });
     ctasObserver.observe(ctas);
