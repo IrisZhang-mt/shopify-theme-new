@@ -4,12 +4,10 @@
 {%- comment -%}
   Menu groups: a nested menu (footer-1) gives one group per top-level link; a flat menu is one group
   (titled with the menu's own title). Each group is captured once and appended to both the desktop
-  columns and the mobile accordion. On mobile the first group shows its first 3 links plus a
-  Show more / Show less toggle; every other group collapses as a whole.
+  columns and the mobile accordion. On mobile every group is a collapsed accordion.
 {%- endcomment -%}
 {%- assign cols_html = '' -%}
 {%- assign accs_html = '' -%}
-{%- assign group_index = 0 -%}
 {%- for block in section.blocks -%}
   {%- assign menu = block.settings.menu -%}
   {%- assign nested = false -%}
@@ -32,8 +30,7 @@
       {%- else -%}
         {%- assign group = menu -%}
       {%- endif -%}
-      {%- assign head_links = '' -%}
-      {%- assign rest_links = '' -%}
+      {%- assign links_html = '' -%}
       {%- if group.links.size > 0 -%}
         {%- for link in group.links -%}
           {%- capture item -%}
@@ -43,54 +40,32 @@
               <a href="{{ link.url }}" data-fnav1="{{ group.title | escape }}" data-fnav2="{{ link.title | escape }}">{{ link.title }}</a>
             {%- endif -%}
           {%- endcapture -%}
-          {%- if forloop.index <= 3 -%}
-            {%- assign head_links = head_links | append: item -%}
-          {%- else -%}
-            {%- assign rest_links = rest_links | append: item -%}
-          {%- endif -%}
+          {%- assign links_html = links_html | append: item -%}
         {%- endfor -%}
       {%- elsif group.url != blank and group.url != '#' -%}
-        {%- capture head_links -%}<a href="{{ group.url }}" data-fnav1="{{ group.title | escape }}">{{ group.title }}</a>{%- endcapture -%}
+        {%- capture links_html -%}<a href="{{ group.url }}" data-fnav1="{{ group.title | escape }}">{{ group.title }}</a>{%- endcapture -%}
       {%- else -%}
-        {%- capture head_links -%}<span>{{ group.title }}</span>{%- endcapture -%}
+        {%- capture links_html -%}<span>{{ group.title }}</span>{%- endcapture -%}
       {%- endif -%}
 
       {%- capture cols_html -%}
         {{- cols_html -}}
         <div class="mt-footer__col"{% if forloop.first %} {{ block.shopify_attributes }}{% endif %}>
           <p class="mt-footer__col-title">{{ group.title }}</p>
-          <div class="mt-footer__col-links">{{ head_links }}{{ rest_links }}</div>
+          <div class="mt-footer__col-links">{{ links_html }}</div>
         </div>
       {%- endcapture -%}
 
       {%- capture accs_html -%}
         {{- accs_html -}}
-        {%- if group_index == 0 -%}
-          <div class="mt-footer__menu mt-footer__menu--lead">
-            <p class="mt-footer__menu-title">{{ group.title }}</p>
-            <div class="mt-footer__menu-links">{{ head_links }}</div>
-            {%- if rest_links != blank -%}
-              <details class="mt-footer__more">
-                <summary>
-                  <span class="mt-footer__more-open">{{ 'footer.show_more' | t }}</span>
-                  <span class="mt-footer__more-close">{{ 'footer.show_less' | t }}</span>
-                  <span class="mt-footer__toggle" aria-hidden="true"></span>
-                </summary>
-                <div class="mt-footer__menu-links">{{ rest_links }}</div>
-              </details>
-            {%- endif -%}
-          </div>
-        {%- else -%}
-          <details class="mt-footer__menu">
-            <summary data-fnav1="{{ group.title | escape }}">
-              <span>{{ group.title }}</span>
-              <span class="mt-footer__toggle" aria-hidden="true"></span>
-            </summary>
-            <div class="mt-footer__menu-links">{{ head_links }}{{ rest_links }}</div>
-          </details>
-        {%- endif -%}
+        <details class="mt-footer__menu">
+          <summary data-fnav1="{{ group.title | escape }}">
+            <span>{{ group.title }}</span>
+            <span class="mt-footer__toggle" aria-hidden="true"></span>
+          </summary>
+          <div class="mt-footer__menu-links">{{ links_html }}</div>
+        </details>
       {%- endcapture -%}
-      {%- assign group_index = group_index | plus: 1 -%}
     {%- endfor -%}
   {%- endif -%}
 {%- endfor -%}

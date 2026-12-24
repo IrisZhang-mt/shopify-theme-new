@@ -12,7 +12,11 @@
   color: var(--mt-ink);
   letter-spacing: 0;
 }
-.mt-footer--divided {
+/* Inset to the content width (24px on mobile; matches the side spacing at each breakpoint below). */
+.mt-footer--divided::before {
+  content: "";
+  display: block;
+  margin: 0 24px;
   border-top: 1px solid var(--mt-footer-line);
 }
 
@@ -222,15 +226,6 @@
 .mt-footer__menu {
   border-top: 1px solid var(--mt-footer-line);
 }
-.mt-footer__menu--lead {
-  padding: 16px 0 8px;
-}
-.mt-footer__menu-title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 24px;
-}
 .mt-footer__menu-links {
   display: flex;
   flex-direction: column;
@@ -258,30 +253,8 @@
 details.mt-footer__menu[open] {
   padding-bottom: 8px;
 }
-.mt-footer__more summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 44px;
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 22px;
-  cursor: pointer;
-  list-style: none;
-}
 .mt-footer summary::-webkit-details-marker {
   display: none;
-}
-.mt-footer__more-close,
-.mt-footer__more[open] .mt-footer__more-open {
-  display: none;
-}
-.mt-footer__more[open] .mt-footer__more-close {
-  display: inline;
-}
-.mt-footer__more-open,
-.mt-footer__more-close {
-  margin-inline-end: auto;
 }
 .mt-footer__toggle {
   position: relative;
@@ -376,17 +349,22 @@ details[open] > summary .mt-footer__toggle::after {
     --u: calc(min(100vw, 1440px) / 1440);
   }
 
+  .mt-footer--divided::before {
+    margin: 0 calc(60 * var(--u));
+  }
+
   .mt-footer__main {
     flex-direction: row;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 40px;
-    padding: 104px calc(60 * var(--u)) 48px;
+    /* 120 at 1440 (scales); below ~1024 it gives way first (down to 24px) so the menu columns keep one row. */
+    gap: clamp(24px, calc(100vw - 940px), calc(120 * var(--u)));
+    padding: 130px calc(60 * var(--u)) 110px;
   }
 
   .mt-footer__aside {
     flex: 0 1 calc(440 * var(--u));
-    min-width: 320px;
+    min-width: 240px;
     gap: 36px;
   }
   .mt-footer__signup {
@@ -405,20 +383,42 @@ details[open] > summary .mt-footer__toggle::after {
     justify-content: flex-start;
   }
 
-  /* Column count comes from the menu (live footer-1 has 3 groups, the design shows 2); columns
-     that no longer fit on narrow screens wrap onto a second row instead of overflowing. */
+  /* Column count comes from the menu (live footer-1 has 3 groups, the design shows 2). Columns always
+     stay on one row: when space runs short the signup-menu gap shrinks first, then each column shrinks
+     towards its own text width and the signup area towards its min width. */
   .mt-footer__cols {
     display: flex;
-    flex-wrap: wrap;
     gap: 40px calc(120 * var(--u));
-    min-width: 0;
+  }
+  /* 3+ groups (live footer-1), per the 3-column design (Footer / Desktop 1443): the menu area fills the
+     rest of the row, starts 150 after the signup area (::before spacer) and its columns spread out with
+     equal space between them, the last one flush right. At 1440: 440 aside + 150 + columns.
+     When space runs short the spacer gives way first (down to 24px), then the signup area. */
+  .mt-footer__main:has(.mt-footer__col:nth-child(3)) {
+    gap: 0;
+  }
+  .mt-footer__main:has(.mt-footer__col:nth-child(3)) .mt-footer__aside {
+    flex-shrink: 0.001;
+  }
+  .mt-footer__cols:has(> .mt-footer__col:nth-child(3)) {
+    flex: 1 1 auto;
+    column-gap: 0;
+  }
+  .mt-footer__cols:has(> .mt-footer__col:nth-child(3))::before {
+    content: "";
+    flex: 0 1 calc(150 * var(--u));
+    min-width: 24px;
+  }
+  .mt-footer__cols:has(> .mt-footer__col:nth-child(3)) > .mt-footer__col + .mt-footer__col {
+    margin-left: auto;
+    padding-left: 32px;
   }
   .mt-footer__col {
     display: flex;
     flex-direction: column;
     gap: 20px;
-    width: calc(200 * var(--u));
-    min-width: max-content;
+    /* Columns hug their text (design: no blank space to the right of each menu). */
+    width: max-content;
   }
   .mt-footer__col-title {
     margin: 0;
@@ -461,5 +461,29 @@ details[open] > summary .mt-footer__toggle::after {
     margin: 0 calc(60 * var(--u));
     padding: 20px 0 32px;
     border-top: 1px solid var(--mt-footer-line);
+  }
+}
+
+/* ≥1024 the signup area keeps at least 320px; below that it may narrow to 240px to make room for the menu. */
+@media screen and (min-width: 1024px) {
+  .mt-footer__aside {
+    min-width: 320px;
+  }
+}
+
+/* >1440 (Footer / Desktop 1920): content is capped at 1700px and centred (side spacing 60px until the
+   viewport passes 1820px, then it grows). The signup area stays 440 and the menu area keeps its 1440 width
+   (880), so the extra width goes between them. */
+@media screen and (min-width: 1440px) {
+  .mt-footer__main,
+  .mt-footer__bar {
+    padding-inline: max(60px, calc((100% - 1700px) / 2));
+  }
+  .mt-footer__legal,
+  .mt-footer--divided::before {
+    margin-inline: max(60px, calc((100% - 1700px) / 2));
+  }
+  .mt-footer__cols {
+    max-width: 880px;
   }
 }
