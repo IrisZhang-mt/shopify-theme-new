@@ -3,7 +3,8 @@
   Mobile: design px as drawn on the 390 artboard.
   ≥750px: the 1440 artboard; horizontal spacing (side padding, column widths and gaps) narrows in
   proportion via --u (1 design px at 1440, never above 1); type and control sizes stay as drawn.
-  The top divider shows on every page except the homepage (.mt-footer--divided, set in Liquid).
+  The top divider (.mt-footer::before) shows on every page except those whose last section is a Full image
+  (CSS :has below).
 */
 .mt-footer {
   --mt-footer-line: rgba(var(--mt-ink-rgb), 0.15);
@@ -13,11 +14,16 @@
   letter-spacing: 0;
 }
 /* Inset to the content width (24px on mobile; matches the side spacing at each breakpoint below). */
-.mt-footer--divided::before {
+.mt-footer::before {
   content: "";
   display: block;
   margin: 0 24px;
   border-top: 1px solid var(--mt-footer-line);
+}
+/* A full-bleed Full image right above the footer already separates it, so no divider there.
+   "Last" = the last section rendered in <main> (sections hidden in the editor aren't rendered). */
+body:has(#MainContent > .shopify-section:last-of-type .mt-full-image) .mt-footer::before {
+  display: none;
 }
 
 .mt-footer a,
@@ -349,7 +355,7 @@ details[open] > summary .mt-footer__toggle::after {
     --u: calc(min(100vw, 1440px) / 1440);
   }
 
-  .mt-footer--divided::before {
+  .mt-footer::before {
     margin: 0 calc(60 * var(--u));
   }
 
@@ -394,8 +400,10 @@ details[open] > summary .mt-footer__toggle::after {
     display: flex;
     flex-direction: column;
     gap: 20px;
-    /* Columns hug their text (design: no blank space to the right of each menu). */
+    /* Columns hug their text (design: no blank space to the right of each menu) and never shrink below it,
+       so link text doesn't wrap at 750–1023. */
     width: max-content;
+    flex-shrink: 0;
   }
   .mt-footer__col-title {
     margin: 0;
@@ -503,7 +511,7 @@ details[open] > summary .mt-footer__toggle::after {
     padding-inline: var(--mt-footer-x);
   }
   .mt-footer__legal,
-  .mt-footer--divided::before {
+  .mt-footer::before {
     margin-inline: var(--mt-footer-x);
   }
 }
