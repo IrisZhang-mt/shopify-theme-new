@@ -249,7 +249,7 @@
     top: calc(46 * var(--mt-pdp-u));
     left: calc(56 * var(--mt-pdp-u));
     right: auto;
-    max-width: 60%;
+    max-width: 80%;
   }
 
   .mt-pdp-poster .mt-pdp-module__heading {
@@ -272,7 +272,7 @@
     position: absolute;
     top: calc(46 * var(--mt-pdp-u));
     right: calc(56 * var(--mt-pdp-u));
-    max-width: 50%;
+    max-width: 80%;
     text-align: right;
   }
 
