@@ -244,12 +244,16 @@
     margin-top: 4.3rem;
   }
 
+  /*
+   * Headings have no max-width: their line breaks come from the metafield, so a limit would
+   * wrap long lines a second time. Only the body text is width-limited.
+   */
+
   /* Poster */
   .mt-pdp-poster__text {
     top: calc(46 * var(--mt-pdp-u));
     left: calc(56 * var(--mt-pdp-u));
     right: auto;
-    max-width: 60%;
   }
 
   .mt-pdp-poster .mt-pdp-module__heading {
@@ -258,6 +262,7 @@
   }
 
   .mt-pdp-poster .mt-pdp-module__body {
+    max-width: calc(864 * var(--mt-pdp-u));
     margin-top: calc(14 * var(--mt-pdp-u));
     font-size: calc(17 * var(--mt-pdp-u));
     line-height: calc(22 * var(--mt-pdp-u));
@@ -272,7 +277,6 @@
     position: absolute;
     top: calc(46 * var(--mt-pdp-u));
     right: calc(56 * var(--mt-pdp-u));
-    max-width: 50%;
     text-align: right;
   }
 
@@ -283,7 +287,9 @@
   }
 
   .mt-pdp-callout .mt-pdp-module__body {
+    max-width: calc(720 * var(--mt-pdp-u));
     margin-top: calc(14 * var(--mt-pdp-u));
+    margin-left: auto;
     font-size: calc(17 * var(--mt-pdp-u));
     line-height: calc(22 * var(--mt-pdp-u));
     color: #2b2d2a;
