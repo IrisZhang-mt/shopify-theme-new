@@ -24,7 +24,7 @@
         "eager_load": true,
         "pc_image": "shopify://shop_images/ny-hero-pc.jpg",
         "mob_image": "shopify://shop_images/ny-hero-mb.jpg",
-        "title": "New Year, Non-Stop Play. Up to 40% Off",
+        "title": "New Year Sale 2027 – Kids' Activewear Up to 40% Off",
         "title_tag": "h1",
         "title_hidden": true,
         "subtitle": "",
@@ -115,7 +115,7 @@
             "title": "Everyday Comfort Essentials",
             "link_label": "Shop Everyday Styles",
             "products": [],
-            "collection": "best-sellers"
+            "collection": "everyday-essentials"
           }
         },
         "scene_ice_snow": {
@@ -125,7 +125,7 @@
             "title": "Master the Ice & Snow",
             "link_label": "Shop Ice & Snow",
             "products": [],
-            "collection": "best-sellers"
+            "collection": "master-the-ice-snow"
           }
         },
         "scene_court_field": {
@@ -135,7 +135,7 @@
             "title": "Court & Field Ready",
             "link_label": "Shop Court & Field",
             "products": [],
-            "collection": "best-sellers"
+            "collection": "court-field-play"
           }
         }
       },
@@ -148,7 +148,7 @@
       "settings": {
         "heading": "Where Will They Play?",
         "subheading": "Explore gear for everyday adventures, ice and snow, and game day.",
-        "products_count": 4,
+        "products_count": 8,
         "anchor_id": "",
         "bg_color": "#f7f4fb"
       }
@@ -186,7 +186,7 @@
       "type": "product-carousel",
       "name": "06 Red products",
       "settings": {
-        "collection": "best-sellers",
+        "collection": "red-collection",
         "tab_filter": "tag",
         "heading": "",
         "subheading": "",

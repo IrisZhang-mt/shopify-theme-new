@@ -32,12 +32,13 @@
         "message_azyUqx": {
           "type": "message",
           "settings": {
-            "text": "Buy 4, Get a Free Tote Bag; Buy 7, Get a Free Fleece Beanie",
+            "text": "Buy 4, Get a Travel Pillow with Eye Mask; Buy 7, Get a Travel Organizer Set.",
             "link": "shopify://collections/best-sellers"
           }
         },
         "message_ydTEHw": {
           "type": "message",
+          "disabled": true,
           "settings": {
             "text": "Christmas Sale: 20% Off on Hot Styles",
             "link": "shopify://pages/holiday-sale"
@@ -51,7 +52,7 @@
         "message_ydTEHw"
       ],
       "settings": {
-        "bg_color": "#a4161a",
+        "bg_color": "#1d1d1d",
         "text_color": "#fafbf9",
         "rotate": 5
       }

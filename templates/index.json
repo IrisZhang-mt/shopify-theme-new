@@ -50,8 +50,8 @@
         "slide_UzBtjF": {
           "type": "slide",
           "settings": {
-            "pc_image": "shopify://shop_images/HOME_PC_01_banner_title_2880x1730_9b463d42-78fb-4eb9-8a59-41ebe367df25.jpg",
-            "mob_image": "shopify://shop_images/4x5_1080x1350_1c39d21e-7787-4fd8-be62-c90c57bf3c0f.jpg",
+            "pc_image": "shopify://shop_images/HOME_PC_01_banner_title_2880x1730_473697e4-0708-4819-9731-d3ba4a5cbdc0.jpg",
+            "mob_image": "shopify://shop_images/HOME_APP_01_banner_title_1080x1350_f15f8dcd-09cb-450a-8c74-a0ecd4154a91.jpg",
             "link": "shopify://pages/black-friday2026",
             "heading": "",
             "subtext": "",
@@ -140,7 +140,7 @@
         "girls": {
           "type": "tile",
           "settings": {
-            "image": "shopify://shop_images/HOME_PC_02_for_girls_1400x1800_a5e383a4-7159-49f0-be9d-3cdf5529a1ca.jpg",
+            "image": "shopify://shop_images/HOME_APP_02_for_girls_750x900_c348b809-73ea-4c1f-845a-2c32e3c09c4b.jpg",
             "heading": "For Girls",
             "url": "shopify://collections/girls"
           }
@@ -148,7 +148,7 @@
         "boys": {
           "type": "tile",
           "settings": {
-            "image": "shopify://shop_images/HOME_PC_03_for_boys_1400x1800_7eb63b21-5932-4aec-a9d1-8da8fa60b6f9.jpg",
+            "image": "shopify://shop_images/HOME_PC_03_for_boys_1400x1800_86d44b16-681c-4423-be2e-52d70bc947a6.jpg",
             "heading": "For Boys",
             "url": "shopify://collections/boys"
           }
@@ -666,10 +666,19 @@
         },
         "item_HBiih6": {
           "type": "item",
+          "disabled": true,
           "settings": {
             "logo": "shopify://shop_images/HarcourtHealth_logo.svg",
             "title": "Every pattern is drafted for children first.",
             "subtitle": "Harcourt Health · US"
+          }
+        },
+        "item_xzDmPp": {
+          "type": "item",
+          "settings": {
+            "logo": "shopify://shop_images/EliteDaily_logo.svg",
+            "title": "Its 3-in-1 down jackets also offer separate inner and outer layers for different weather conditions.",
+            "subtitle": "Elite Daily · US · Sponsored content"
           }
         }
       },
@@ -679,12 +688,42 @@
         "item_BFKHQN",
         "item_ntFrVJ",
         "item_t3b4Jq",
-        "item_HBiih6"
+        "item_HBiih6",
+        "item_xzDmPp"
       ],
       "name": "In the news",
       "settings": {
         "eyebrow": "In the News",
         "interval": 5
+      }
+    },
+    "full_image_kXhNQJ": {
+      "type": "full-image",
+      "name": "Full image",
+      "settings": {
+        "heading": "",
+        "eager_load": false,
+        "pc_image": "shopify://shop_images/Miles_Club_Banner_9a14ba69-c913-40fd-ad0c-6401e0cdff28.png",
+        "mob_image": "shopify://shop_images/Miles_Club_Banner_dd400f72-4c7f-42d3-9adf-3b1339a499e4.png",
+        "title": "",
+        "title_tag": "h2",
+        "title_hidden": false,
+        "subtitle": "",
+        "title_x_desktop": 0,
+        "title_y_desktop": 80,
+        "title_x_mobile": 0,
+        "title_y_mobile": 80,
+        "title_align": "left",
+        "subtitle_x_desktop": 0,
+        "subtitle_y_desktop": 100,
+        "subtitle_x_mobile": 0,
+        "subtitle_y_mobile": 100,
+        "subtitle_align": "left",
+        "title_color": "#ffffff",
+        "subtitle_color": "#ffffff",
+        "title_line_height": 87,
+        "link": "https://moodytiger.com/pages/moodytiger-miles-club",
+        "anchor_id": ""
       }
     }
   },
@@ -701,6 +740,7 @@
     "product_faq_8L8K4g",
     "page_careers_roles_Wkqjnc",
     "full_image_VRa6gP",
-    "in_the_news_Rt4J4L"
+    "in_the_news_Rt4J4L",
+    "full_image_kXhNQJ"
   ]
 }

@@ -13,6 +13,7 @@
   "sections": {
     "christmas_spin_HHVJB3": {
       "type": "christmas-spin",
+      "disabled": true,
       "name": "Christmas spin",
       "settings": {
         "activity_code": "",
@@ -52,7 +53,11 @@
         "signup_heading": "Sign up for 10% OFF your first order",
         "terms_text": "I agree to receiving marketing emails and special deals",
         "instagram_url": "https://www.instagram.com/moodytiger/",
-        "facebook_url": "https://www.facebook.com/profile.php?id=61590185656651",
+        "facebook_url": "https://www.facebook.com/moodytigerofficial",
+        "tiktok_url": "https://www.tiktok.com/@moodytiger.official",
+        "youtube_url": "https://www.youtube.com/@moodytiger",
+        "pinterest_url": "https://www.pinterest.com/moodytigerglobal/",
+        "legal_menu": "legal-link",
         "show_payment_icons": true,
         "payment_types": "american_express,apple_pay,bancontact,diners_club,discover,google_pay,ideal,master,paypal,shopify_pay,venmo,visa"
       }

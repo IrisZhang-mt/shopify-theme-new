@@ -17,8 +17,8 @@
     "show_gift_progress_bar": true,
     "show_free_shipping_bar": true,
     "show_tier_bar": false,
-    "offers_image_desktop": "shopify://shop_images/PC_05_checkout_offers_card_960x934_8320f2c6-6609-4ed9-b9be-baf39f848078.jpg",
-    "offers_image_mobile": "shopify://shop_images/APP_05_checkout_offers_card_652x634_e703f11c-5fe9-4a22-97b8-587df8e075f7.jpg",
+    "offers_image_desktop": "shopify://shop_images/PC_05_checkout_offers_card_1120x1656_f7d69817-29c5-4362-921f-28f2a03b9987.jpg",
+    "offers_image_mobile": "shopify://shop_images/APP_05_checkout_offers_card_750x1074_30f909b1-32b8-48e9-921e-6aeedb0e9a38.jpg",
     "offers_rules_title": "",
     "offers_rules_text": "",
     "store_locator_hidden": "Shanghai Songjiang Incity\nShanghai Hongqiao Airport\nShanghai Mixcity\nShanghai IKEA LAVIT\nShanghai The Place\nShanghai Village\nShanghai_Grand Gateway66\nChangning Raffles City\nShanghai Global Harbor\nJiuguang Department Store\nShanghai Jing An Kerry Center\nShanghai Mix World\nShanghai Daning Jiuguang\nShanghai Florentia Village\nBeijing LIVAT Center\nBeijing Yansha Outlets\nBeijing Well Town\nBeijing HanGuang\nBeijing Seasons Place\nBeijing Xirondo Plaza\nBeijing China World Trade Center\nBeijing Joycity\nBeijing GR Shopping Mall\nBeijing SOLANA\nBeijing INDIGO\nBeijing DT51\nBeijing Qinghe The Mixc\nShenzhen UpperHills\nSCPG Center\nGuangzhou panyu Teemall\nBeijing Capital Outlets\nUSA Desert Hills Outlets\nHong Kong THE SOUTHSIDE\nSingapore Takashimaya\nCentral Grand Indonesia\nONLINE SHOPEE\nBailian Outlets Plaza, Qingpu (Shanghai)",
@@ -50,13 +50,6 @@
         "type": "shopify://apps/t-lab-ai-language-translate/blocks/custom_translations/b5b83690-efd4-434d-8c6a-a5cef4019faf",
         "disabled": false,
         "settings": {}
-      },
-      "10605408327587305396": {
-        "type": "shopify://apps/eg-auto-add-to-cart/blocks/app-embed/0f7d4f74-1e89-4820-aec4-6564d7e535d2",
-        "disabled": false,
-        "settings": {
-          "version": "v3"
-        }
       },
       "8765772171712610185": {
         "type": "shopify://apps/t-lab-ai-translate/blocks/language_switcher/b5b83690-efd4-434d-8c6a-a5cef4019faf",
@@ -95,11 +88,6 @@
       },
       "586499443465369881": {
         "type": "shopify://apps/hiko-social-login-plus/blocks/hiko-signin/019e9fcb-f2f8-7054-bd9a-28c2218b0e9f",
-        "disabled": false,
-        "settings": {}
-      },
-      "14364600057676515291": {
-        "type": "shopify://apps/attribuly/blocks/app-embed/cf8e8f22-4c4c-4d92-a8ed-8b49c1c9a9f7",
         "disabled": false,
         "settings": {}
       },
