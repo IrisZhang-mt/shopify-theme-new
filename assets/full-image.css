@@ -42,12 +42,13 @@
 }
 
 /*
-  Title and subtitle are placed independently by X/Y percentages (0–100)
+  Title, subtitle and CTA are placed independently by X/Y percentages (0–100)
   inside the gutters. Translating by the same percentage keeps the element
   anchored to its own edge: 0 = left/top, 50 = centered, 100 = right/bottom.
 */
 .mt-full-image__title,
-.mt-full-image__subtitle {
+.mt-full-image__subtitle,
+.mt-full-image__cta {
   --mt-full-image-x: var(--mt-full-image-x-mob, 0);
   --mt-full-image-y: var(--mt-full-image-y-mob, 100);
   position: absolute;
@@ -75,6 +76,31 @@
   color: var(--mt-full-image-subtitle-color, var(--mt-cloud));
 }
 
+/* Sits above __link so clicks on the button report the button, not the image. */
+.mt-full-image__cta {
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.75rem;
+  background: var(--mt-full-image-cta-bg, var(--mt-cloud));
+  font-family: var(--mt-font-body);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.25rem;
+  letter-spacing: 0;
+  text-align: center;
+  text-decoration: none;
+  color: var(--mt-full-image-cta-color, var(--mt-ink));
+  pointer-events: auto;
+}
+.mt-full-image__cta:focus-visible {
+  outline: 2px solid var(--mt-cloud);
+  outline-offset: 2px;
+}
+
 .mt-full-image__link {
   position: absolute;
   inset: 0;
@@ -99,7 +125,8 @@
     --mt-full-image-gutter-y: 3.75rem;
   }
   .mt-full-image__title,
-  .mt-full-image__subtitle {
+  .mt-full-image__subtitle,
+  .mt-full-image__cta {
     --mt-full-image-x: var(--mt-full-image-x-pc, 0);
     --mt-full-image-y: var(--mt-full-image-y-pc, 100);
   }
@@ -108,5 +135,8 @@
   }
   .mt-full-image__subtitle {
     font-size: var(--mt-full-image-subtitle-size-pc, var(--mt-p-m-size));
+  }
+  .mt-full-image__cta {
+    min-height: 3rem;
   }
 }

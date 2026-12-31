@@ -15,6 +15,21 @@
     {%- assign title_visible = true -%}
   {%- endunless -%}
 {%- endif -%}
+{%- assign cta_label = section.settings.cta_label | strip -%}
+{%- assign cta_link = section.settings.cta_link | default: link -%}
+{%- assign cta_visible = false -%}
+{%- if cta_label != blank and cta_link != blank -%}
+  {%- assign cta_visible = true -%}
+{%- endif -%}
+{%- comment -%} GA4 No.16: a link to the Miles Club page reports club_entry instead of community_entry. {%- endcomment -%}
+{%- assign ga4_event = 'community_entry' -%}
+{%- if link contains '/pages/moodytiger-miles-club' -%}
+  {%- assign ga4_event = 'club_entry' -%}
+{%- endif -%}
+{%- assign cta_ga4_event = 'community_entry' -%}
+{%- if cta_link contains '/pages/moodytiger-miles-club' -%}
+  {%- assign cta_ga4_event = 'club_entry' -%}
+{%- endif -%}
 {%- assign image_alt = pc_image.alt | default: mob_image.alt | default: '' | escape -%}
 {%- assign ratio_mobile = mob_image.aspect_ratio | default: pc_image.aspect_ratio | default: 1 -%}
 {%- assign ratio_desktop = pc_image.aspect_ratio | default: mob_image.aspect_ratio | default: 1 -%}
@@ -62,7 +77,7 @@
     {%- if title != blank and title_hidden -%}
       <{{ title_tag }} class="visually-hidden">{{ title | newline_to_br | replace: '<br />', ' ' | strip_newlines | escape }}</{{ title_tag }}>
     {%- endif -%}
-    {%- if title_visible or subtitle != blank -%}
+    {%- if title_visible or subtitle != blank or cta_visible -%}
       <div
         class="mt-full-image__content"
         style="--mt-full-image-title-color: {{ section.settings.title_color }}; --mt-full-image-subtitle-color: {{ section.settings.subtitle_color }}; --mt-full-image-title-leading: {{ section.settings.title_line_height }}%;
@@ -88,18 +103,25 @@
             {{- subtitle | newline_to_br -}}
           </p>
         {%- endif -%}
+        {%- if cta_visible -%}
+          <a
+            class="mt-full-image__cta"
+            href="{{ cta_link }}"
+            style="--mt-full-image-x-mob: {{ section.settings.cta_x_mobile }}; --mt-full-image-y-mob: {{ section.settings.cta_y_mobile }}; --mt-full-image-x-pc: {{ section.settings.cta_x_desktop }}; --mt-full-image-y-pc: {{ section.settings.cta_y_desktop }}; --mt-full-image-cta-bg: {{ section.settings.cta_bg_color }}; --mt-full-image-cta-color: {{ section.settings.cta_text_color }};"
+            data-ga4-click="{{ cta_ga4_event }}"
+            data-ga4-button-name="{{ cta_label | escape }}"
+            data-ga4-button-link="{{ cta_link | escape }}"
+          >
+            {{- cta_label | escape -}}
+          </a>
+        {%- endif -%}
       </div>
     {%- endif -%}
     {%- if link != blank -%}
-      {%- comment -%} GA4 No.16: a link to the Miles Club page reports club_entry instead of community_entry. {%- endcomment -%}
-      {%- assign ga4_event = 'community_entry' -%}
-      {%- if link contains '/pages/moodytiger-miles-club' -%}
-        {%- assign ga4_event = 'club_entry' -%}
-      {%- endif -%}
       <a
         class="mt-full-image__link"
         href="{{ link }}"
-        aria-label="{{ image_alt }}"
+        {% if cta_visible and cta_link == link %}aria-hidden="true" tabindex="-1"{% else %}aria-label="{{ image_alt }}"{% endif %}
         data-ga4-click="{{ ga4_event }}"
         data-ga4-button-name="image"
         data-ga4-button-link="{{ link | escape }}"
@@ -335,15 +357,89 @@
       "info": "留空时使用默认字号"
     },
     {
+      "type": "header",
+      "content": "按钮",
+      "info": "叠加在图片上的按钮。位置 X：0 靠左 / 50 居中 / 100 靠右；Y：0 靠上 / 50 居中 / 100 靠下"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "按钮文案",
+      "info": "留空时不展示按钮"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "按钮跳转链接",
+      "info": "点击按钮时打开的页面；留空时使用下方的「整图跳转链接」，两个都留空则不展示按钮"
+    },
+    {
+      "type": "color",
+      "id": "cta_bg_color",
+      "label": "按钮背景色",
+      "default": "#FAFBF9"
+    },
+    {
+      "type": "color",
+      "id": "cta_text_color",
+      "label": "按钮文字颜色",
+      "default": "#1D1D1D"
+    },
+    {
+      "type": "range",
+      "id": "cta_x_desktop",
+      "label": "按钮 X (PC)",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "cta_y_desktop",
+      "label": "按钮 Y (PC)",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "cta_x_mobile",
+      "label": "按钮 X (移动端)",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "cta_y_mobile",
+      "label": "按钮 Y (移动端)",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "header",
+      "content": "整图跳转与页内定位"
+    },
+    {
       "type": "url",
       "id": "link",
-      "label": "Link (optional)"
+      "label": "整图跳转链接（选填）",
+      "info": "点击图片任意位置（按钮除外）时打开的页面；留空时图片不可点击"
     },
     {
       "type": "text",
       "id": "anchor_id",
-      "label": "Anchor ID (optional)",
-      "info": "供 Anchor tabs 跳转定位，例如 new-arrivals；需与 tab 的 Target ID 一致，同一页面内不要重复"
+      "label": "锚点 ID（选填）",
+      "info": "不是跳转链接。供页面上的 Anchor tabs 导航滚动到这张图，例如 new-arrivals；需与对应 tab 的 Target ID 一致，同一页面内不要重复"
     }
   ],
   "presets": [
