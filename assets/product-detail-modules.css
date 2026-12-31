@@ -19,6 +19,7 @@
 
 .mt-pdp-module__heading {
   font-family: var(--mt-font-display);
+  line-height: 1;
   letter-spacing: 0;
 }
 
@@ -51,7 +52,6 @@
 
 .mt-pdp-poster .mt-pdp-module__heading {
   font-size: calc(34 * var(--mt-pdp-u));
-  line-height: calc(31 * var(--mt-pdp-u));
 }
 
 .mt-pdp-poster .mt-pdp-module__body {
@@ -71,7 +71,6 @@
 
 .mt-pdp-callout .mt-pdp-module__heading {
   font-size: calc(34 * var(--mt-pdp-u));
-  line-height: calc(30.6 * var(--mt-pdp-u));
   color: #000;
 }
 
@@ -198,7 +197,6 @@
 
 .mt-pdp-grid .mt-pdp-module__heading {
   font-size: calc(24 * var(--mt-pdp-u));
-  line-height: calc(24 * var(--mt-pdp-u));
   color: var(--mt-ink);
 }
 
@@ -258,7 +256,6 @@
 
   .mt-pdp-poster .mt-pdp-module__heading {
     font-size: calc(78 * var(--mt-pdp-u));
-    line-height: calc(68 * var(--mt-pdp-u));
   }
 
   .mt-pdp-poster .mt-pdp-module__body {
@@ -282,7 +279,6 @@
 
   .mt-pdp-callout .mt-pdp-module__heading {
     font-size: calc(78 * var(--mt-pdp-u));
-    line-height: calc(68 * var(--mt-pdp-u));
     color: var(--mt-ink);
   }
 
@@ -381,7 +377,6 @@
 
   .mt-pdp-grid .mt-pdp-module__heading {
     font-size: calc(62 * var(--mt-pdp-u));
-    line-height: calc(62 * var(--mt-pdp-u));
   }
 
   .mt-pdp-grid__cards {
